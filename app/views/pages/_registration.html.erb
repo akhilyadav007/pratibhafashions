@@ -1,0 +1,110 @@
+<section id="register" class="register" data-controller="registration">
+  <div class="wrap">
+    <div class="reg-grid">
+      <div class="form">
+        <div class="steps">
+          <div data-registration-target="stepIndicator1" class="on"><b>1</b>Details</div>
+          <div data-registration-target="stepIndicator2"><b>2</b>Payment</div>
+          <div data-registration-target="stepIndicator3"><b>3</b>Confirmed</div>
+        </div>
+
+        <!-- step 1 -->
+        <div class="step show" data-registration-target="step1">
+          <h2>Register for the November batch</h2>
+          <p class="note">Apni details bhariye, phir ₹2,000 registration amount pay kijiye. Seat usi ke baad confirm hoti hai — 50 seats bharte hi registration band.</p>
+          <div class="field">
+            <label for="n">Full name</label>
+            <input id="n" type="text" placeholder="Aapka poora naam" data-registration-target="nameField">
+          </div>
+          <div class="two">
+            <div class="field">
+              <label for="p">Phone or WhatsApp</label>
+              <input id="p" type="tel" inputmode="numeric" maxlength="10" placeholder="10 digit mobile" data-registration-target="phoneField">
+            </div>
+            <div class="field">
+              <label for="c">City or area</label>
+              <input id="c" type="text" placeholder="Vijay Nagar, Indore" data-registration-target="cityField">
+            </div>
+          </div>
+          <div class="two">
+            <div class="field">
+              <label for="e">Have you stitched before?</label>
+              <select id="e" data-registration-target="levelField">
+                <% Registration::EXPERIENCE_LEVELS.each do |level| %>
+                  <option><%= level %></option>
+                <% end %>
+              </select>
+            </div>
+            <div class="field">
+              <label for="t">Preferred class time</label>
+              <select id="t" data-registration-target="slotField">
+                <% Registration::PREFERRED_SLOTS.each do |slot| %>
+                  <option><%= slot %></option>
+                <% end %>
+              </select>
+            </div>
+          </div>
+          <p class="err" data-registration-target="err1">Naam aur 10 digit ka mobile number likhiye.</p>
+          <button type="button" class="btn submit" data-action="registration#toPay">Continue to payment</button>
+          <p class="fineprint">Registration amount ₹2,000. Baaki ₹8,000 pehli class par.</p>
+        </div>
+
+        <!-- step 2 -->
+        <div class="step" data-registration-target="step2">
+          <h2>Pay ₹2,000 to hold your seat</h2>
+          <p class="note">Secure payment through Razorpay — UPI, card, net banking ya wallet, koi bhi chaliye. Payment confirm hote hi seat pakki.</p>
+
+          <div class="summary">
+            <p><span>Course fees</span><span>₹10,000</span></p>
+            <p><span>Registration now (20%)</span><span>₹2,000</span></p>
+            <p><span>Balance on first class</span><span>₹8,000</span></p>
+          </div>
+
+          <div class="paybox">
+            <div class="payicon">₹</div>
+            <div>
+              <p class="amount">₹2,000<small>Registration amount</small></p>
+              <p class="paynote" data-registration-target="payfor"></p>
+              <p class="methods">UPI · Credit &amp; debit card · Net banking · Wallet</p>
+            </div>
+          </div>
+
+          <p class="err" data-registration-target="err2">Payment poora nahi hua. Dobara koshish kijiye ya 88391 64902 par call kijiye.</p>
+          <button type="button" class="btn submit" data-registration-target="payButton" data-action="registration#pay">Pay ₹2,000 securely</button>
+          <p class="fineprint">Razorpay secure checkout · Payment fail hone par paisa apne aap wapas aa jata hai</p>
+          <button type="button" class="linkback" data-action="registration#back">Details wapas edit karni hain?</button>
+        </div>
+
+        <!-- step 3 -->
+        <div class="step" data-registration-target="step3">
+          <div class="done" style="display:block">
+            <h3>Seat booked</h3>
+            <p>Payment verify ho gaya. Hum 88391 64902 se call karke batch details bhej denge, aur receipt aapke WhatsApp par aa jayegi.</p>
+            <p class="regid" data-registration-target="regid"></p>
+            <p style="margin-top:14px">Balance ₹8,000 pehli class par. Notebook, scissors aur measuring tape saath laayiye.</p>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="aside-card">
+          <h3>Good to know</h3>
+          <dl>
+            <dt>Fees</dt>
+            <dd>₹10,000 total. ₹2,000 online abhi seat hold karne ke liye, baaki ₹8,000 pehli class par.</dd>
+            <dt>Timing</dt>
+            <dd>Monday to Thursday, week me 4 din class rahegi. Three hours per class.</dd>
+            <dt>What to bring</dt>
+            <dd>Notebook, scissors and measuring tape. Machines aur mannequin studio me available hain.</dd>
+            <dt>Certificate</dt>
+            <dd>Course complete karne par certificate aur aapke final outfit ka photoshoot.</dd>
+          </dl>
+        </div>
+        <div class="callbox">
+          <span>Ya seedha call / WhatsApp kijiye</span>
+          <a href="tel:8839164902">88391 64902</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
