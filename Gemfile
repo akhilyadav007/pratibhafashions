@@ -6,8 +6,12 @@ gem "rails", "~> 8.1.3"
 gem "propshaft"
 # Use postgresql as the database for Active Record
 gem "pg", "~> 1.1"
-# Pin below 3.0: json 3.x made JSON.parse keyword-only, which breaks
-# ActiveSupport::JSON.decode's positional call in this Rails version.
+# Pin below 3.0. json 3.0.2 changed JSON.parse to keyword-only args
+# (def parse(source, on_load: nil, ..., **options)), but Rails 8.1.3.1's
+# ActiveSupport::JSON.decode calls `::JSON.parse(json, options)` with a
+# positional hash — every request touching the session 500s with
+# "wrong number of arguments (given 2, expected 1)". Revisit this pin
+# once a Rails release calls JSON.parse with **options instead.
 gem "json", "~> 2.9"
 # Use the Puma web server [https://github.com/puma/puma]
 gem "puma", ">= 5.0"

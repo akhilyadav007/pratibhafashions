@@ -1,6 +1,18 @@
 # This file seeds the November batch and the one admin account.
 # Safe to run more than once — everything is find_or_create/upsert.
 
+# The placeholder set for local development in config/credentials.yml.enc.
+# If this is still the value in production, nobody has followed the
+# go-live checklist yet — refuse to seed anything rather than launch with it.
+PLACEHOLDER_ADMIN_PASSWORD = "change-me-before-launch-123"
+
+admin_password_precheck = Rails.application.credentials.dig(:admin, :password)
+if Rails.env.production? && admin_password_precheck == PLACEHOLDER_ADMIN_PASSWORD
+  raise "Refusing to seed in production: config/credentials.yml.enc still has " \
+        "the placeholder admin password. Run `bin/rails credentials:edit` and " \
+        "set a real :admin, :password before deploying."
+end
+
 Batch.find_or_create_by!(name: "November 2026") do |b|
   b.starts_on     = Date.new(2026, 11, 2)
   b.seat_limit    = 50
@@ -10,7 +22,7 @@ Batch.find_or_create_by!(name: "November 2026") do |b|
 end
 
 admin_email    = Rails.application.credentials.dig(:admin, :email)
-admin_password = Rails.application.credentials.dig(:admin, :password)
+admin_password = admin_password_precheck
 
 if admin_email && admin_password
   admin = AdminUser.find_or_initialize_by(email: admin_email)

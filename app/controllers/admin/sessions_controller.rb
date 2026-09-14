@@ -1,6 +1,9 @@
 class Admin::SessionsController < ApplicationController
   layout "admin"
 
+  rate_limit to: 10, within: 3.minutes, only: :create,
+             with: -> { redirect_to new_admin_session_path, alert: "Bahut zyada attempts ho gaye. Thodi der baad phir try kijiye." }
+
   def new
     redirect_to admin_root_path if current_admin
   end
