@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title><%= content_for(:title) || "Admin — Pratibha Fashion Designing" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+
+    <style>
+      /* Placeholder admin chrome — phase 5 owns the real admin design. */
+      body{font-family:system-ui,sans-serif;margin:0;background:#FBF6F0;color:#1B0508}
+      .admin-wrap{max-width:640px;margin:0 auto;padding:24px 16px}
+      .admin-bar{background:#2C0711;color:#FBF6F0;padding:14px 16px;display:flex;justify-content:space-between;align-items:center}
+      .admin-bar a{color:#E4C489;text-decoration:none;font-size:14px}
+      .flash{padding:10px 14px;margin-bottom:16px;font-size:14px}
+      .flash.notice{background:#e4c489;color:#2C0711}
+      .flash.alert{background:#9E2A2B;color:#fff}
+      label{display:block;font-size:13px;margin:14px 0 4px}
+      input[type=email],input[type=password]{width:100%;padding:10px;font-size:16px;box-sizing:border-box}
+      button{margin-top:18px;padding:12px 18px;font-size:15px;background:#4B0F1F;color:#fff;border:0}
+    </style>
+  </head>
+  <body>
+    <% if current_admin %>
+      <div class="admin-bar">
+        <strong>Pratibha Admin</strong>
+        <span>
+          <%= current_admin.name %> ·
+          <%= button_to "Sign out", admin_session_path, method: :delete, form: { style: "display:inline" } %>
+        </span>
+      </div>
+    <% end %>
+    <div class="admin-wrap">
+      <% if notice %><p class="flash notice"><%= notice %></p><% end %>
+      <% if alert %><p class="flash alert"><%= alert %></p><% end %>
+      <%= yield %>
+    </div>
+  </body>
+</html>

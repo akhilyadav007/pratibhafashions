@@ -1,0 +1,13 @@
+<% content_for :title, "Sign in — Admin" %>
+
+<h1>Pratibha Fashion Designing — Admin</h1>
+
+<%= form_with url: admin_session_path, method: :post do %>
+  <label for="email">Email</label>
+  <input type="email" name="email" id="email" required autofocus>
+
+  <label for="password">Password</label>
+  <input type="password" name="password" id="password" required>
+
+  <button type="submit">Sign in</button>
+<% end %>

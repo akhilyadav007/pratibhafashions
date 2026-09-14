@@ -1,0 +1,17 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  name: MyString
+  starts_on: 2026-09-14
+  seat_limit: 1
+  fees_paise: 1
+  booking_paise: 1
+  active: false
+
+two:
+  name: MyString
+  starts_on: 2026-09-14
+  seat_limit: 1
+  fees_paise: 1
+  booking_paise: 1
+  active: false
