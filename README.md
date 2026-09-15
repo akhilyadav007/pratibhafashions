@@ -45,11 +45,18 @@ razorpay:
   key_id: rzp_test_xxxxxxxxxxxx
   key_secret: xxxxxxxxxxxxxxxxxxxxxxxx
   webhook_secret: pick-a-long-random-string
+
+whatsapp:
+  phone_number_id: "123456789012345"  # from Meta, not the phone number itself
+  access_token: "EAAxxxxxxxxxxxxx"    # a permanent System User token
 ```
 
 Without a `razorpay` block, the app still boots and the landing page still
 works — only the "Pay ₹2,000 securely" step fails (cleanly, with the Hindi
-error text) until real keys are added.
+error text) until real keys are added. Same for `whatsapp` — without it,
+`WhatsappClient` logs what it would have sent and returns instead of
+raising, so a paid registration never fails or gets stuck because WhatsApp
+isn't configured yet.
 
 ## Tests
 
@@ -90,12 +97,37 @@ real value:
       it. This was never answered, so it was never built. Needs copy and a
       spot on the page (the registration section's "Good to know" aside is
       the natural place) before taking real payments.
-- [ ] **WhatsApp/SMS notifications.** `PratibhaNotifier` currently just
-      logs to stdout in every environment — no real provider is wired up
-      yet because none was chosen. Pick one (Gupshup, Twilio, etc.) and
-      swap the adapter in `config/initializers/notifier.rb`. Until then,
-      Pratibha finds out about a payment only by checking the admin panel
-      or the confirmation email, not by phone.
+- [ ] **WhatsApp receipts to students.** Code is built (`WhatsappClient`,
+      `WhatsappReceiptSender`, `SendWhatsappReceiptJob`, wired into
+      `Registration#mark_paid!`) and goes live the moment the `whatsapp:`
+      credentials are added — nothing else to deploy. Three things still
+      need doing on the WhatsApp/Meta side, independent of this codebase:
+      1. Register a phone number for the WhatsApp Business API in Meta
+         Business Manager. It cannot stay active on the regular WhatsApp
+         app at the same time — using 8839164902 for this means giving up
+         normal WhatsApp on that number, since it's already the number
+         used for calls and personal chat everywhere else on the site. A
+         second, dedicated number avoids that tradeoff.
+      2. Submit this exact template for Meta's approval (category:
+         Utility), since the code sends params in this order — changing
+         the template's placeholder count or order needs a matching code
+         change in `WhatsappReceiptSender`:
+
+         > Namaste {{1}}, aapka payment verify ho gaya — seat book ho
+         > gayi hai! Receipt: {{2}}. Amount paid: {{3}}. Balance on
+         > first class: {{4}}. Batch slot: {{5}}. Sawaal ho toh 88391
+         > 64902 par call kijiye. — Pratibha Fashion Designing
+
+      3. Meta Business Verification is **not required** at this volume —
+         an unverified account can message up to 250 unique numbers per
+         rolling 24 hours, well above a 50-seat batch. Only worth doing
+         later if usage grows past that.
+- [ ] **WhatsApp/SMS notifications *to Pratibha*.** Separate from the
+      student-facing receipt above — `PratibhaNotifier` (used by
+      `NotifyPratibhaJob`, which fires alongside the receipt) still just
+      logs to stdout. If she wants a phone alert rather than checking the
+      admin panel or email, swap the adapter in
+      `config/initializers/notifier.rb` the same way.
 - [ ] **Outbound email.** `config/environments/production.rb`'s SMTP
       settings are still the commented-out Rails default — no real mailbox
       is configured. `ApplicationMailer`'s `from:` address

@@ -147,6 +147,13 @@ class RegistrationTest < ActiveSupport::TestCase
     end
   end
 
+  test "mark_paid! enqueues the WhatsApp receipt job regardless of email" do
+    reg = registrations(:pending_one)
+    assert_enqueued_with(job: SendWhatsappReceiptJob, args: [ reg.id ]) do
+      reg.mark_paid!("pay_xyz")
+    end
+  end
+
   test "mark_paid! does not enqueue a confirmation email when no email is on file" do
     reg = registrations(:pending_one)
     assert_nil reg.email

@@ -51,6 +51,7 @@ class Registration < ApplicationRecord
       update!(status: "paid", razorpay_payment_id: payment_id)
       RegistrationMailer.confirmation(self).deliver_later if email.present?
       NotifyPratibhaJob.perform_later(id)
+      SendWhatsappReceiptJob.perform_later(id)
     end
   end
 
