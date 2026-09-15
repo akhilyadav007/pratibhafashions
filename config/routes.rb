@@ -5,6 +5,10 @@ Rails.application.routes.draw do
 
   root "pages#home"
 
+  get "/work-with-us", to: "staff_applications#new", as: :work_with_us
+  post "/work-with-us", to: "staff_applications#create"
+  get "/work-with-us/thanks", to: "staff_applications#thanks", as: :work_with_us_thanks
+
   namespace :api do
     resources :registrations, only: [ :create ] do
       post :verify, on: :member

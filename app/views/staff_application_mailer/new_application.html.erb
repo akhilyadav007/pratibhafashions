@@ -1,0 +1,15 @@
+<h1 style="font-family:serif;color:#4B0F1F">Nayi job application</h1>
+<table cellpadding="6" style="border-collapse:collapse;margin:16px 0">
+  <tr><td><b>Name</b></td><td><%= @staff_application.name %></td></tr>
+  <tr><td><b>Phone</b></td><td><%= @staff_application.phone %></td></tr>
+  <tr><td><b>Email</b></td><td><%= @staff_application.email %></td></tr>
+  <tr><td><b>City</b></td><td><%= @staff_application.city %></td></tr>
+  <tr><td><b>Role</b></td><td><%= @staff_application.role %></td></tr>
+  <tr><td><b>Experience</b></td><td><%= @staff_application.years_experience %> years</td></tr>
+  <tr><td><b>Current work</b></td><td><%= @staff_application.current_work %></td></tr>
+  <tr><td><b>Expected salary</b></td><td><%= @staff_application.expected_salary %></td></tr>
+  <tr><td><b>Portfolio</b></td><td><%= @staff_application.portfolio_url %></td></tr>
+</table>
+<p><b>Skills</b><br><%= simple_format(@staff_application.skills) %></p>
+<p><b>About</b><br><%= simple_format(@staff_application.about) %></p>
+<p>Full details in the admin panel.</p>

@@ -1,0 +1,109 @@
+<% content_for :title, "Work with us — Pratibha Fashion Designing" %>
+
+<%= render "pages/nav" %>
+
+<section class="fab-linen">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Hamare saath kaam kariye</h2>
+      <p>Tailor, master cutter, embroidery karigar, assistant designer, boutique help ya course instructor — Pratibha Fashion Designing studio ke liye hiring khuli hai. Apni details bhariye, hum call ya WhatsApp karenge.</p>
+    </div>
+
+    <p class="fineprint" style="text-align:left;margin:-8px 0 32px">
+      Course join karna hai? <%= link_to "Registration yahan hai", root_path(anchor: "register") %>.
+    </p>
+
+    <div class="reg-grid">
+      <div class="form">
+        <h2>Apply karein</h2>
+
+        <% if alert %>
+          <p class="err show"><%= alert %></p>
+        <% end %>
+        <% if @staff_application.errors.any? %>
+          <p class="err show"><%= @staff_application.errors.full_messages.join(", ") %></p>
+        <% end %>
+
+        <%= form_with model: @staff_application, url: work_with_us_path do |f| %>
+          <div class="field">
+            <%= f.label :name, "Full name" %>
+            <%= f.text_field :name, placeholder: "Aapka poora naam" %>
+          </div>
+          <div class="two">
+            <div class="field">
+              <%= f.label :phone, "Phone or WhatsApp" %>
+              <%= f.telephone_field :phone, placeholder: "10 digit mobile" %>
+            </div>
+            <div class="field">
+              <%= f.label :email, "Email (optional)" %>
+              <%= f.email_field :email, placeholder: "aapka@email.com" %>
+            </div>
+          </div>
+          <div class="two">
+            <div class="field">
+              <%= f.label :city, "City or area" %>
+              <%= f.text_field :city, placeholder: "Vijay Nagar, Indore" %>
+            </div>
+            <div class="field">
+              <%= f.label :role, "Role" %>
+              <%= f.select :role, StaffApplication::ROLES %>
+            </div>
+          </div>
+          <div class="two">
+            <div class="field">
+              <%= f.label :years_experience, "Years of experience" %>
+              <%= f.number_field :years_experience, min: 0 %>
+            </div>
+            <div class="field">
+              <%= f.label :current_work, "Currently working at" %>
+              <%= f.text_field :current_work, placeholder: "Optional" %>
+            </div>
+          </div>
+          <div class="field">
+            <%= f.label :skills, "Skills" %>
+            <%= f.text_area :skills, placeholder: "Machine embroidery, pattern cutting, ..." %>
+          </div>
+          <div class="two">
+            <div class="field">
+              <%= f.label :expected_salary, "Expected salary" %>
+              <%= f.text_field :expected_salary, placeholder: "Optional" %>
+            </div>
+            <div class="field">
+              <%= f.label :portfolio_url, "Portfolio or Instagram link" %>
+              <%= f.text_field :portfolio_url, placeholder: "Optional" %>
+            </div>
+          </div>
+          <div class="field">
+            <%= f.label :about, "Tell us about yourself" %>
+            <%= f.text_area :about, placeholder: "Optional" %>
+          </div>
+
+          <div style="position:absolute;left:-9999px" aria-hidden="true">
+            <label for="nickname">Leave this field blank</label>
+            <input type="text" name="nickname" id="nickname" autocomplete="off" tabindex="-1">
+          </div>
+
+          <%= f.submit "Apply karein", class: "btn submit" %>
+        <% end %>
+      </div>
+
+      <div>
+        <div class="aside-card">
+          <h3>Roles hiring</h3>
+          <dl>
+            <% StaffApplication::ROLES.each do |role| %>
+              <dt><%= role %></dt>
+              <dd>Apply karein, hum call ya WhatsApp karenge.</dd>
+            <% end %>
+          </dl>
+        </div>
+        <div class="callbox">
+          <span>Ya seedha call / WhatsApp kijiye</span>
+          <a href="tel:8839164902">88391 64902</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%= render "pages/footer" %>

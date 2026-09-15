@@ -147,9 +147,10 @@ h2{font-family:'BodoniM',serif;font-weight:500;font-size:clamp(30px,4vw,44px);li
 .form .note{font-size:14.5px;color:#7a5c4d;margin:0 0 28px;font-weight:300}
 .field{margin-bottom:19px}
 .field label{display:block;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#8a6a55;margin-bottom:8px}
-.field input,.field select{width:100%;padding:13px 14px;border:1px solid var(--rule);background:#FEFCFA;
+.field input,.field select,.field textarea{width:100%;padding:13px 14px;border:1px solid var(--rule);background:#FEFCFA;
   font-family:'JostV',sans-serif;font-size:15.5px;color:var(--ink);border-radius:0}
-.field input:focus,.field select:focus{border-color:var(--gold);background:#fff}
+.field textarea{resize:vertical;min-height:96px}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--gold);background:#fff}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
 .submit{width:100%;padding:17px;font-size:14px;letter-spacing:.16em;margin-top:8px}
 .fineprint{font-size:12.5px;color:#9b7a63;margin:14px 0 0;text-align:center;font-weight:300}
