@@ -1,17 +1,15 @@
-# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+november:
+  name: November 2026
+  starts_on: 2026-11-02
+  seat_limit: 50
+  fees_paise: 1000000
+  booking_paise: 200000
+  active: true
 
-one:
-  name: MyString
-  starts_on: 2026-09-14
-  seat_limit: 1
-  fees_paise: 1
-  booking_paise: 1
-  active: false
-
-two:
-  name: MyString
-  starts_on: 2026-09-14
-  seat_limit: 1
-  fees_paise: 1
-  booking_paise: 1
+archived:
+  name: Old Batch
+  starts_on: 2025-01-01
+  seat_limit: 10
+  fees_paise: 500000
+  booking_paise: 100000
   active: false

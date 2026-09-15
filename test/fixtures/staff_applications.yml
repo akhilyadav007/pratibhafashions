@@ -1,29 +1,11 @@
-# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+new_applicant:
+  name: Applicant One
+  phone: "9333333333"
+  role: Tailor
+  status: received
 
-one:
-  name: MyString
-  phone: MyString
-  email: MyString
-  city: MyString
-  role: MyString
-  years_experience: 1
-  current_work: MyString
-  skills: MyText
-  expected_salary: MyString
-  portfolio_url: MyString
-  about: MyText
-  status: MyString
-
-two:
-  name: MyString
-  phone: MyString
-  email: MyString
-  city: MyString
-  role: MyString
-  years_experience: 1
-  current_work: MyString
-  skills: MyText
-  expected_salary: MyString
-  portfolio_url: MyString
-  about: MyText
-  status: MyString
+shortlisted_applicant:
+  name: Applicant Two
+  phone: "9444444444"
+  role: Master cutter
+  status: shortlisted

@@ -1,29 +1,24 @@
-# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+paid_one:
+  batch: november
+  name: Paid Student
+  phone: "9111111111"
+  city: Indore
+  experience_level: Bilkul beginner
+  preferred_slot: Morning (10 am – 1 pm)
+  amount_paise: 200000
+  status: paid
+  receipt: PFD-FIXTUREP1
+  razorpay_order_id: order_fixture_paid
+  razorpay_payment_id: pay_fixture_paid
+  paid_at: 2026-09-01 10:00:00
 
-one:
-  batch: one
-  name: MyString
-  phone: MyString
-  city: MyString
-  experience_level: MyString
-  preferred_slot: MyString
-  amount_paise: 1
-  status: MyString
-  razorpay_order_id: MyString
-  razorpay_payment_id: MyString
-  receipt: MyString
-  notes: MyText
-
-two:
-  batch: two
-  name: MyString
-  phone: MyString
-  city: MyString
-  experience_level: MyString
-  preferred_slot: MyString
-  amount_paise: 1
-  status: MyString
-  razorpay_order_id: MyString
-  razorpay_payment_id: MyString
-  receipt: MyString
-  notes: MyText
+pending_one:
+  batch: november
+  name: Pending Student
+  phone: "9222222222"
+  city: Bhopal
+  experience_level: Home tailor — basic aata hai
+  preferred_slot: Evening (5 pm – 8 pm)
+  amount_paise: 200000
+  status: pending
+  receipt: PFD-FIXTUREP2

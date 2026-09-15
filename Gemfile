@@ -43,6 +43,13 @@ group :development, :test do
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem
   gem "debug", platforms: %i[ mri windows ], require: "debug/prelude"
 
+  # Pin below 6.0. Minitest 6 removed minitest/mock (Object#stub, MiniTest::Mock)
+  # entirely — no replacement shipped in core. The test suite stubs Razorpay's
+  # API (Order.create, Payment.fetch, Utility.verify_*) rather than hitting the
+  # real service, which needs that API. Revisit if minitest 6 gains an
+  # equivalent, or split mocking into a separate gem again.
+  gem "minitest", "~> 5.25"
+
   # Audits gems for known security defects (use config/bundler-audit.yml to ignore issues)
   gem "bundler-audit", require: false
 
