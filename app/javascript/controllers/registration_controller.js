@@ -10,13 +10,17 @@ export default class extends Controller {
     "stepIndicator1", "stepIndicator2", "stepIndicator3",
     "nameField", "phoneField", "cityField", "emailField", "levelField", "slotField",
     "err1", "err2",
-    "payfor", "payButton", "regid"
+    "toPayButton", "payfor", "payButton", "regid"
   ]
 
   connect() {
     this.booking = {}
   }
 
+  /* Validates locally first (free), then asks the server whether this
+     phone already has a paid seat for the batch — a cheap early warning.
+     The real enforcement is Registration's own create-time validation;
+     this just puts the message somewhere sane instead of after Pay. */
   toPay(event) {
     event.preventDefault()
 
@@ -24,21 +28,62 @@ export default class extends Controller {
     const phone = this.phoneFieldTarget.value.replace(/\D/g, "")
 
     if (name.length < 3 || phone.length !== 10) {
-      this.err1Target.classList.add("show")
+      this.showError1("Naam aur 10 digit ka mobile number likhiye.")
       return
     }
     this.err1Target.classList.remove("show")
 
-    this.booking = {
-      name: name,
-      phone: phone,
-      city: this.cityFieldTarget.value.trim(),
-      email: this.emailFieldTarget.value.trim(),
-      experience_level: this.levelFieldTarget.value,
-      preferred_slot: this.slotFieldTarget.value
+    const btn = this.toPayButtonTarget
+    btn.disabled = true
+    btn.textContent = "Checking…"
+
+    const proceed = () => {
+      this.booking = {
+        name: name,
+        phone: phone,
+        city: this.cityFieldTarget.value.trim(),
+        email: this.emailFieldTarget.value.trim(),
+        experience_level: this.levelFieldTarget.value,
+        preferred_slot: this.slotFieldTarget.value
+      }
+      this.payforTarget.textContent = `${this.booking.name} · ${this.booking.preferred_slot} batch`
+      this.showStep(2)
     }
-    this.payforTarget.textContent = `${this.booking.name} · ${this.booking.preferred_slot} batch`
-    this.showStep(2)
+
+    this.checkPhone(phone)
+      .then((already) => {
+        btn.disabled = false
+        btn.textContent = "Continue to payment"
+
+        if (already) {
+          this.showError1("Yeh mobile number is batch ke liye already registered hai. Sawaal ho toh 88391 64902 par call kijiye.")
+        } else {
+          proceed()
+        }
+      })
+      .catch(() => {
+        // Can't confirm either way — let them continue rather than block
+        // a legitimate registration on our own network hiccup. The
+        // create-time validation still backstops a genuine duplicate.
+        btn.disabled = false
+        btn.textContent = "Continue to payment"
+        proceed()
+      })
+  }
+
+  checkPhone(phone) {
+    return fetch("/api/registrations/check_phone", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ phone: phone })
+    })
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((out) => !!out.already_registered)
+  }
+
+  showError1(message) {
+    this.err1Target.textContent = message
+    this.err1Target.classList.add("show")
   }
 
   /* rzp.open() must run inside the click handler — browsers block popups

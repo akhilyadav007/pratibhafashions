@@ -3,6 +3,20 @@ class Api::RegistrationsController < Api::BaseController
              with: -> { render json: { error: "too many attempts, please try again shortly" }, status: :too_many_requests }
   rate_limit to: 20, within: 5.minutes, only: :verify,
              with: -> { render json: { error: "too many attempts, please try again shortly" }, status: :too_many_requests }
+  rate_limit to: 30, within: 5.minutes, only: :check_phone,
+             with: -> { render json: { error: "too many attempts, please try again shortly" }, status: :too_many_requests }
+
+  # Early, non-committal check so step 1 can warn before the student
+  # reaches payment. Not the real enforcement — Registration's own
+  # create-time validation is what actually stops a duplicate; this is
+  # just so the warning shows up at a sane point in the form instead of
+  # after clicking Pay.
+  def check_phone
+    phone = params[:phone].to_s.gsub(/\D/, "")
+    batch = Batch.active.first
+    already_paid = batch.present? && batch.registrations.paid.exists?(phone: phone)
+    render json: { already_registered: already_paid }
+  end
 
   # Creates the registration row and the Razorpay order together. The
   # amount is never read from the request — it comes from the active

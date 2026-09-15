@@ -24,6 +24,7 @@ class Registration < ApplicationRecord
   validates :receipt, presence: true, uniqueness: true
   validates :razorpay_order_id, uniqueness: true, allow_nil: true
   validates :email, format: { with: URI::MailTo::EMAIL_REGEXP }, allow_blank: true
+  validate :phone_not_already_paid_for_batch, on: :create
 
   scope :recent_first, -> { order(created_at: :desc) }
 
@@ -57,6 +58,18 @@ class Registration < ApplicationRecord
 
   def normalize_phone
     self.phone = phone.to_s.gsub(/\D/, "")
+  end
+
+  # A failed or abandoned attempt shouldn't lock someone out of retrying
+  # with the same phone — only an already-*paid* seat for this batch
+  # counts as "already registered". Only checked on create, so admin
+  # editing an existing row (e.g. changing status) never trips this.
+  def phone_not_already_paid_for_batch
+    return if batch_id.blank? || phone.blank?
+
+    if Registration.where(batch_id: batch_id, phone: phone, status: "paid").exists?
+      errors.add(:phone, "is already registered and paid for this batch")
+    end
   end
 
   # Covers both the online path (mark_paid!) and a manual admin entry

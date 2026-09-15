@@ -12,6 +12,7 @@ Rails.application.routes.draw do
   namespace :api do
     resources :registrations, only: [ :create ] do
       post :verify, on: :member
+      post :check_phone, on: :collection
     end
   end
   post "/webhooks/razorpay", to: "webhooks#razorpay"

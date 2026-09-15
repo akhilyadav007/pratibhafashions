@@ -40,6 +40,30 @@ class Api::RegistrationsControllerTest < ActionDispatch::IntegrationTest
     assert_response :bad_gateway
   end
 
+  test "create rejects a phone that already has a paid registration for the batch" do
+    paid = registrations(:paid_one)
+    post api_registrations_path, params: { name: "Trying Again", phone: paid.phone }, as: :json
+    assert_response :unprocessable_entity
+  end
+
+  test "check_phone reports true for a phone already paid on the active batch" do
+    post check_phone_api_registrations_path, params: { phone: registrations(:paid_one).phone }, as: :json
+    assert_response :success
+    assert JSON.parse(response.body)["already_registered"]
+  end
+
+  test "check_phone reports false for a phone with no paid registration" do
+    post check_phone_api_registrations_path, params: { phone: "9876599999" }, as: :json
+    assert_response :success
+    assert_not JSON.parse(response.body)["already_registered"]
+  end
+
+  test "check_phone reports false for a phone whose only attempt failed" do
+    post check_phone_api_registrations_path, params: { phone: registrations(:pending_one).phone }, as: :json
+    assert_response :success
+    assert_not JSON.parse(response.body)["already_registered"]
+  end
+
   test "verify marks paid when the signature and captured payment check out" do
     registration = registrations(:pending_one)
     registration.update!(razorpay_order_id: "order_abc")

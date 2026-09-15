@@ -68,6 +68,42 @@ class RegistrationTest < ActiveSupport::TestCase
     assert_not Registration.new(valid_attributes.merge(email: "not-an-email")).valid?
   end
 
+  test "a phone that already has a paid registration for this batch cannot register again" do
+    paid = registrations(:paid_one)
+    dup = Registration.new(valid_attributes.merge(receipt: "PFD-DUP", phone: paid.phone))
+
+    assert_not dup.valid?
+    assert_includes dup.errors[:phone], "is already registered and paid for this batch"
+  end
+
+  test "the same phone can register again for a different batch" do
+    paid = registrations(:paid_one)
+    other_batch = Registration.new(valid_attributes.merge(
+      receipt: "PFD-OTHERBATCH", phone: paid.phone, batch: batches(:archived)
+    ))
+    assert other_batch.valid?
+  end
+
+  test "a phone with only a failed or pending attempt can still register" do
+    pending = registrations(:pending_one)
+    assert_not pending.paid?
+
+    retry_attempt = Registration.new(valid_attributes.merge(receipt: "PFD-RETRY", phone: pending.phone))
+    assert retry_attempt.valid?
+  end
+
+  test "the duplicate-phone check only applies on create, not when editing an existing paid row" do
+    paid = registrations(:paid_one)
+    other_paid = Registration.create!(valid_attributes.merge(
+      receipt: "PFD-OTHERPAID", phone: "9199990000", status: "paid"
+    ))
+
+    # Editing an unrelated field on an existing row must not re-trigger the
+    # create-time check against itself or against paid_one's phone.
+    other_paid.notes = "just a note"
+    assert other_paid.valid?
+  end
+
   test "defaults to pending status" do
     assert Registration.new(valid_attributes).pending?
   end
