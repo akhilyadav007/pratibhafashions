@@ -5,6 +5,13 @@ Rails.application.routes.draw do
 
   root "pages#home"
 
+  namespace :api do
+    resources :registrations, only: [ :create ] do
+      post :verify, on: :member
+    end
+  end
+  post "/webhooks/razorpay", to: "webhooks#razorpay"
+
   namespace :admin do
     root to: "dashboard#index"
     resource :session, only: [ :new, :create, :destroy ]

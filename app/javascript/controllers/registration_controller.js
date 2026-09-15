@@ -1,22 +1,17 @@
 import { Controller } from "@hotwired/stimulus"
 
 // The 3-step registration card: details -> payment -> confirmed.
-// Order creation and signature verification happen server-side (phase 3).
-// This controller only drives the step UI and client-side validation —
-// nothing here can be trusted to actually book a seat.
+// The order is created server-side, the amount comes from the server,
+// and the signature is verified server-side using our own order_id —
+// nothing here can be trusted to actually book a seat on its own.
 export default class extends Controller {
   static targets = [
     "step1", "step2", "step3",
     "stepIndicator1", "stepIndicator2", "stepIndicator3",
-    "nameField", "phoneField", "cityField", "levelField", "slotField",
+    "nameField", "phoneField", "cityField", "emailField", "levelField", "slotField",
     "err1", "err2",
     "payfor", "payButton", "regid"
   ]
-
-  static values = {
-    courseFee: { type: Number, default: 10000 }, // rupees
-    bookingPct: { type: Number, default: 0.20 }
-  }
 
   connect() {
     this.booking = {}
@@ -38,31 +33,96 @@ export default class extends Controller {
       name: name,
       phone: phone,
       city: this.cityFieldTarget.value.trim(),
-      level: this.levelFieldTarget.value,
-      slot: this.slotFieldTarget.value,
-      amount: Math.round(this.courseFeeValue * this.bookingPctValue)
+      email: this.emailFieldTarget.value.trim(),
+      experience_level: this.levelFieldTarget.value,
+      preferred_slot: this.slotFieldTarget.value
     }
-    this.payforTarget.textContent = `${this.booking.name} · ${this.booking.slot} batch`
+    this.payforTarget.textContent = `${this.booking.name} · ${this.booking.preferred_slot} batch`
     this.showStep(2)
   }
 
-  // TODO(phase 3): replace this stub with the real order-create + Razorpay
-  // Standard Checkout call from the static app.js reference implementation —
-  // create the order server-side, open the modal, verify the signature
-  // server-side using our own order_id before showing step 3.
+  /* rzp.open() must run inside the click handler — browsers block popups
+     opened from an async callback. So we create the order first, then open. */
   pay(event) {
     event.preventDefault()
 
+    const btn = this.payButtonTarget
     this.err2Target.classList.remove("show")
-    this.payButtonTarget.disabled = true
-    this.payButtonTarget.textContent = "Opening secure checkout…"
+    btn.disabled = true
+    btn.textContent = "Opening secure checkout…"
 
-    setTimeout(() => {
-      this.payButtonTarget.disabled = false
-      this.payButtonTarget.textContent = "Pay ₹2,000 securely"
-      this.regidTarget.textContent = "PFD-STUB0001"
-      this.showStep(3)
-    }, 400)
+    this.createOrder(this.booking)
+      .then((order) => {
+        btn.disabled = false
+        btn.textContent = "Pay ₹2,000 securely"
+        this.openCheckout(order)
+      })
+      .catch(() => {
+        btn.disabled = false
+        btn.textContent = "Pay ₹2,000 securely"
+        this.err2Target.classList.add("show")
+      })
+  }
+
+  /* POST the student's details, get back { id, order_id, key_id, amount }.
+     The server calls the Razorpay Orders API with amount in paise —
+     the amount here is an echo of what the server decided, not a value
+     the browser can set. */
+  createOrder(data) {
+    return fetch("/api/registrations", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data)
+    }).then((r) => {
+      if (!r.ok) throw new Error("order failed")
+      return r.json()
+    })
+  }
+
+  openCheckout(order) {
+    const rzp = new Razorpay({
+      key: order.key_id, // key_id only, never the secret
+      order_id: order.order_id, // ties payment to the order
+      amount: order.amount, // paise, from the server
+      currency: "INR",
+      name: "Pratibha Fashion Designing",
+      description: "3 month course — registration amount",
+      prefill: {
+        name: this.booking.name,
+        contact: "+91" + this.booking.phone, // country code cuts OTP drop-off
+        email: this.booking.email || undefined
+      },
+      notes: { city: this.booking.city, batch: this.booking.preferred_slot },
+      theme: { color: "#4B0F1F" },
+      handler: (res) => this.verify(order.id, res),
+      modal: {
+        ondismiss: () => this.err2Target.classList.add("show")
+      }
+    })
+    rzp.on("payment.failed", () => this.err2Target.classList.add("show"))
+    rzp.open()
+  }
+
+  /* The server recomputes the HMAC and only then marks the seat booked.
+     A successful modal means nothing until this call comes back ok. */
+  verify(registrationId, res) {
+    fetch(`/api/registrations/${registrationId}/verify`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        razorpay_order_id: res.razorpay_order_id,
+        razorpay_payment_id: res.razorpay_payment_id,
+        razorpay_signature: res.razorpay_signature
+      })
+    })
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((out) => {
+        this.regidTarget.textContent = out.receipt || res.razorpay_payment_id
+        this.showStep(3)
+      })
+      .catch(() => {
+        this.err2Target.classList.add("show")
+      })
   }
 
   back(event) {

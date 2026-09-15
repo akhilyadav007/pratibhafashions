@@ -1,0 +1,13 @@
+Namaste <%= @registration.name %>,
+
+Aapka payment verify ho gaya aur seat book ho gayi hai — November batch, <%= @registration.preferred_slot %>.
+
+Receipt: <%= @registration.receipt %>
+Amount paid: ₹<%= number_with_delimiter(@registration.amount_paise / 100) %>
+Balance on first class: ₹<%= number_with_delimiter(@registration.balance_due_paise / 100) %>
+
+Balance pehli class par dena hai. Notebook, scissors aur measuring tape saath laayiye.
+
+Koi bhi sawaal ho toh 88391 64902 par call ya WhatsApp kijiye.
+
+— Pratibha Fashion Designing

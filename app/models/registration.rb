@@ -23,11 +23,25 @@ class Registration < ApplicationRecord
   validates :amount_paise, numericality: { only_integer: true, greater_than: 0 }
   validates :receipt, presence: true, uniqueness: true
   validates :razorpay_order_id, uniqueness: true, allow_nil: true
+  validates :email, format: { with: URI::MailTo::EMAIL_REGEXP }, allow_blank: true
 
   scope :recent_first, -> { order(created_at: :desc) }
 
   def balance_due_paise
     batch.fees_paise - amount_paise
+  end
+
+  # Called from both the browser's verify call and the payment.captured
+  # webhook — either can arrive first, and the webhook is retried by
+  # Razorpay, so this must be a no-op once already paid. Locks the row
+  # so a concurrent verify + webhook can't both slip past the check.
+  def mark_paid!(payment_id)
+    with_lock do
+      next if paid?
+      update!(status: "paid", razorpay_payment_id: payment_id)
+      RegistrationMailer.confirmation(self).deliver_later if email.present?
+      NotifyPratibhaJob.perform_later(id)
+    end
   end
 
   private
