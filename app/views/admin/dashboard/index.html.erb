@@ -1,5 +1,35 @@
 <% content_for :title, "Dashboard — Admin" %>
-
 <h1>Dashboard</h1>
-<p>Signed in as <%= current_admin.email %>.</p>
-<p>Registrations, seats, and staff applications land here in phase 5.</p>
+
+<div class="stat-grid">
+  <div class="stat-tile">
+    <span class="n"><%= @seats_sold %> / <%= @seat_limit %></span>
+    <span class="label">Seats sold<%= " — #{@batch.name}" if @batch %></span>
+    <% if @seat_limit > 0 %>
+      <div class="seat-bar <%= "full" if @batch&.full? %>">
+        <div style="width:<%= [(@seats_sold * 100.0 / @seat_limit).round, 100].min %>%"></div>
+      </div>
+    <% end %>
+  </div>
+  <div class="stat-tile">
+    <span class="n">₹<%= number_with_delimiter(@money_collected_paise / 100) %></span>
+    <span class="label">Money collected</span>
+  </div>
+  <div class="stat-tile">
+    <span class="n"><%= @recent_registrations_count %></span>
+    <span class="label">Registrations, last 7 days</span>
+  </div>
+  <div class="stat-tile">
+    <span class="n"><%= @new_staff_applications_count %></span>
+    <span class="label">New staff applications</span>
+  </div>
+</div>
+
+<p>
+  <%= link_to "View registrations", admin_registrations_path, class: "btn-a" %>
+  <%= link_to "View staff applications", admin_staff_applications_path, class: "btn-a ghost" %>
+</p>
+
+<% unless @batch %>
+  <p class="flash alert">No active batch — the public registration form and API will refuse new signups until one exists.</p>
+<% end %>

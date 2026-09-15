@@ -1,0 +1,28 @@
+<% content_for :title, "#{@staff_application.name} — Print" %>
+
+<div class="print-letterhead">
+  <h1>Pratibha Fashion Designing</h1>
+  <div class="meta">Job application — interview sheet</div>
+</div>
+
+<dl class="detail-grid">
+  <dt>Name</dt><dd><%= @staff_application.name %></dd>
+  <dt>Phone</dt><dd><%= @staff_application.phone %></dd>
+  <dt>Email</dt><dd><%= @staff_application.email.presence || "—" %></dd>
+  <dt>City</dt><dd><%= @staff_application.city.presence || "—" %></dd>
+  <dt>Role</dt><dd><%= @staff_application.role %></dd>
+  <dt>Experience</dt><dd><%= @staff_application.years_experience.presence || "—" %> years</dd>
+  <dt>Current work</dt><dd><%= @staff_application.current_work.presence || "—" %></dd>
+  <dt>Expected salary</dt><dd><%= @staff_application.expected_salary.presence || "—" %></dd>
+  <dt>Portfolio</dt><dd><%= @staff_application.portfolio_url.presence || "—" %></dd>
+  <dt>Skills</dt><dd><%= @staff_application.skills.presence || "—" %></dd>
+  <dt>About</dt><dd><%= @staff_application.about.presence || "—" %></dd>
+  <dt>Applied on</dt><dd><%= @staff_application.created_at.strftime("%d %b %Y") %></dd>
+</dl>
+
+<div class="signature-line">
+  <div>Interviewer notes</div>
+  <div>Decision</div>
+</div>
+
+<script>window.onload = () => window.print()</script>

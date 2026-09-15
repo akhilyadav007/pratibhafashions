@@ -27,6 +27,15 @@ class Registration < ApplicationRecord
 
   scope :recent_first, -> { order(created_at: :desc) }
 
+  before_save :set_paid_at
+
+  def self.generate_receipt
+    loop do
+      candidate = "PFD-#{SecureRandom.hex(4).upcase}"
+      break candidate unless exists?(receipt: candidate)
+    end
+  end
+
   def balance_due_paise
     batch.fees_paise - amount_paise
   end
@@ -48,5 +57,12 @@ class Registration < ApplicationRecord
 
   def normalize_phone
     self.phone = phone.to_s.gsub(/\D/, "")
+  end
+
+  # Covers both the online path (mark_paid!) and a manual admin entry
+  # created with status "paid" directly — either way, the first time a
+  # row is paid gets stamped, and later status changes don't touch it.
+  def set_paid_at
+    self.paid_at ||= Time.current if paid?
   end
 end

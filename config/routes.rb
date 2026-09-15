@@ -19,5 +19,24 @@ Rails.application.routes.draw do
   namespace :admin do
     root to: "dashboard#index"
     resource :session, only: [ :new, :create, :destroy ]
+
+    resources :registrations do
+      collection do
+        get :roster
+        get :export
+      end
+      member do
+        get :print
+      end
+    end
+
+    resources :staff_applications, only: [ :index, :show, :update ] do
+      collection do
+        get :export
+      end
+      member do
+        get :print
+      end
+    end
   end
 end

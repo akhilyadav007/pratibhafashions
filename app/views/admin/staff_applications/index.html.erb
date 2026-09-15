@@ -1,0 +1,57 @@
+<% content_for :title, "Staff applications — Admin" %>
+<h1>Staff applications</h1>
+
+<p class="no-print"><%= link_to "Export CSV", export_admin_staff_applications_path, class: "btn-a ghost" %></p>
+
+<%= form_with url: admin_staff_applications_path, method: :get, class: "filter-bar no-print" do %>
+  <div class="field">
+    <label for="q">Search</label>
+    <input type="text" name="q" id="q" value="<%= params[:q] %>" placeholder="Name or phone">
+  </div>
+  <div class="field">
+    <label for="role">Role</label>
+    <select name="role" id="role">
+      <option value="">All</option>
+      <% StaffApplication::ROLES.each do |r| %>
+        <option value="<%= r %>" <%= "selected" if params[:role] == r %>><%= r %></option>
+      <% end %>
+    </select>
+  </div>
+  <div class="field">
+    <label for="status">Status</label>
+    <select name="status" id="status">
+      <option value="">All</option>
+      <% StaffApplication.statuses.keys.each do |s| %>
+        <option value="<%= s %>" <%= "selected" if params[:status] == s %>><%= s.capitalize %></option>
+      <% end %>
+    </select>
+  </div>
+  <div class="field"><button class="btn-a" type="submit">Filter</button></div>
+  <% if params[:q].present? || params[:role].present? || params[:status].present? %>
+    <div class="field"><%= link_to "Clear", admin_staff_applications_path, class: "btn-a ghost" %></div>
+  <% end %>
+<% end %>
+
+<div class="table-scroll">
+  <table class="admin-table">
+    <thead>
+      <tr><th>Name</th><th>Phone</th><th>Role</th><th>Status</th><th>Applied</th></tr>
+    </thead>
+    <tbody>
+      <% @staff_applications.each do |a| %>
+        <tr>
+          <td><%= link_to a.name, admin_staff_application_path(a) %></td>
+          <td><a class="tap" href="tel:<%= a.phone %>"><%= a.phone %></a></td>
+          <td><%= a.role %></td>
+          <td><span class="badge <%= a.status %>"><%= a.status %></span></td>
+          <td><%= a.created_at.strftime("%d %b %Y") %></td>
+        </tr>
+      <% end %>
+      <% if @staff_applications.none? %>
+        <tr><td colspan="5">No applications match.</td></tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+
+<%= render "admin/pagination" %>

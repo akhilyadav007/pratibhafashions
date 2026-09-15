@@ -1,0 +1,31 @@
+<% content_for :title, "#{@registration.name} — Print" %>
+
+<div class="print-letterhead">
+  <h1>Pratibha Fashion Designing</h1>
+  <div class="meta">Vijay Nagar, Indore<br>88391 64902</div>
+</div>
+
+<h2>Registration — <%= @registration.receipt %></h2>
+
+<dl class="detail-grid">
+  <dt>Name</dt><dd><%= @registration.name %></dd>
+  <dt>Phone</dt><dd><%= @registration.phone %></dd>
+  <dt>Email</dt><dd><%= @registration.email.presence || "—" %></dd>
+  <dt>City</dt><dd><%= @registration.city.presence || "—" %></dd>
+  <dt>Batch</dt><dd><%= @registration.batch.name %></dd>
+  <dt>Slot</dt><dd><%= @registration.preferred_slot.presence || "—" %></dd>
+  <dt>Experience</dt><dd><%= @registration.experience_level.presence || "—" %></dd>
+  <dt>Status</dt><dd><%= @registration.status.capitalize %></dd>
+  <dt>Amount paid</dt><dd>₹<%= number_with_delimiter(@registration.amount_paise / 100) %></dd>
+  <dt>Balance due</dt><dd>₹<%= number_with_delimiter(@registration.balance_due_paise / 100) %></dd>
+  <dt>Paid on</dt><dd><%= @registration.paid_at&.strftime("%d %b %Y") || "—" %></dd>
+  <dt>Registered on</dt><dd><%= @registration.created_at.strftime("%d %b %Y") %></dd>
+  <dt>Notes</dt><dd><%= @registration.notes.presence || "—" %></dd>
+</dl>
+
+<div class="signature-line">
+  <div>Student signature</div>
+  <div>For Pratibha Fashion Designing</div>
+</div>
+
+<script>window.onload = () => window.print()</script>

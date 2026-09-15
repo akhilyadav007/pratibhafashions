@@ -1,0 +1,48 @@
+<% content_for :title, "#{@registration.name} — Admin" %>
+
+<p class="no-print"><%= link_to "← All registrations", admin_registrations_path %></p>
+
+<h1><%= @registration.name %> <span class="badge <%= @registration.status %>"><%= @registration.status %></span></h1>
+
+<div class="admin-card">
+  <dl class="detail-grid">
+    <dt>Phone</dt>
+    <dd><a href="tel:<%= @registration.phone %>"><%= @registration.phone %></a> ·
+        <a href="https://wa.me/91<%= @registration.phone %>" target="_blank">WhatsApp</a></dd>
+    <dt>Email</dt><dd><%= @registration.email.presence || "—" %></dd>
+    <dt>City</dt><dd><%= @registration.city.presence || "—" %></dd>
+    <dt>Experience</dt><dd><%= @registration.experience_level.presence || "—" %></dd>
+    <dt>Slot</dt><dd><%= @registration.preferred_slot.presence || "—" %></dd>
+    <dt>Batch</dt><dd><%= @registration.batch.name %></dd>
+    <dt>Amount paid</dt><dd>₹<%= number_with_delimiter(@registration.amount_paise / 100) %></dd>
+    <dt>Balance due</dt><dd>₹<%= number_with_delimiter(@registration.balance_due_paise / 100) %></dd>
+    <dt>Receipt</dt><dd><%= @registration.receipt %></dd>
+    <dt>Paid at</dt><dd><%= @registration.paid_at&.strftime("%d %b %Y, %I:%M %p") || "—" %></dd>
+    <dt>Razorpay order</dt><dd><%= @registration.razorpay_order_id.presence || "—" %></dd>
+    <dt>Razorpay payment</dt>
+    <dd>
+      <% if @registration.razorpay_payment_id.present? %>
+        <%= link_to @registration.razorpay_payment_id,
+              "https://dashboard.razorpay.com/app/payments/#{@registration.razorpay_payment_id}", target: "_blank" %>
+      <% else %>
+        —
+      <% end %>
+    </dd>
+    <dt>Registered</dt><dd><%= @registration.created_at.strftime("%d %b %Y, %I:%M %p") %></dd>
+  </dl>
+</div>
+
+<div class="admin-card no-print">
+  <h3>Notes</h3>
+  <%= form_with model: @registration, url: admin_registration_path(@registration), method: :patch, class: "admin-form" do |f| %>
+    <div class="field">
+      <%= f.text_area :notes, rows: 4, placeholder: "e.g. paid balance in cash on 12th" %>
+    </div>
+    <%= f.submit "Save notes", class: "btn-a" %>
+  <% end %>
+</div>
+
+<p class="no-print">
+  <%= link_to "Edit details / status", edit_admin_registration_path(@registration), class: "btn-a ghost" %>
+  <%= link_to "Print A4 sheet", print_admin_registration_path(@registration), class: "btn-a ghost", target: "_blank" %>
+</p>

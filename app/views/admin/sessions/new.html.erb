@@ -2,12 +2,14 @@
 
 <h1>Pratibha Fashion Designing — Admin</h1>
 
-<%= form_with url: admin_session_path, method: :post do %>
-  <label for="email">Email</label>
-  <input type="email" name="email" id="email" required autofocus>
-
-  <label for="password">Password</label>
-  <input type="password" name="password" id="password" required>
-
-  <button type="submit">Sign in</button>
+<%= form_with url: admin_session_path, method: :post, class: "admin-form" do %>
+  <div class="field">
+    <label for="email">Email</label>
+    <input type="email" name="email" id="email" required autofocus>
+  </div>
+  <div class="field">
+    <label for="password">Password</label>
+    <input type="password" name="password" id="password" required>
+  </div>
+  <button type="submit" class="btn-a">Sign in</button>
 <% end %>

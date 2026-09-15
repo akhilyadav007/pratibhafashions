@@ -1,0 +1,75 @@
+<% content_for :title, "Registrations — Admin" %>
+<h1>Registrations</h1>
+
+<p class="no-print">
+  <%= link_to "Add registration", new_admin_registration_path, class: "btn-a" %>
+  <%= link_to "Print class roster", roster_admin_registrations_path, class: "btn-a ghost", target: "_blank" %>
+  <%= link_to "Export CSV", export_admin_registrations_path, class: "btn-a ghost" %>
+</p>
+
+<%= form_with url: admin_registrations_path, method: :get, class: "filter-bar no-print" do %>
+  <div class="field">
+    <label for="q">Search</label>
+    <input type="text" name="q" id="q" value="<%= params[:q] %>" placeholder="Name or phone">
+  </div>
+  <div class="field">
+    <label for="status">Status</label>
+    <select name="status" id="status">
+      <option value="">All</option>
+      <% Registration.statuses.keys.each do |s| %>
+        <option value="<%= s %>" <%= "selected" if params[:status] == s %>><%= s.capitalize %></option>
+      <% end %>
+    </select>
+  </div>
+  <div class="field">
+    <label for="slot">Slot</label>
+    <select name="slot" id="slot">
+      <option value="">All</option>
+      <% Registration::PREFERRED_SLOTS.each do |s| %>
+        <option value="<%= s %>" <%= "selected" if params[:slot] == s %>><%= s %></option>
+      <% end %>
+    </select>
+  </div>
+  <div class="field"><button class="btn-a" type="submit">Filter</button></div>
+  <% if params[:q].present? || params[:status].present? || params[:slot].present? %>
+    <div class="field"><%= link_to "Clear", admin_registrations_path, class: "btn-a ghost" %></div>
+  <% end %>
+<% end %>
+
+<div class="table-scroll">
+  <table class="admin-table">
+    <thead>
+      <tr>
+        <th>Name</th>
+        <th>Phone</th>
+        <th>City</th>
+        <th>Slot</th>
+        <th>Status</th>
+        <th><%= link_to "Paid date #{@dir == 'desc' ? '▼' : '▲'}", admin_page_link(dir: @dir == "desc" ? "asc" : "desc", page: nil) %></th>
+        <th>Receipt</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @registrations.each do |r| %>
+        <tr>
+          <td><%= link_to r.name, admin_registration_path(r) %></td>
+          <td>
+            <a class="tap" href="tel:<%= r.phone %>">Call</a> ·
+            <a class="tap wa" href="https://wa.me/91<%= r.phone %>" target="_blank">WhatsApp</a><br>
+            <%= r.phone %>
+          </td>
+          <td><%= r.city %></td>
+          <td><%= r.preferred_slot %></td>
+          <td><span class="badge <%= r.status %>"><%= r.status %></span></td>
+          <td><%= r.paid_at&.strftime("%d %b %Y") %></td>
+          <td><%= r.receipt %></td>
+        </tr>
+      <% end %>
+      <% if @registrations.none? %>
+        <tr><td colspan="7">No registrations match.</td></tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+
+<%= render "admin/pagination" %>

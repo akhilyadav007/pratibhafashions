@@ -1,0 +1,18 @@
+<% if @total_pages > 1 %>
+  <div class="pagination no-print">
+    <% if @page > 1 %>
+      <%= link_to "‹ Prev", admin_page_link(page: @page - 1) %>
+    <% end %>
+    <% (1..@total_pages).each do |p| %>
+      <% if p == @page %>
+        <span class="current"><%= p %></span>
+      <% else %>
+        <%= link_to p, admin_page_link(page: p) %>
+      <% end %>
+    <% end %>
+    <% if @page < @total_pages %>
+      <%= link_to "Next ›", admin_page_link(page: @page + 1) %>
+    <% end %>
+    <span style="margin-left:auto;color:#8a6a55;font-size:12.5px"><%= @total_count %> total</span>
+  </div>
+<% end %>

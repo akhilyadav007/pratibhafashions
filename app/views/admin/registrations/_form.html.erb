@@ -1,0 +1,52 @@
+<%= form_with model: @registration,
+      url: (@registration.persisted? ? admin_registration_path(@registration) : admin_registrations_path),
+      class: "admin-form" do |f| %>
+  <% if @registration.errors.any? %>
+    <p class="err"><%= @registration.errors.full_messages.join(", ") %></p>
+  <% end %>
+
+  <div class="field">
+    <%= f.label :name %>
+    <%= f.text_field :name %>
+  </div>
+  <div class="two">
+    <div class="field">
+      <%= f.label :phone %>
+      <%= f.text_field :phone %>
+    </div>
+    <div class="field">
+      <%= f.label :email %>
+      <%= f.email_field :email %>
+    </div>
+  </div>
+  <div class="two">
+    <div class="field">
+      <%= f.label :city %>
+      <%= f.text_field :city %>
+    </div>
+    <div class="field">
+      <%= f.label :experience_level %>
+      <%= f.select :experience_level, Registration::EXPERIENCE_LEVELS, include_blank: true %>
+    </div>
+  </div>
+  <div class="two">
+    <div class="field">
+      <%= f.label :preferred_slot %>
+      <%= f.select :preferred_slot, Registration::PREFERRED_SLOTS, include_blank: true %>
+    </div>
+    <div class="field">
+      <%= f.label :status %>
+      <%= f.select :status, Registration.statuses.keys %>
+    </div>
+  </div>
+  <div class="field">
+    <%= f.label :amount_rupees, "Amount received (₹)" %>
+    <%= f.text_field :amount_rupees, value: (@registration.amount_paise ? @registration.amount_paise / 100.0 : 2000) %>
+  </div>
+  <div class="field">
+    <%= f.label :notes %>
+    <%= f.text_area :notes, rows: 3, placeholder: "e.g. paid balance in cash on 12th" %>
+  </div>
+
+  <%= f.submit(@registration.persisted? ? "Save" : "Add registration", class: "btn-a") %>
+<% end %>

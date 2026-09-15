@@ -1,0 +1,131 @@
+/* Admin panel — functional first. Same wine/gold accent as the public
+   site for brand consistency, but optimised for a non-technical owner
+   reading this on a phone, not for show. */
+@font-face{font-family:'BodoniM';src:url('assets/fonts/Bodoni.ttf') format('truetype');font-weight:400 900;font-display:swap}
+
+:root{
+  --wine:#4B0F1F; --wine-deep:#2C0711; --gold:#C08A3E; --gold-lt:#E4C489;
+  --ivory:#FBF6F0; --ink:#1B0508; --rule:rgba(192,138,62,.38);
+  --ok:#2E7D32; --ok-bg:#E8F5E9; --bad:#9E2A2B; --bad-bg:#FBEAEA; --warn:#8a6a1a; --warn-bg:#FBF3D9;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ivory);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px;-webkit-font-smoothing:antialiased}
+a{color:var(--wine)}
+h1,h2,h3{font-family:'BodoniM',Georgia,serif;color:var(--wine);margin:0 0 12px}
+h1{font-size:26px}
+h2{font-size:20px}
+h3{font-size:17px}
+
+.admin-bar{background:var(--wine-deep);color:var(--ivory);padding:12px 16px;display:flex;
+  justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;position:sticky;top:0;z-index:20}
+.admin-bar .brand{font-family:'BodoniM',Georgia,serif;font-size:17px}
+.admin-bar .who{font-size:13px;opacity:.85;display:flex;align-items:center;gap:12px}
+.admin-bar a{color:var(--gold-lt);text-decoration:none}
+.admin-bar button.linklike{background:none;border:0;color:var(--gold-lt);font-size:13px;text-decoration:underline;
+  cursor:pointer;padding:0;font-family:inherit}
+
+.admin-nav{background:var(--wine);display:flex;gap:0;overflow-x:auto}
+.admin-nav a{color:var(--ivory);text-decoration:none;font-size:13.5px;padding:12px 16px;white-space:nowrap;
+  border-bottom:3px solid transparent;opacity:.8}
+.admin-nav a.current{opacity:1;border-color:var(--gold)}
+
+.admin-wrap{max-width:1080px;margin:0 auto;padding:20px 16px 60px}
+
+.flash{padding:12px 14px;margin-bottom:16px;font-size:14px;border:1px solid transparent}
+.flash.notice{background:var(--ok-bg);color:var(--ok);border-color:var(--ok)}
+.flash.alert{background:var(--bad-bg);color:var(--bad);border-color:var(--bad)}
+
+/* dashboard stat tiles */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:28px}
+.stat-tile{background:#fff;border:1px solid var(--rule);padding:16px}
+.stat-tile .n{display:block;font-family:'BodoniM',Georgia,serif;font-size:30px;color:var(--wine);line-height:1}
+.stat-tile .label{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#8a6a55;margin-top:6px}
+.seat-bar{height:14px;background:#eee0cc;border:1px solid var(--rule);margin-top:10px;overflow:hidden}
+.seat-bar > div{height:100%;background:var(--gold)}
+.seat-bar.full > div{background:var(--bad)}
+
+/* cards */
+.admin-card{background:#fff;border:1px solid var(--rule);padding:20px;margin-bottom:20px}
+
+/* filter bar */
+.filter-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;align-items:end}
+.filter-bar .field{margin:0}
+.filter-bar label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:#8a6a55;margin-bottom:4px}
+.filter-bar input,.filter-bar select{padding:9px 10px;border:1px solid var(--rule);font-size:14px;background:#FEFCFA;min-width:0}
+
+/* buttons */
+.btn-a{display:inline-block;background:var(--wine);color:#fff;text-decoration:none;font-size:13.5px;
+  font-weight:600;letter-spacing:.03em;padding:10px 16px;border:0;cursor:pointer;font-family:inherit}
+.btn-a:hover{background:var(--wine-deep)}
+.btn-a.ghost{background:transparent;color:var(--wine);border:1px solid var(--rule)}
+.btn-a.sm{padding:6px 10px;font-size:12.5px}
+
+/* forms */
+.admin-form .field{margin-bottom:16px}
+.admin-form label{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:#8a6a55;margin-bottom:5px}
+.admin-form input,.admin-form select,.admin-form textarea{width:100%;padding:10px 12px;border:1px solid var(--rule);
+  background:#FEFCFA;font-size:15px;font-family:inherit;color:var(--ink)}
+.admin-form textarea{min-height:90px;resize:vertical}
+.admin-form .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.admin-form .err{color:var(--bad);font-size:13px;margin-top:-8px;margin-bottom:14px}
+
+/* tables — horizontal scroll on narrow screens instead of squeezing */
+.table-scroll{overflow-x:auto;border:1px solid var(--rule);background:#fff;margin-bottom:16px}
+table.admin-table{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap}
+table.admin-table th,table.admin-table td{padding:10px 12px;text-align:left;border-bottom:1px solid var(--rule)}
+table.admin-table th{background:var(--ivory);font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:#8a6a55;
+  position:sticky;top:0}
+table.admin-table th a{color:#8a6a55;text-decoration:none}
+table.admin-table tr:last-child td{border-bottom:0}
+table.admin-table tr:hover{background:#FEFCFA}
+table.admin-table td a.tap{color:var(--wine);text-decoration:none;font-weight:600}
+table.admin-table td a.tap.wa{color:var(--ok)}
+
+.badge{display:inline-block;padding:3px 9px;font-size:11px;text-transform:uppercase;letter-spacing:.05em;border:1px solid transparent}
+.badge.pending{background:var(--warn-bg);color:var(--warn)}
+.badge.paid{background:var(--ok-bg);color:var(--ok)}
+.badge.failed,.badge.cancelled{background:var(--bad-bg);color:var(--bad)}
+.badge.received{background:var(--warn-bg);color:var(--warn)}
+.badge.shortlisted{background:#E3EDFB;color:#2255A4}
+.badge.rejected{background:var(--bad-bg);color:var(--bad)}
+.badge.hired{background:var(--ok-bg);color:var(--ok)}
+
+.pagination{display:flex;gap:6px;align-items:center;font-size:13.5px;margin:16px 0}
+.pagination a,.pagination span{padding:6px 10px;border:1px solid var(--rule);text-decoration:none;color:var(--wine)}
+.pagination .current{background:var(--wine);color:#fff;border-color:var(--wine)}
+
+dl.detail-grid{display:grid;grid-template-columns:max-content 1fr;gap:6px 16px;margin:0;font-size:14.5px}
+dl.detail-grid dt{color:#8a6a55;font-size:12px;text-transform:uppercase;letter-spacing:.05em;padding-top:2px}
+dl.detail-grid dd{margin:0}
+
+@media (max-width:640px){
+  .admin-form .two{grid-template-columns:1fr}
+  dl.detail-grid{grid-template-columns:1fr}
+  dl.detail-grid dt{margin-top:10px}
+}
+
+/* ============ PRINT ============ */
+@media print{
+  .admin-bar,.admin-nav,.filter-bar,.pagination,.no-print,form button,.btn-a{display:none !important}
+  body{background:#fff;color:#000;font-size:12pt}
+  .admin-wrap{max-width:none;padding:0;margin:0}
+  a{color:#000;text-decoration:none}
+  .admin-card{border:0;padding:0;margin-bottom:12pt}
+
+  .print-letterhead{display:flex;justify-content:space-between;align-items:baseline;
+    border-bottom:2pt solid #000;padding-bottom:10pt;margin-bottom:16pt}
+  .print-letterhead h1{font-size:20pt;margin:0}
+  .print-letterhead .meta{font-size:10pt;text-align:right}
+
+  dl.detail-grid dt{color:#333}
+
+  table.print-table{width:100%;border-collapse:collapse;font-size:10.5pt}
+  table.print-table th,table.print-table td{border:1pt solid #000;padding:5pt 7pt;text-align:left}
+  table.print-table tr{page-break-inside:avoid}
+  table.print-table th{background:#eee}
+
+  .signature-line{margin-top:40pt;display:flex;justify-content:space-between}
+  .signature-line div{border-top:1pt solid #000;width:180pt;padding-top:4pt;font-size:9pt;text-align:center}
+
+  .badge{border:1pt solid #000;background:#fff !important;color:#000 !important}
+}

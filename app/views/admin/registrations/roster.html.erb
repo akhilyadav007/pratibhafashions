@@ -1,0 +1,36 @@
+<% content_for :title, "Class roster — Print" %>
+
+<div class="print-letterhead">
+  <h1>Pratibha Fashion Designing</h1>
+  <div class="meta"><%= @batch&.name || "No active batch" %><br>Class roster</div>
+</div>
+
+<table class="print-table">
+  <thead>
+    <tr>
+      <th>#</th>
+      <th>Name</th>
+      <th>Phone</th>
+      <th>Slot</th>
+      <th>Balance due</th>
+      <th>Wk 1</th><th>Wk 2</th><th>Wk 3</th><th>Wk 4</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @registrations.each_with_index do |r, i| %>
+      <tr>
+        <td><%= i + 1 %></td>
+        <td><%= r.name %></td>
+        <td><%= r.phone %></td>
+        <td><%= r.preferred_slot %></td>
+        <td>₹<%= number_with_delimiter(r.balance_due_paise / 100) %></td>
+        <td></td><td></td><td></td><td></td>
+      </tr>
+    <% end %>
+    <% if @registrations.none? %>
+      <tr><td colspan="9">No paid registrations yet.</td></tr>
+    <% end %>
+  </tbody>
+</table>
+
+<script>window.onload = () => window.print()</script>

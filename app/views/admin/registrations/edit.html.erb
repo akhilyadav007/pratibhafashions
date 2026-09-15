@@ -1,0 +1,4 @@
+<% content_for :title, "Edit #{@registration.name} — Admin" %>
+<p class="no-print"><%= link_to "← Back", admin_registration_path(@registration) %></p>
+<h1>Edit registration</h1>
+<%= render "form" %>

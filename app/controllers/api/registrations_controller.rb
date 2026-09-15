@@ -14,7 +14,7 @@ class Api::RegistrationsController < Api::BaseController
     return render json: { error: "batch full" }, status: :gone if batch.full?
 
     registration = batch.registrations.new(
-      registration_params.merge(amount_paise: batch.booking_paise, receipt: generate_receipt)
+      registration_params.merge(amount_paise: batch.booking_paise, receipt: Registration.generate_receipt)
     )
 
     unless registration.save
@@ -77,12 +77,5 @@ class Api::RegistrationsController < Api::BaseController
 
   def registration_params
     params.permit(:name, :phone, :city, :email, :experience_level, :preferred_slot)
-  end
-
-  def generate_receipt
-    loop do
-      candidate = "PFD-#{SecureRandom.hex(4).upcase}"
-      break candidate unless Registration.exists?(receipt: candidate)
-    end
   end
 end

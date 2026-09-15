@@ -1,0 +1,42 @@
+<% content_for :title, "#{@staff_application.name} — Admin" %>
+
+<p class="no-print"><%= link_to "← All applications", admin_staff_applications_path %></p>
+
+<h1><%= @staff_application.name %> <span class="badge <%= @staff_application.status %>"><%= @staff_application.status %></span></h1>
+
+<div class="admin-card">
+  <dl class="detail-grid">
+    <dt>Phone</dt>
+    <dd><a href="tel:<%= @staff_application.phone %>"><%= @staff_application.phone %></a> ·
+        <a href="https://wa.me/91<%= @staff_application.phone %>" target="_blank">WhatsApp</a></dd>
+    <dt>Email</dt><dd><%= @staff_application.email.presence || "—" %></dd>
+    <dt>City</dt><dd><%= @staff_application.city.presence || "—" %></dd>
+    <dt>Role</dt><dd><%= @staff_application.role %></dd>
+    <dt>Experience</dt><dd><%= @staff_application.years_experience.presence || "—" %> years</dd>
+    <dt>Current work</dt><dd><%= @staff_application.current_work.presence || "—" %></dd>
+    <dt>Expected salary</dt><dd><%= @staff_application.expected_salary.presence || "—" %></dd>
+    <dt>Portfolio</dt>
+    <dd>
+      <% if @staff_application.portfolio_url.present? %>
+        <%= link_to @staff_application.portfolio_url, @staff_application.portfolio_url, target: "_blank" %>
+      <% else %>—<% end %>
+    </dd>
+    <dt>Skills</dt><dd><%= @staff_application.skills.presence || "—" %></dd>
+    <dt>About</dt><dd><%= @staff_application.about.presence || "—" %></dd>
+    <dt>Applied</dt><dd><%= @staff_application.created_at.strftime("%d %b %Y, %I:%M %p") %></dd>
+  </dl>
+</div>
+
+<div class="admin-card no-print">
+  <h3>Status</h3>
+  <%= form_with model: @staff_application, url: admin_staff_application_path(@staff_application), method: :patch, class: "admin-form" do |f| %>
+    <div class="field">
+      <%= f.select :status, StaffApplication.statuses.keys %>
+    </div>
+    <%= f.submit "Update status", class: "btn-a" %>
+  <% end %>
+</div>
+
+<p class="no-print">
+  <%= link_to "Print for interview", print_admin_staff_application_path(@staff_application), class: "btn-a ghost", target: "_blank" %>
+</p>
