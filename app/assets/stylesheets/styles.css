@@ -131,7 +131,7 @@ h2{font-family:'BodoniM',serif;font-weight:500;font-size:clamp(30px,4vw,44px);li
 .gallery{background:var(--wine-deep);color:var(--ivory)}
 .gallery h2{color:var(--ivory)}
 .gallery .sec-head p{color:rgba(251,246,240,.7)}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
 .grid figure{margin:0;position:relative;overflow:hidden;border:1px solid var(--rule)}
 .grid img{width:100%;height:280px;object-fit:cover}
 .grid figure.tall{grid-row:span 2}

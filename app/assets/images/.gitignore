@@ -1,0 +1,21 @@
+# This directory has been hit once already by a bad wildcard copy that
+# dumped ~20 unrelated files in here (duplicates, screenshots, scans,
+# other people's photos). Allowlist only the images the site actually
+# references, so that mistake can't ship again via `git add -A`.
+#
+# Adding a new photo? Add its filename below AND reference it from a
+# view — an allowlisted file that's unused is still safe, but an unlisted
+# one won't get committed even if you mean to use it.
+*
+!.gitignore
+!.keep
+!award-cert.jpg
+!award-stage.jpg
+!award-trophy.jpg
+!costume-pair.jpg
+!costume-stage.jpg
+!portrait-pink.jpg
+!runway.jpg
+!studio-group.jpg
+!studio-machines.jpg
+!studio-sewing.jpg
