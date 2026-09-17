@@ -130,7 +130,7 @@ export default class extends Controller {
       order_id: order.order_id, // ties payment to the order
       amount: order.amount, // paise, from the server
       currency: "INR",
-      name: "Pratibha Fashion Designing",
+      name: "Pratibha Fashions",
       description: "3 month course — registration amount",
       prefill: {
         name: this.booking.name,

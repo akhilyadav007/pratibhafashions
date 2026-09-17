@@ -1,4 +1,4 @@
-# Pratibha Fashion Designing
+# Pratibha Fashions
 
 Rails 8 app for a fashion design school in Bhopal: a landing page selling a
 3-month course with online registration (Razorpay), a staff hiring form, and
@@ -135,7 +135,7 @@ real value:
          > Namaste {{1}}, aapka payment verify ho gaya — seat book ho
          > gayi hai! Receipt: {{2}}. Amount paid: {{3}}. Balance on
          > first class: {{4}}. Batch slot: {{5}}. Sawaal ho toh 88391
-         > 64902 par call kijiye. — Pratibha Fashion Designing
+         > 64902 par call kijiye. — Pratibha Fashions
 
       Meta Business Verification itself is **not required** at this
       volume — an unverified account can message up to 250 unique numbers
