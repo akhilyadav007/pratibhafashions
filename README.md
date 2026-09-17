@@ -1,6 +1,6 @@
 # Pratibha Fashion Designing
 
-Rails 8 app for a fashion design school in Indore: a landing page selling a
+Rails 8 app for a fashion design school in Bhopal: a landing page selling a
 3-month course with online registration (Razorpay), a staff hiring form, and
 a private admin panel for the owner (Pratibha) to manage both.
 
