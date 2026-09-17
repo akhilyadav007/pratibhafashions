@@ -77,51 +77,67 @@ Things that are deliberately unfinished, stubbed, or placeholder until
 someone (Pratibha or whoever's launching this) makes a call or supplies a
 real value:
 
-- [ ] **Razorpay live keys.** Swap the `razorpay:` credentials block from
+- [x] **Admin password** — set to a real value 2026-09-17 (both credentials
+      and the existing dev admin record). Note for whoever deploys: a
+      *new* production database's `db/seed` will pick this up automatically
+      since it's a fresh record, but if an admin record already exists
+      (e.g. this same dev DB reused), seeding alone won't change an
+      existing password — update it directly, same as was done here.
+- [x] **Refund policy** — decided 2026-09-17: strict, no refunds, no
+      exceptions. Copy is live on the page (registration section's "Good
+      to know" aside).
+- [x] **Instagram handle** — confirmed 2026-09-17: `@pratibha9934`, live in
+      the footer.
+- [ ] **Razorpay live keys.** User has live keys in hand, swapping in once
+      other pieces are ready. Swap the `razorpay:` credentials block from
       `rzp_test_...` to `rzp_live_...` and re-check auto-capture is ON
       (Dashboard → Settings → Payment Capture) — an authorized-but-uncaptured
       payment isn't in Pratibha's account and gets auto-refunded.
 - [ ] **Razorpay webhook.** Point Dashboard → Settings → Webhooks at
-      `https://<realdomain>/webhooks/razorpay`, subscribed to
-      `payment.captured`, using the same `webhook_secret` that's in
+      `https://pratibhafashions.in/webhooks/razorpay` (domain registered on
+      GoDaddy, DNS not pointed anywhere yet as of this commit), subscribed
+      to `payment.captured`, using the same `webhook_secret` that's in
       credentials.
-- [ ] **Admin password.** Still the seeded placeholder
-      (`change-me-before-launch-123`) unless someone's already changed it.
-      `db/seeds.rb` refuses to run in production while it detects this
-      exact placeholder — that's a deliberate guard, not a bug, so seeding
-      will hard-fail until a real password is set via
-      `bin/rails credentials:edit`.
-- [ ] **Refund policy.** SPEC.md calls this out explicitly: *"this needs to
-      be on the page before launch"* — the ₹2,000 refund policy for a
-      student who drops out isn't written anywhere yet, on the page or off
-      it. This was never answered, so it was never built. Needs copy and a
-      spot on the page (the registration section's "Good to know" aside is
-      the natural place) before taking real payments.
-- [ ] **WhatsApp receipts to students.** Code is built (`WhatsappClient`,
-      `WhatsappReceiptSender`, `SendWhatsappReceiptJob`, wired into
-      `Registration#mark_paid!`) and goes live the moment the `whatsapp:`
-      credentials are added — nothing else to deploy. Three things still
-      need doing on the WhatsApp/Meta side, independent of this codebase:
-      1. Register a phone number for the WhatsApp Business API in Meta
-         Business Manager. It cannot stay active on the regular WhatsApp
-         app at the same time — using 8839164902 for this means giving up
-         normal WhatsApp on that number, since it's already the number
-         used for calls and personal chat everywhere else on the site. A
-         second, dedicated number avoids that tradeoff.
-      2. Submit this exact template for Meta's approval (category:
-         Utility), since the code sends params in this order — changing
-         the template's placeholder count or order needs a matching code
-         change in `WhatsappReceiptSender`:
+- [ ] **WhatsApp receipts to students.** Code is built and proven working
+      end-to-end 2026-09-17 (`WhatsappClient`, `WhatsappReceiptSender`,
+      `SendWhatsappReceiptJob`, wired into `Registration#mark_paid!`) — a
+      real message was sent and received using Meta's built-in
+      `hello_world` template via Meta's *test* number. Three things stand
+      between that and real production use:
+      1. **The real number, +91 9203279871, is still stuck** behind an
+         "Account restricted" error hit during setup — never confirmed
+         resolved. That's the number that actually needs to go live (it's
+         already had WhatsApp uninstalled from it specifically for this).
+         Check Business Support Home on the Meta Business Portfolio
+         ("Pratibha Fashions") for the current status.
+      2. **The current credentials are the test setup, not production**:
+         phone_number_id `1320783904452741` (Meta's test number, can only
+         message pre-approved test recipients, not real students) and a
+         token from the "opt in to WhatsApp accounts" consent flow, which
+         is likely short-lived. Production needs the real number's
+         phone_number_id plus a permanent token generated via a System
+         User (Business Settings → Users → System Users → Generate Token,
+         permissions `whatsapp_business_messaging` +
+         `whatsapp_business_management`) — this was started but not
+         finished during setup (got sidetracked onto the test-number path
+         instead, which is what got proven working).
+      3. **The `registration_receipt` template still needs Meta's
+         approval** — testing so far only used Meta's pre-approved
+         `hello_world`, not this app's real template. Submit this exact
+         text (category: Utility) — the code sends params in this order,
+         so changing the placeholder count/order needs a matching change
+         in `WhatsappReceiptSender`:
 
          > Namaste {{1}}, aapka payment verify ho gaya — seat book ho
          > gayi hai! Receipt: {{2}}. Amount paid: {{3}}. Balance on
          > first class: {{4}}. Batch slot: {{5}}. Sawaal ho toh 88391
          > 64902 par call kijiye. — Pratibha Fashion Designing
 
-      3. Meta Business Verification is **not required** at this volume —
-         an unverified account can message up to 250 unique numbers per
-         rolling 24 hours, well above a 50-seat batch. Only worth doing
-         later if usage grows past that.
+      Meta Business Verification itself is **not required** at this
+      volume — an unverified account can message up to 250 unique numbers
+      per rolling 24 hours, well above a 50-seat batch (though it was
+      submitted anyway during setup, using GSTIN, and was last seen "In
+      review" — fine either way).
 - [ ] **WhatsApp/SMS notifications *to Pratibha*.** Separate from the
       student-facing receipt above — `PratibhaNotifier` (used by
       `NotifyPratibhaJob`, which fires alongside the receipt) still just
@@ -137,10 +153,8 @@ real value:
       receipts or staff-application notifications can deliver.
 - [ ] **Studio address.** The footer still literally says "Studio address
       here" — that string is in the original design file too, never
-      supplied. Needs Pratibha's real address.
-- [ ] **Instagram handle.** `@pratibha_fashions` is linked in the footer
-      but was never confirmed as correct or as something she wants public —
-      SPEC.md flagged this as an open question that was never answered.
+      supplied. Needs Pratibha's real address. Also needed for Meta
+      Business Verification's business-info fields.
 - [ ] **₹8,000 balance online.** Currently cash/offline-only on the first
       class, recorded via the admin panel's manual entry. SPEC.md asked
       whether this should also be payable online later — still open; no
@@ -159,9 +173,13 @@ real value:
       allowlists only the filenames the app actually references, so none of
       them can get committed by accident — but if they're still sitting on
       disk, that's worth a manual cleanup pass.
-- [ ] **Domain, HTTPS, deploy target.** Nothing here assumes a specific
-      host. `config.action_mailer.default_url_options` and Razorpay's
-      webhook URL both need the real domain once one exists.
+- [ ] **Deploy target.** Domain is decided — **pratibhafashions.in**,
+      registered on GoDaddy — but as of 2026-09-17 it has no DNS records
+      pointed anywhere, and nothing here has ever run outside
+      `localhost:3099`. No Dockerfile, no Kamal config, no VPS chosen
+      yet. Once a host is picked, `config.action_mailer.default_url_options`
+      and Razorpay's webhook URL both need updating to the real domain,
+      and GoDaddy's DNS panel needs records added pointing at that host.
 - [ ] **`RAILS_MASTER_KEY`.** `config/master.key` is gitignored, as it
       should be — the production host needs it supplied out-of-band (an
       environment variable, a secrets manager, however it's deployed), or
