@@ -49,6 +49,10 @@ razorpay:
 whatsapp:
   phone_number_id: "123456789012345"  # from Meta, not the phone number itself
   access_token: "EAAxxxxxxxxxxxxx"    # a permanent System User token
+
+smtp:
+  user_name: yourbusiness@gmail.com
+  password: an-app-password           # Google Account -> Security -> App Passwords, not the account password
 ```
 
 Without a `razorpay` block, the app still boots and the landing page still
@@ -144,13 +148,15 @@ real value:
       logs to stdout. If she wants a phone alert rather than checking the
       admin panel or email, swap the adapter in
       `config/initializers/notifier.rb` the same way.
-- [ ] **Outbound email.** `config/environments/production.rb`'s SMTP
-      settings are still the commented-out Rails default — no real mailbox
-      is configured. `ApplicationMailer`'s `from:` address
-      (`no-reply@pratibhafashiondesigning.com`) is a placeholder domain
-      too. Needs real SMTP credentials (via `bin/rails credentials:edit`)
-      and a `from:` address that actually exists before registration
-      receipts or staff-application notifications can deliver.
+- [x] **Outbound email** — configured 2026-09-17: Gmail SMTP relay via
+      an App Password (not the account password), sending account
+      `pratibhafashions.in@gmail.com`. Verified with a real delivered
+      test email, not just "no error raised." `ApplicationMailer`'s
+      `from:` matches that account exactly, since Gmail rejects/rewrites
+      a mismatched from address on a plain (non-Workspace) account. If
+      Pratibha later gets real `@pratibhafashions.in` email hosting
+      (GoDaddy or Google Workspace), this can move off Gmail's relay —
+      not necessary for it to work today.
 - [ ] **Studio address.** The footer still literally says "Studio address
       here" — that string is in the original design file too, never
       supplied. Needs Pratibha's real address. Also needed for Meta

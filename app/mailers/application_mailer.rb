@@ -1,6 +1,7 @@
 class ApplicationMailer < ActionMailer::Base
-  # Placeholder sender — needs a real domain/mailbox and SMTP credentials
-  # in credentials before launch (see the go-live checklist).
-  default from: "Pratibha Fashion Designing <no-reply@pratibhafashiondesigning.com>"
+  # Must match the authenticated Gmail account exactly — Gmail's SMTP
+  # relay rejects or rewrites a "from" address that doesn't match the
+  # sending account, for a plain (non-Workspace) Gmail account.
+  default from: "Pratibha Fashion Designing <pratibhafashions.in@gmail.com>"
   layout "mailer"
 end
