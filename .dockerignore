@@ -1,0 +1,16 @@
+.bundle/
+.git/
+.gitignore
+.dockerignore
+log/*
+tmp/*
+!log/.keep
+!tmp/.keep
+storage/*
+!storage/.keep
+public/assets
+config/master.key
+.env*
+
+README.md
+test/

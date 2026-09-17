@@ -75,6 +75,53 @@ idempotent (doesn't double-book or double-notify); registration is blocked
 once the batch is full; every admin route redirects to login when signed
 out; the staff-application honeypot and both rate limiters.
 
+## Deploying
+
+Deploy is via [Kamal](https://kamal-deploy.org) (`config/deploy.yml`), Rails
+8's own tool — it builds the Docker image, pushes it to a registry, SSHes
+into the VPS, and swaps the container over with zero downtime, including a
+free Let's Encrypt SSL cert. Once the one-time setup below is done, every
+future deploy is:
+
+```
+bin/kamal deploy
+```
+
+**One-time setup, before the first deploy:**
+
+1. **Get a VPS.** Any provider works (DigitalOcean, Hetzner, etc). Note its
+   IP address.
+2. **Point DNS at it.** In GoDaddy's DNS panel for pratibhafashions.in, add
+   an A record for `@` (and `www` if wanted) pointing at the VPS IP.
+3. **Pick a container registry** — Docker Hub is simplest. Create a
+   repository and an access token (not your account password).
+4. **Fill in the placeholders** in `config/deploy.yml`:
+   - `image`: `your-dockerhub-username/pratibha-fashions`
+   - `servers.web` and `servers.job`: the VPS IP, twice
+   - `registry.username`: your registry username
+   - `accessories.db.host`: the same VPS IP
+5. **Set secrets** — export these in your shell before running Kamal (or
+   put them in `.kamal/secrets` via one of its other adapters):
+   ```
+   export KAMAL_REGISTRY_PASSWORD=<your registry access token>
+   export PRATIBHA_DATABASE_PASSWORD=<pick a strong password — this becomes the production DB password>
+   ```
+   `RAILS_MASTER_KEY` is read automatically from `config/master.key`,
+   which must exist locally (it's gitignored, so this repo alone doesn't
+   have it on a fresh clone — copy it from wherever it's currently kept).
+6. **First deploy:**
+   ```
+   bin/kamal setup
+   ```
+   This provisions Docker on the VPS, starts the Postgres accessory, builds
+   and pushes the image, and boots the app. Every deploy after this is just
+   `bin/kamal deploy`.
+
+Real Razorpay live keys, the WhatsApp production number, and
+`config.action_mailer.default_url_options` already point at
+`pratibhafashions.in` (see `config/environments/production.rb`) — no code
+changes needed once the above is filled in.
+
 ## Go-live checklist
 
 Things that are deliberately unfinished, stubbed, or placeholder until
@@ -182,10 +229,10 @@ real value:
 - [ ] **Deploy target.** Domain is decided — **pratibhafashions.in**,
       registered on GoDaddy — but as of 2026-09-17 it has no DNS records
       pointed anywhere, and nothing here has ever run outside
-      `localhost:3099`. No Dockerfile, no Kamal config, no VPS chosen
-      yet. Once a host is picked, `config.action_mailer.default_url_options`
-      and Razorpay's webhook URL both need updating to the real domain,
-      and GoDaddy's DNS panel needs records added pointing at that host.
+      `localhost:3099`. `Dockerfile` and `config/deploy.yml` (Kamal) exist
+      now — see **Deploying** below — but still need a real VPS IP and
+      registry credentials filled in, and GoDaddy's DNS panel needs an A
+      record added pointing the domain at that VPS.
 - [ ] **`RAILS_MASTER_KEY`.** `config/master.key` is gitignored, as it
       should be — the production host needs it supplied out-of-band (an
       environment variable, a secrets manager, however it's deployed), or

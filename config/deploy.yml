@@ -1,0 +1,58 @@
+# Kamal deploy config. Once the placeholders below are filled in (see the
+# README's "Deploying" section), a deploy is just:
+#
+#   bin/kamal setup     # first time only — provisions the server
+#   bin/kamal deploy    # every time after that
+
+service: pratibha-fashions
+
+# REPLACE with your own image name, e.g. "yourdockerhubuser/pratibha-fashions".
+image: your-registry-username/pratibha-fashions
+
+servers:
+  web:
+    # REPLACE with your VPS's IP address.
+    - 203.0.113.10
+  job:
+    hosts:
+      # REPLACE with your VPS's IP address (can be the same server as web).
+      - 203.0.113.10
+    cmd: bin/jobs
+
+proxy:
+  ssl: true
+  host: pratibhafashions.in
+
+# Credentials for your image registry (Docker Hub, ghcr.io, etc).
+registry:
+  # REPLACE if not using Docker Hub, e.g. server: ghcr.io
+  username: your-registry-username
+  password:
+    - KAMAL_REGISTRY_PASSWORD
+
+builder:
+  arch: amd64
+
+env:
+  secret:
+    - RAILS_MASTER_KEY
+    - PRATIBHA_DATABASE_PASSWORD # must match POSTGRES_PASSWORD below — same DB, same password
+  clear:
+    DB_HOST: pratibha-fashions-db
+
+accessories:
+  db:
+    image: postgres:16
+    host: 203.0.113.10 # REPLACE — same VPS as above
+    port: "127.0.0.1:5432:5432"
+    env:
+      clear:
+        POSTGRES_USER: pratibha
+        POSTGRES_DB: pratibha_production
+      secret:
+        - POSTGRES_PASSWORD
+    directories:
+      - data:/var/lib/postgresql/data
+
+volumes:
+  - "pratibha_storage:/rails/storage"

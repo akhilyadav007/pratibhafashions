@@ -90,6 +90,9 @@ production:
     database: pratibha_production
     username: pratibha
     password: <%= ENV["PRATIBHA_DATABASE_PASSWORD"] %>
+    # Kamal's Postgres accessory (see config/deploy.yml) is reachable from
+    # the app container by its accessory name, not localhost.
+    host: <%= ENV.fetch("DB_HOST", "localhost") %>
   cache:
     <<: *primary_production
     database: pratibha_production_cache

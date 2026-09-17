@@ -63,4 +63,10 @@ end
 group :development do
   # Use console on exceptions pages [https://github.com/rails/web-console]
   gem "web-console"
+
+  # Deploy to a VPS via Docker in a couple of commands — Rails 8's own
+  # default deploy tool, skipped in phase 1 ("keep it boring, no Docker
+  # yet"). Adding it back now specifically to fulfill that deployment
+  # request. Deploy-time CLI only, not needed at runtime.
+  gem "kamal", require: false
 end
