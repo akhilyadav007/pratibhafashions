@@ -1,0 +1,50 @@
+# Deploys Pratibha Fashions onto a VPS that already runs another site
+# (omegle-clone-nodejs) via its own docker-compose stack on the same
+# Docker host. Rather than running a second nginx/proxy (which would
+# fight the existing one for ports 80/443, and cost RAM this box doesn't
+# have to spare), this joins the existing stack's Docker network so its
+# already-running nginx container can reverse-proxy to this app too.
+#
+# Deploy from /root/pratibha-fashions on the server:
+#   docker compose build
+#   docker compose run --rm web bin/rails db:prepare
+#   docker compose up -d
+services:
+  web:
+    build: .
+    container_name: pratibha-web
+    environment:
+      RAILS_ENV: production
+      SOLID_QUEUE_IN_PUMA: "1" # run the job supervisor inside Puma - one process, not two
+      WEB_CONCURRENCY: "0" # single-process mode - cluster mode's 2nd worker isn't worth the RAM here
+      RAILS_MAX_THREADS: "5" # Solid Queue's dispatcher/worker/scheduler each hold a DB connection too
+      DB_HOST: pratibha-db
+      RAILS_MASTER_KEY: ${RAILS_MASTER_KEY}
+      PRATIBHA_DATABASE_PASSWORD: ${PRATIBHA_DATABASE_PASSWORD}
+    depends_on:
+      - db
+    restart: unless-stopped
+    # No ports published - only reachable from other containers on the
+    # shared network below (the existing nginx proxies to it by name).
+
+  db:
+    image: postgres:16-alpine
+    container_name: pratibha-db
+    environment:
+      POSTGRES_USER: pratibha
+      POSTGRES_PASSWORD: ${PRATIBHA_DATABASE_PASSWORD}
+      POSTGRES_DB: pratibha_production
+    # Tuned down from Postgres's defaults - this box only has ~1GB RAM
+    # total, shared with the other site's Node app and coturn.
+    command: postgres -c shared_buffers=32MB -c max_connections=20 -c effective_cache_size=128MB
+    volumes:
+      - pratibha_db_data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+networks:
+  default:
+    name: omegle-clone-nodejs_default
+    external: true
+
+volumes:
+  pratibha_db_data:
