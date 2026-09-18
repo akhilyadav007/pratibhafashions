@@ -22,6 +22,14 @@ Rails.application.routes.draw do
     resource :session, only: [ :new, :create, :destroy ]
     resource :batch, only: [ :edit, :update ]
 
+    get "/maintenance", to: "site_settings#edit_maintenance", as: :maintenance
+    patch "/maintenance", to: "site_settings#update_maintenance"
+
+    # Deliberately not linked from anywhere in the admin UI - reachable
+    # only via this direct URL, to lock the site if hosting isn't paid.
+    get "/site-lock", to: "site_settings#edit_hosting", as: :site_lock
+    patch "/site-lock", to: "site_settings#update_hosting"
+
     resources :registrations do
       collection do
         get :roster

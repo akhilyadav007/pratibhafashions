@@ -5,10 +5,23 @@ class ApplicationController < ActionController::Base
   # Changes to the importmap will invalidate the etag for HTML responses
   stale_when_importmap_changes
 
+  # Admin::BaseController skips this, so the admin panel always works
+  # regardless of these switches - otherwise no one could turn them off.
+  before_action :enforce_site_status
+
   private
 
   def current_admin
     @current_admin ||= AdminUser.find_by(id: session[:admin_user_id])
   end
   helper_method :current_admin
+
+  def enforce_site_status
+    settings = SiteSetting.current
+    if settings.hosting_expired?
+      render "pages/hosting_expired", status: :service_unavailable
+    elsif settings.maintenance_mode?
+      render "pages/maintenance", status: :service_unavailable
+    end
+  end
 end

@@ -1,0 +1,17 @@
+<% content_for :title, "Maintenance mode — Admin" %>
+<h1>Maintenance mode</h1>
+
+<p>
+  When on, every visitor sees a "we'll be right back" page instead of the
+  site — registration, the homepage, everything. This page itself, and
+  the rest of the admin panel, always stays reachable.
+</p>
+
+<p class="flash <%= @setting.maintenance_mode? ? "alert" : "notice" %>">
+  Currently <b><%= @setting.maintenance_mode? ? "ON — site is down for visitors" : "OFF — site is live" %></b>
+</p>
+
+<%= form_with url: admin_maintenance_path, method: :patch, class: "admin-form" do |f| %>
+  <%= hidden_field_tag :maintenance_mode, @setting.maintenance_mode? ? "0" : "1" %>
+  <%= f.submit(@setting.maintenance_mode? ? "Turn maintenance mode OFF" : "Turn maintenance mode ON", class: "btn-a") %>
+<% end %>

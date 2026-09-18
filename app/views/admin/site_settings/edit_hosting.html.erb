@@ -1,0 +1,17 @@
+<% content_for :title, "Site lock — Admin" %>
+<h1>Site lock</h1>
+
+<p>
+  When on, every visitor sees a "this website is temporarily offline"
+  page instead of the site, regardless of maintenance mode. This page
+  itself, and the rest of the admin panel, always stays reachable.
+</p>
+
+<p class="flash <%= @setting.hosting_expired? ? "alert" : "notice" %>">
+  Currently <b><%= @setting.hosting_expired? ? "ON — site is locked for visitors" : "OFF — site is live" %></b>
+</p>
+
+<%= form_with url: admin_site_lock_path, method: :patch, class: "admin-form" do |f| %>
+  <%= hidden_field_tag :hosting_expired, @setting.hosting_expired? ? "0" : "1" %>
+  <%= f.submit(@setting.hosting_expired? ? "Turn site lock OFF" : "Turn site lock ON", class: "btn-a") %>
+<% end %>

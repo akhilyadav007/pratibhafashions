@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_09_15_140706) do
+ActiveRecord::Schema[8.1].define(version: 2026_09_18_151508) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -56,6 +56,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_15_140706) do
     t.index ["razorpay_order_id"], name: "index_registrations_on_razorpay_order_id", unique: true
     t.index ["receipt"], name: "index_registrations_on_receipt", unique: true
     t.index ["status"], name: "index_registrations_on_status"
+  end
+
+  create_table "site_settings", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.boolean "hosting_expired", default: false, null: false
+    t.boolean "maintenance_mode", default: false, null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "staff_applications", force: :cascade do |t|

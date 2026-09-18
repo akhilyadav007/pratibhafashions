@@ -312,3 +312,12 @@ footer{background-color:var(--wine-deep);
   .reveal,.hero-copy>*,.sec-head>*,.months>*,.who>*,.studio-grid>*,.award-strip>*,
   .grid>*,.collage>*,.tagcard>*{opacity:1;transform:none}
 }
+
+/* ---------- site-wide notice pages (maintenance / hosting lock) ---------- */
+.site-notice{min-height:100vh;display:grid;place-items:center;background:var(--wine);color:var(--ivory);padding:32px}
+.site-notice .card{max-width:440px;text-align:center}
+.site-notice .mono{margin:0 auto 22px;border-color:var(--rule)}
+.site-notice h1{font-family:'BodoniM',serif;font-weight:500;font-size:clamp(26px,4vw,34px);margin:0 0 14px}
+.site-notice p{font-size:15px;line-height:1.7;color:rgba(251,246,240,.82);margin:0 0 10px}
+.site-notice .fineprint{font-size:12.5px;color:rgba(251,246,240,.6)}
+.site-notice a{color:var(--gold-lt)}
