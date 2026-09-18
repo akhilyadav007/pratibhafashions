@@ -1,4 +1,12 @@
 class PagesController < ApplicationController
   def home
+    @batch = Batch.active.first
+    # Falls back to the standard fee/booking split if there's ever no
+    # active batch, so the landing page's price text still renders
+    # something sane instead of crashing.
+    @fees_rupees = (@batch&.fees_paise || 1_000_000) / 100
+    @booking_rupees = (@batch&.booking_paise || 200_000) / 100
+    @balance_rupees = @fees_rupees - @booking_rupees
+    @booking_percent = (@booking_rupees.to_f / @fees_rupees * 100).round
   end
 end

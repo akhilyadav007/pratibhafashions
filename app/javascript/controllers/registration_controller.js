@@ -13,8 +13,14 @@ export default class extends Controller {
     "toPayButton", "payfor", "payButton", "regid"
   ]
 
+  static values = { bookingRupees: Number }
+
   connect() {
     this.booking = {}
+  }
+
+  payButtonLabel() {
+    return `Pay ₹${this.bookingRupeesValue.toLocaleString("en-IN")} securely`
   }
 
   /* Validates locally first (free), then asks the server whether this
@@ -99,12 +105,12 @@ export default class extends Controller {
     this.createOrder(this.booking)
       .then((order) => {
         btn.disabled = false
-        btn.textContent = "Pay ₹2,000 securely"
+        btn.textContent = this.payButtonLabel()
         this.openCheckout(order)
       })
       .catch(() => {
         btn.disabled = false
-        btn.textContent = "Pay ₹2,000 securely"
+        btn.textContent = this.payButtonLabel()
         this.err2Target.classList.add("show")
       })
   }

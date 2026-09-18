@@ -41,7 +41,7 @@
   </div>
   <div class="field">
     <%= f.label :amount_rupees, "Amount received (₹)" %>
-    <%= f.text_field :amount_rupees, value: (@registration.amount_paise ? @registration.amount_paise / 100.0 : 2000) %>
+    <%= f.text_field :amount_rupees, value: (@registration.amount_paise ? @registration.amount_paise / 100.0 : Batch.active.first&.booking_paise.to_i / 100.0) %>
   </div>
   <div class="field">
     <%= f.label :notes %>

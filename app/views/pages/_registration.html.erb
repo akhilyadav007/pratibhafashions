@@ -1,4 +1,4 @@
-<section id="register" class="register" data-controller="registration">
+<section id="register" class="register" data-controller="registration" data-registration-booking-rupees-value="<%= @booking_rupees %>">
   <div class="wrap">
     <div class="reg-grid">
       <div class="form reveal" data-controller="reveal">
@@ -11,7 +11,7 @@
         <!-- step 1 -->
         <div class="step show" data-registration-target="step1">
           <h2>Register for the November batch</h2>
-          <p class="note">Apni details bhariye, phir ₹2,000 registration amount pay kijiye. Seat usi ke baad confirm hoti hai — 50 seats bharte hi registration band.</p>
+          <p class="note">Apni details bhariye, phir ₹<%= number_with_delimiter(@booking_rupees) %> registration amount pay kijiye. Seat usi ke baad confirm hoti hai — 50 seats bharte hi registration band.</p>
           <div class="field">
             <label for="n">Full name</label>
             <input id="n" type="text" placeholder="Aapka poora naam" data-registration-target="nameField">
@@ -50,31 +50,31 @@
           </div>
           <p class="err" data-registration-target="err1">Naam aur 10 digit ka mobile number likhiye.</p>
           <button type="button" class="btn submit" data-registration-target="toPayButton" data-action="registration#toPay">Continue to payment</button>
-          <p class="fineprint">Registration amount ₹2,000. Baaki ₹8,000 pehli class par.</p>
+          <p class="fineprint">Registration amount ₹<%= number_with_delimiter(@booking_rupees) %>. Baaki ₹<%= number_with_delimiter(@balance_rupees) %> pehli class par.</p>
         </div>
 
         <!-- step 2 -->
         <div class="step" data-registration-target="step2">
-          <h2>Pay ₹2,000 to hold your seat</h2>
+          <h2>Pay ₹<%= number_with_delimiter(@booking_rupees) %> to hold your seat</h2>
           <p class="note">Secure payment through Razorpay — UPI, card, net banking ya wallet, koi bhi chaliye. Payment confirm hote hi seat pakki.</p>
 
           <div class="summary">
-            <p><span>Course fees</span><span>₹10,000</span></p>
-            <p><span>Registration now (20%)</span><span>₹2,000</span></p>
-            <p><span>Balance on first class</span><span>₹8,000</span></p>
+            <p><span>Course fees</span><span>₹<%= number_with_delimiter(@fees_rupees) %></span></p>
+            <p><span>Registration now (<%= @booking_percent %>%)</span><span>₹<%= number_with_delimiter(@booking_rupees) %></span></p>
+            <p><span>Balance on first class</span><span>₹<%= number_with_delimiter(@balance_rupees) %></span></p>
           </div>
 
           <div class="paybox">
             <div class="payicon">₹</div>
             <div>
-              <p class="amount">₹2,000<small>Registration amount</small></p>
+              <p class="amount">₹<%= number_with_delimiter(@booking_rupees) %><small>Registration amount</small></p>
               <p class="paynote" data-registration-target="payfor"></p>
               <p class="methods">UPI · Credit &amp; debit card · Net banking · Wallet</p>
             </div>
           </div>
 
           <p class="err" data-registration-target="err2">Payment poora nahi hua. Dobara koshish kijiye ya 88391 64902 par call kijiye.</p>
-          <button type="button" class="btn submit" data-registration-target="payButton" data-action="registration#pay">Pay ₹2,000 securely</button>
+          <button type="button" class="btn submit" data-registration-target="payButton" data-action="registration#pay">Pay ₹<%= number_with_delimiter(@booking_rupees) %> securely</button>
           <p class="fineprint">Razorpay secure checkout · Payment fail hone par paisa apne aap wapas aa jata hai</p>
           <button type="button" class="linkback" data-action="registration#back">Details wapas edit karni hain?</button>
         </div>
@@ -85,7 +85,7 @@
             <h3>Seat booked</h3>
             <p>Payment verify ho gaya. Hum 88391 64902 se call karke batch details bhej denge, aur receipt aapke WhatsApp par aa jayegi.</p>
             <p class="regid" data-registration-target="regid"></p>
-            <p style="margin-top:14px">Balance ₹8,000 pehli class par. Notebook, scissors aur measuring tape saath laayiye.</p>
+            <p style="margin-top:14px">Balance ₹<%= number_with_delimiter(@balance_rupees) %> pehli class par. Notebook, scissors aur measuring tape saath laayiye.</p>
           </div>
         </div>
       </div>
@@ -95,9 +95,9 @@
           <h3>Good to know</h3>
           <dl>
             <dt>Fees</dt>
-            <dd>₹10,000 total. ₹2,000 online abhi seat hold karne ke liye, baaki ₹8,000 pehli class par.</dd>
+            <dd>₹<%= number_with_delimiter(@fees_rupees) %> total. ₹<%= number_with_delimiter(@booking_rupees) %> online abhi seat hold karne ke liye, baaki ₹<%= number_with_delimiter(@balance_rupees) %> pehli class par.</dd>
             <dt>Refund policy</dt>
-            <dd>₹2,000 registration amount refundable nahi hai — batch join karein ya na karein, kisi bhi wajah se. Please pakka karke hi register karein.</dd>
+            <dd>₹<%= number_with_delimiter(@booking_rupees) %> registration amount refundable nahi hai — batch join karein ya na karein, kisi bhi wajah se. Please pakka karke hi register karein.</dd>
             <dt>Timing</dt>
             <dd>Monday to Thursday, week me 4 din class rahegi. Three hours per class.</dd>
             <dt>What to bring</dt>

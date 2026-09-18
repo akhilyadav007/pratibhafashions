@@ -28,6 +28,7 @@
 <p>
   <%= link_to "View registrations", admin_registrations_path, class: "btn-a" %>
   <%= link_to "View staff applications", admin_staff_applications_path, class: "btn-a ghost" %>
+  <%= link_to "Edit batch / fees", edit_admin_batch_path, class: "btn-a ghost" if @batch %>
 </p>
 
 <% unless @batch %>
