@@ -272,10 +272,42 @@ footer{background-color:var(--wine-deep);
 .reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
 .reveal.is-visible{opacity:1;transform:translateY(0)}
 
+/* Staggered reveal: applied to a container (via data-controller="reveal"),
+   each direct child fades/slides in a beat after the previous one once the
+   container scrolls into view — headings, paragraphs, cards and photos all
+   animate in one at a time instead of popping in together. */
+.hero-copy>*,.sec-head>*,.months>*,.who>*,.studio-grid>*,.award-strip>*,
+.grid>*,.collage>*,.tagcard>*{
+  opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s ease
+}
+.hero-copy.is-visible>*,.sec-head.is-visible>*,.months.is-visible>*,.who.is-visible>*,
+.studio-grid.is-visible>*,.award-strip.is-visible>*,.grid.is-visible>*,
+.collage.is-visible>*,.tagcard.is-visible>*{opacity:1;transform:none}
+.hero-copy>*:nth-child(2),.sec-head>*:nth-child(2),.months>*:nth-child(2),.who>*:nth-child(2),
+.studio-grid>*:nth-child(2),.award-strip>*:nth-child(2),.grid>*:nth-child(2),
+.collage>*:nth-child(2),.tagcard>*:nth-child(2){transition-delay:.12s}
+.hero-copy>*:nth-child(3),.months>*:nth-child(3),.who>*:nth-child(3),
+.studio-grid>*:nth-child(3),.award-strip>*:nth-child(3),.grid>*:nth-child(3),
+.collage>*:nth-child(3),.tagcard>*:nth-child(3){transition-delay:.24s}
+.hero-copy>*:nth-child(4),.grid>*:nth-child(4),.tagcard>*:nth-child(4){transition-delay:.36s}
+.hero-copy>*:nth-child(5),.tagcard>*:nth-child(5){transition-delay:.48s}
+.hero-copy>*:nth-child(6){transition-delay:.6s}
+
+/* A soft, slow breathing glow on the primary call to action so the eye
+   keeps finding it without it feeling like a loud, blinking ad. */
+@keyframes cta-glow{
+  0%,100%{box-shadow:0 0 0 0 rgba(228,196,137,.55)}
+  50%{box-shadow:0 0 0 8px rgba(228,196,137,0)}
+}
+.hero .cta-row .btn:not(.btn-ghost){animation:cta-glow 2.6s ease-out infinite}
+
 @media (prefers-reduced-motion: reduce){
   .btn,.btn-ghost,.linkback,.nav nav a,.month,.who div,.studio-grid figure,
-  .award-strip figure,.grid figure img,.collage img,.reveal{transition:none}
+  .award-strip figure,.grid figure img,.collage img,.reveal,
+  .hero-copy>*,.sec-head>*,.months>*,.who>*,.studio-grid>*,.award-strip>*,
+  .grid>*,.collage>*,.tagcard>*,.hero .cta-row .btn{transition:none;animation:none}
   .btn:hover,.btn-ghost:hover,.month:hover,.who div:hover,
   .studio-grid figure:hover,.award-strip figure:hover,.grid figure:hover img,.collage figure:hover img{transform:none}
-  .reveal{opacity:1;transform:none}
+  .reveal,.hero-copy>*,.sec-head>*,.months>*,.who>*,.studio-grid>*,.award-strip>*,
+  .grid>*,.collage>*,.tagcard>*{opacity:1;transform:none}
 }
