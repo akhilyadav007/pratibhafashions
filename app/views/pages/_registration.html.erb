@@ -59,9 +59,9 @@
           <p class="note">Secure payment through Razorpay — UPI, card, net banking ya wallet, koi bhi chaliye. Payment confirm hote hi seat pakki.</p>
 
           <div class="summary">
-            <p><span>Course fees</span><span>₹<%= number_with_delimiter(@fees_rupees) %></span></p>
-            <p><span>Registration now (<%= @booking_percent %>%)</span><span>₹<%= number_with_delimiter(@booking_rupees) %></span></p>
-            <p><span>Balance on first class</span><span>₹<%= number_with_delimiter(@balance_rupees) %></span></p>
+            <p class="pay-now"><span>Pay now to book your seat</span><span>₹<%= number_with_delimiter(@booking_rupees) %></span></p>
+            <p><span>Course fees (total)</span><span>₹<%= number_with_delimiter(@fees_rupees) %></span></p>
+            <p><span>Balance — due on first class</span><span>₹<%= number_with_delimiter(@balance_rupees) %></span></p>
           </div>
 
           <div class="paybox">

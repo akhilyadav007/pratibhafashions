@@ -7,6 +7,5 @@ class PagesController < ApplicationController
     @fees_rupees = (@batch&.fees_paise || 1_000_000) / 100
     @booking_rupees = (@batch&.booking_paise || 200_000) / 100
     @balance_rupees = @fees_rupees - @booking_rupees
-    @booking_percent = (@booking_rupees.to_f / @fees_rupees * 100).round
   end
 end
