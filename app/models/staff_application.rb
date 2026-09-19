@@ -9,7 +9,8 @@ class StaffApplication < ApplicationRecord
     "Assistant designer",
     "Boutique help",
     "Instructor",
-    "Social media / marketing help"
+    "Social media / marketing help",
+    "Other"
   ].freeze
 
   enum :status, { received: "received", shortlisted: "shortlisted", rejected: "rejected", hired: "hired" },
