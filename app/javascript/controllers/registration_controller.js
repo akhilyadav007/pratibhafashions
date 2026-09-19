@@ -95,7 +95,7 @@ export default class extends Controller {
       amount: order.amount, // paise, from the server
       currency: "INR",
       name: "Pratibha Fashions",
-      description: "3 month course — registration amount",
+      description: "Course registration amount",
       prefill: {
         name: this.booking.name,
         contact: "+91" + this.booking.phone, // country code cuts OTP drop-off

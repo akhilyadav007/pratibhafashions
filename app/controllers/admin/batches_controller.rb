@@ -15,7 +15,7 @@ class Admin::BatchesController < Admin::BaseController
   def new
     latest = Batch.order(:id).last
     @batch = Batch.new(
-      name: "Batch #{Batch.count + 1}", seat_limit: latest&.seat_limit || 50,
+      name: "Batch #{Batch.count + 1}", duration_months: latest&.duration_months || 3, seat_limit: latest&.seat_limit || 50,
       fees_paise: latest&.fees_paise || 1_000_000, booking_paise: latest&.booking_paise || 200_000
     )
   end
@@ -73,7 +73,7 @@ class Admin::BatchesController < Admin::BaseController
   end
 
   def batch_params
-    attrs = params.require(:batch).permit(:name, :starts_on, :seat_limit, :fees_rupees, :booking_rupees)
+    attrs = params.require(:batch).permit(:name, :starts_on, :duration_months, :seat_limit, :fees_rupees, :booking_rupees)
     attrs[:fees_paise] = (attrs.delete(:fees_rupees).to_s.delete(",").to_f * 100).round if attrs.key?(:fees_rupees)
     attrs[:booking_paise] = (attrs.delete(:booking_rupees).to_s.delete(",").to_f * 100).round if attrs.key?(:booking_rupees)
     attrs

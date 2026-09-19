@@ -3,6 +3,8 @@
 
 <h1><%= @batch.name %> <span class="badge <%= @batch.active? ? "paid" : "cancelled" %>"><%= @batch.active? ? "Open" : "Closed" %></span></h1>
 
+<p><%= @batch.starts_on.strftime("%d %b %Y") %> – <%= @batch.ends_on.strftime("%d %b %Y") %> · <%= @batch.duration_months %> months</p>
+
 <div class="stat-grid">
   <div class="stat-tile"><span class="n"><%= @registrations.size %> / <%= @batch.seat_limit %></span><span class="label">Seats paid</span></div>
   <div class="stat-tile"><span class="n">₹<%= number_with_delimiter(@batch.total_collected_paise / 100) %></span><span class="label">Collected</span></div>

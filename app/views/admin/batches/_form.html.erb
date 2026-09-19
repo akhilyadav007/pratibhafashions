@@ -9,14 +9,21 @@
   </div>
   <div class="two">
     <div class="field">
-      <%= f.label :starts_on %>
+      <%= f.label :starts_on, "Start date" %>
       <%= f.date_field :starts_on %>
     </div>
     <div class="field">
-      <%= f.label :seat_limit %>
-      <%= f.number_field :seat_limit %>
+      <%= f.label :duration_months, "Duration (months)" %>
+      <%= f.number_field :duration_months, min: 1, max: 24 %>
     </div>
   </div>
+  <div class="field">
+    <%= f.label :seat_limit %>
+    <%= f.number_field :seat_limit %>
+  </div>
+  <% if batch.persisted? && batch.starts_on %>
+    <p class="fineprint">Currently runs <%= batch.starts_on.strftime("%d %b %Y") %> to <%= batch.ends_on.strftime("%d %b %Y") %>.</p>
+  <% end %>
   <div class="two">
     <div class="field">
       <%= f.label :fees_rupees, "Total course fee (₹)" %>

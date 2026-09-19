@@ -24,6 +24,13 @@ class ApplicationController < ActionController::Base
   end
   helper_method :current_batch
 
+  NUMBER_WORDS = %w[zero one two three four five six seven eight nine ten eleven twelve].freeze
+
+  def number_words(n)
+    NUMBER_WORDS[n] || n.to_s
+  end
+  helper_method :number_words
+
   def enforce_site_status
     settings = SiteSetting.current
     if settings.hosting_expired?

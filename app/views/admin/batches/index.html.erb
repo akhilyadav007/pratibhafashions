@@ -12,14 +12,14 @@
   <table class="admin-table">
     <thead>
       <tr>
-        <th>Batch</th><th>Starts</th><th>Fee</th><th>Seats</th><th>Collected</th><th>Still due</th><th>Registration</th><th></th>
+        <th>Batch</th><th>Runs</th><th>Fee</th><th>Seats</th><th>Collected</th><th>Still due</th><th>Registration</th><th></th>
       </tr>
     </thead>
     <tbody>
       <% @batches.each do |b| %>
         <tr>
           <td><%= link_to b.name, admin_batch_path(b) %></td>
-          <td><%= b.starts_on.strftime("%d %b %Y") %></td>
+          <td><%= b.starts_on.strftime("%d %b %Y") %> – <%= b.ends_on.strftime("%d %b %Y") %><br><small><%= b.duration_months %> months</small></td>
           <td>₹<%= number_with_delimiter(b.fees_paise / 100) %><br><small>registration ₹<%= number_with_delimiter(b.booking_paise / 100) %></small></td>
           <td><%= b.paid_seats_count %> / <%= b.seat_limit %></td>
           <td>₹<%= number_with_delimiter(b.total_collected_paise / 100) %></td>

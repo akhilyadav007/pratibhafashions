@@ -6,8 +6,14 @@ class Batch < ApplicationRecord
   validates :seat_limit, numericality: { only_integer: true, greater_than: 0 }
   validates :fees_paise, numericality: { only_integer: true, greater_than: 0 }
   validates :booking_paise, numericality: { only_integer: true, greater_than: 0 }
+  validates :duration_months, numericality: { only_integer: true, in: 1..24 }
 
   scope :active, -> { where(active: true) }
+
+  # Derived, so editing the start date or duration keeps them in step.
+  def ends_on
+    starts_on + duration_months.months
+  end
 
   # Money side of a batch, for the admin report. Fees are per batch, so
   # editing this batch's fee changes what everyone in it still owes.

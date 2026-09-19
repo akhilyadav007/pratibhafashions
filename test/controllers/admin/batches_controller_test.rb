@@ -25,13 +25,16 @@ class Admin::BatchesControllerTest < ActionDispatch::IntegrationTest
 
     assert_difference -> { Batch.count }, 1 do
       post admin_batches_path, params: { batch: {
-        name: "Batch 2", starts_on: "2027-01-10", seat_limit: "40", fees_rupees: "12,000", booking_rupees: "3000"
+        name: "Batch 2", starts_on: "2027-01-10", duration_months: "4", seat_limit: "40",
+        fees_rupees: "12,000", booking_rupees: "3000"
       } }
     end
 
     batch = Batch.find_by!(name: "Batch 2")
     assert_equal 1_200_000, batch.fees_paise
     assert_equal 300_000, batch.booking_paise
+    assert_equal 4, batch.duration_months
+    assert_equal Date.new(2027, 5, 10), batch.ends_on
     assert_not batch.active?
     assert @batch.reload.active?, "the running batch keeps taking registrations"
     assert_redirected_to admin_batches_path
@@ -103,5 +106,41 @@ class Admin::BatchesControllerTest < ActionDispatch::IntegrationTest
     get root_path
     assert_match "Old Batch", response.body
     assert_match "₹5,000", response.body
+  end
+
+  test "start date and duration can be edited, and the end date follows" do
+    sign_in_as admin_users(:pratibha)
+
+    patch admin_batch_path(@batch), params: { batch: {
+      name: @batch.name, starts_on: "2027-01-05", duration_months: "2", seat_limit: @batch.seat_limit,
+      fees_rupees: "10000", booking_rupees: "2000"
+    } }
+
+    @batch.reload
+    assert_equal Date.new(2027, 1, 5), @batch.starts_on
+    assert_equal 2, @batch.duration_months
+    assert_equal Date.new(2027, 3, 5), @batch.ends_on
+  end
+
+  test "rejects a nonsense duration" do
+    sign_in_as admin_users(:pratibha)
+
+    patch admin_batch_path(@batch), params: { batch: {
+      name: @batch.name, starts_on: @batch.starts_on, duration_months: "0", seat_limit: @batch.seat_limit,
+      fees_rupees: "10000", booking_rupees: "2000"
+    } }
+
+    assert_response :unprocessable_entity
+    assert_equal 3, @batch.reload.duration_months
+  end
+
+  test "the public page shows the batch's duration and start date" do
+    @batch.update!(duration_months: 4, starts_on: Date.new(2027, 1, 5))
+
+    get root_path
+
+    assert_match "four months.", response.body
+    assert_match "4 Months", response.body
+    assert_match "5 Jan", response.body
   end
 end
