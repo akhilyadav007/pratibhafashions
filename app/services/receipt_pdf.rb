@@ -86,6 +86,8 @@ class ReceiptPdf
 
     pdf.text "Sawaal ho toh 88391 64902 par call ya WhatsApp kijiye.", size: 10, color: "6D5347"
     pdf.text "Registration amount is non-refundable.", size: 9, color: "9B7A63"
+    pdf.move_down 10
+    pdf.text "Receipt dobara chahiye? pratibhafashions.in/my-receipts par apna mobile number daaliye.", size: 9, color: "9B7A63"
   end
 
   private

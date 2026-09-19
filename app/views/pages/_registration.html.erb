@@ -51,6 +51,7 @@
           <p class="err" data-registration-target="err1">Naam aur 10 digit ka mobile number likhiye.</p>
           <button type="button" class="btn submit" data-action="registration#toPay">Continue to payment</button>
           <p class="fineprint">Registration amount ₹<%= number_with_delimiter(@booking_rupees) %>. Baaki ₹<%= number_with_delimiter(@balance_rupees) %> pehli class par.</p>
+          <p class="fineprint">Pehle se register hain? <%= link_to "Receipt download karein", my_receipts_path %> · <%= link_to "Balance bhariye", pay_balance_path %></p>
         </div>
 
         <!-- step 2 -->
@@ -87,6 +88,7 @@
             <p class="regid" data-registration-target="regid"></p>
             <a class="btn" href="#" download data-registration-target="receiptLink" style="margin-top:8px" hidden>Download receipt (PDF)</a>
             <p style="margin-top:14px">Balance ₹<%= number_with_delimiter(@balance_rupees) %> pehli class par. Notebook, scissors aur measuring tape saath laayiye.</p>
+            <p style="margin-top:14px">Receipt baad me kabhi bhi chahiye? Website ke <%= link_to "Download receipts", my_receipts_path %> page par apna mobile number daaliye.</p>
           </div>
         </div>
       </div>
@@ -103,6 +105,8 @@
             <dd>Monday to Thursday, week me 4 din class rahegi. Two hours per class — Morning (10 am – 12 pm) ya Afternoon (1 pm – 3 pm) batch.</dd>
             <dt>What to bring</dt>
             <dd>Notebook, scissors and measuring tape. Machines aur mannequin studio me available hain.</dd>
+            <dt>Receipt ya balance</dt>
+            <dd>Payment ho chuka hai? <%= link_to "Receipt download karein", my_receipts_path %> ya <%= link_to "balance bhariye", pay_balance_path %> — sirf apna mobile number chahiye.</dd>
             <dt>Certificate</dt>
             <dd>Course complete karne par certificate aur aapke final outfit ka photoshoot.</dd>
           </dl>

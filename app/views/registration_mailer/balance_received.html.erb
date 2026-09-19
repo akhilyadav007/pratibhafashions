@@ -5,5 +5,5 @@
   <tr><td><b>Ab tak total paid</b></td><td>₹<%= number_with_delimiter(@registration.amount_paise / 100) %></td></tr>
   <tr><td><b>Balance baaki</b></td><td><% if @registration.balance_due_paise > 0 %>₹<%= number_with_delimiter(@registration.balance_due_paise / 100) %><% else %>Nil — poora payment ho gaya<% end %></td></tr>
 </table>
-<p>Updated receipt attached hai. Koi bhi sawaal ho toh 88391 64902 par call ya WhatsApp kijiye.</p>
+<p>Updated receipt attached hai. Receipt dobara chahiye? <a href="<%= my_receipts_url %>">Yahan</a> apna mobile number daaliye. Koi bhi sawaal ho toh 88391 64902 par call ya WhatsApp kijiye.</p>
 <p>— Pratibha Fashions</p>

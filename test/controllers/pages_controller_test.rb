@@ -34,4 +34,12 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "[data-controller=balance]"
   end
+
+  test "returning students can find receipts from the nav, the registration section and the booked step" do
+    get root_path
+
+    assert_select "header.nav nav a[href=?]", my_receipts_path, text: "Receipts"
+    assert_select "#register a[href=?]", my_receipts_path, minimum: 3 # step 1, step 3, aside
+    assert_select "#register a[href=?]", pay_balance_path, minimum: 1
+  end
 end
