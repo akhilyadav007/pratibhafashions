@@ -18,8 +18,7 @@ a{color:inherit}
 .nav .wrap{display:flex;align-items:center;gap:26px;height:66px}
 .mono{font-family:'BodoniM',serif;font-weight:600;font-size:20px;border:1px solid var(--rule);
   width:40px;height:40px;display:grid;place-items:center;color:var(--gold-lt);flex:none}
-.brand-icon{width:44px;height:44px;object-fit:contain;flex:none}
-.nav .brand-icon{background:#fff;border-radius:50%;padding:4px}
+.brand-icon{width:44px;height:44px;object-fit:contain;flex:none;background:#fff;border-radius:50%;padding:4px}
 .brandline{font-family:'BodoniM',serif;font-size:17px;letter-spacing:.06em;margin-right:auto}
 .brandline em{font-style:normal;display:block;font-family:'JostV';font-size:9.5px;letter-spacing:.3em;
   opacity:.65;text-transform:uppercase;margin-top:1px}
