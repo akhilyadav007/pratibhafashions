@@ -28,4 +28,10 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     assert_match "₹4,000", response.body
     assert_match "₹11,000", response.body # balance
   end
+
+  test "the pay-balance page renders" do
+    get pay_balance_path
+    assert_response :success
+    assert_select "[data-controller=balance]"
+  end
 end

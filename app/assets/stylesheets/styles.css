@@ -29,6 +29,8 @@ a{color:inherit}
   font-weight:600;letter-spacing:.09em;padding:12px 22px;border:0;cursor:pointer;font-family:'JostV',sans-serif}
 .btn:hover{background:var(--gold-lt)}
 .btn-ghost{background:transparent;color:var(--ivory);border:1px solid var(--rule)}
+.btn-alt{background:transparent;color:var(--wine);border:1px solid var(--wine)}
+.btn-alt:hover{background:rgba(75,15,31,.06)}
 .btn-ghost:hover{background:rgba(228,196,137,.12)}
 
 /* hero */

@@ -1,0 +1,9 @@
+<p>Namaste <%= @registration.name %>,</p>
+<p>Aapka <strong>₹<%= number_with_delimiter(@payment.amount_paise / 100) %></strong> ka payment mil gaya.</p>
+<table cellpadding="4">
+  <tr><td><b>Receipt</b></td><td><%= @registration.receipt %></td></tr>
+  <tr><td><b>Ab tak total paid</b></td><td>₹<%= number_with_delimiter(@registration.amount_paise / 100) %></td></tr>
+  <tr><td><b>Balance baaki</b></td><td><% if @registration.balance_due_paise > 0 %>₹<%= number_with_delimiter(@registration.balance_due_paise / 100) %><% else %>Nil — poora payment ho gaya<% end %></td></tr>
+</table>
+<p>Updated receipt attached hai. Koi bhi sawaal ho toh 88391 64902 par call ya WhatsApp kijiye.</p>
+<p>— Pratibha Fashions</p>

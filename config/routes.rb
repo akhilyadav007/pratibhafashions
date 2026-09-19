@@ -16,7 +16,12 @@ Rails.application.routes.draw do
       post :verify, on: :member
       post :check_phone, on: :collection
     end
+    resources :balance_payments, only: [ :create ] do
+      post :verify, on: :member
+      post :lookup, on: :collection
+    end
   end
+  get "/pay-balance", to: "pay_balance#show", as: :pay_balance
   post "/webhooks/razorpay", to: "webhooks#razorpay"
 
   namespace :admin do

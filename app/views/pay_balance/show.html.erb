@@ -1,0 +1,62 @@
+<% content_for :title, "Pay balance — Pratibha Fashions" %>
+
+<%= render "pages/nav" %>
+
+<section class="fab-linen">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Balance payment</h2>
+      <p>Registration ke baad ka baaki amount yahan online bhar sakte hain — poora ek saath, ya do hisso me. Apna registered mobile number likhiye.</p>
+    </div>
+
+    <div class="reg-grid">
+      <div class="form" data-controller="balance">
+        <div data-balance-target="lookupStep">
+          <h2>Apna balance dekhiye</h2>
+          <div class="field">
+            <label for="bp_phone">Registered mobile number</label>
+            <input id="bp_phone" type="tel" inputmode="numeric" maxlength="10" placeholder="10 digit mobile" data-balance-target="phoneField">
+          </div>
+          <p class="err" data-balance-target="lookupErr"></p>
+          <button type="button" class="btn submit" data-balance-target="lookupButton" data-action="balance#lookup">Check balance</button>
+        </div>
+
+        <div data-balance-target="resultsStep" hidden>
+          <h2>Baaki payment</h2>
+          <div data-balance-target="results"></div>
+          <p class="err" data-balance-target="payErr">Payment poora nahi hua. Dobara koshish kijiye ya 88391 64902 par call kijiye.</p>
+          <button type="button" class="linkback" data-action="balance#back">Doosra number check karna hai?</button>
+        </div>
+
+        <div data-balance-target="doneStep" hidden>
+          <div class="done" style="display:block">
+            <h3>Payment mil gaya</h3>
+            <p data-balance-target="doneMessage"></p>
+            <p class="regid" data-balance-target="regid"></p>
+            <a class="btn" href="#" download data-balance-target="receiptLink" style="margin-top:8px">Download receipt (PDF)</a>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="aside-card">
+          <h3>Good to know</h3>
+          <dl>
+            <dt>Kitna dena hai</dt>
+            <dd>Course fees minus jo registration par de chuke hain. Amount aapke number se apne aap dikh jayega.</dd>
+            <dt>Do hisso me</dt>
+            <dd>Baaki amount ka aadha abhi, aadha baad me — dono online ya pehli class par bhi de sakte hain.</dd>
+            <dt>Receipt</dt>
+            <dd>Payment ke turant baad receipt download ho sakti hai, aur email di hai toh wahan bhi aayegi.</dd>
+          </dl>
+        </div>
+        <div class="callbox">
+          <span>Ya seedha call / WhatsApp kijiye</span>
+          <a href="tel:8839164902">88391 64902</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%= render "pages/footer" %>

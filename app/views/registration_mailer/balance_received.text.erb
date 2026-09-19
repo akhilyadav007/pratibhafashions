@@ -1,0 +1,14 @@
+Namaste <%= @registration.name %>,
+
+Aapka ₹<%= number_with_delimiter(@payment.amount_paise / 100) %> ka payment mil gaya.
+
+Receipt: <%= @registration.receipt %>
+Ab tak total paid: ₹<%= number_with_delimiter(@registration.amount_paise / 100) %>
+<% if @registration.balance_due_paise > 0 %>Balance baaki: ₹<%= number_with_delimiter(@registration.balance_due_paise / 100) %>
+<% else %>Poora payment ho gaya — koi balance baaki nahi hai.
+<% end %>
+Updated receipt attached hai.
+
+Koi bhi sawaal ho toh 88391 64902 par call ya WhatsApp kijiye.
+
+— Pratibha Fashions

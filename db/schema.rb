@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_09_18_151508) do
+ActiveRecord::Schema[8.1].define(version: 2026_09_19_163427) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -21,6 +21,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_18_151508) do
     t.string "password_digest", null: false
     t.datetime "updated_at", null: false
     t.index ["email"], name: "index_admin_users_on_email", unique: true
+  end
+
+  create_table "balance_payments", force: :cascade do |t|
+    t.integer "amount_paise", null: false
+    t.datetime "created_at", null: false
+    t.datetime "paid_at"
+    t.string "razorpay_order_id"
+    t.string "razorpay_payment_id"
+    t.bigint "registration_id", null: false
+    t.string "status", default: "pending", null: false
+    t.datetime "updated_at", null: false
+    t.index ["razorpay_order_id"], name: "index_balance_payments_on_razorpay_order_id", unique: true
+    t.index ["registration_id"], name: "index_balance_payments_on_registration_id"
   end
 
   create_table "batches", force: :cascade do |t|
@@ -84,5 +97,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_18_151508) do
     t.index ["status"], name: "index_staff_applications_on_status"
   end
 
+  add_foreign_key "balance_payments", "registrations"
   add_foreign_key "registrations", "batches"
 end

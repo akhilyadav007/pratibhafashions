@@ -34,6 +34,26 @@ class WebhooksControllerTest < ActionDispatch::IntegrationTest
     assert_equal first_paid_at, registration.paid_at
   end
 
+  test "payment.captured for a balance payment credits the registration, once" do
+    registration = registrations(:paid_one)
+    payment = registration.balance_payments.create!(amount_paise: 800_000, razorpay_order_id: "order_bal_webhook")
+    body = {
+      event: "payment.captured",
+      payload: { payment: { entity: { id: "pay_bal_webhook", order_id: "order_bal_webhook", amount: 800_000, status: "captured" } } }
+    }.to_json
+
+    2.times do
+      Razorpay::Utility.stub :verify_webhook_signature, true do
+        post webhooks_razorpay_path, params: body,
+             headers: { "Content-Type" => "application/json", "X-Razorpay-Signature" => "whatever" }
+      end
+    end
+
+    assert_response :success
+    assert payment.reload.paid?
+    assert_equal 0, registration.reload.balance_due_paise
+  end
+
   test "rejects a forged webhook signature and does not mark paid" do
     registration = registrations(:pending_one)
     registration.update!(razorpay_order_id: "order_webhook_test2")

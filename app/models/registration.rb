@@ -11,6 +11,7 @@ class Registration < ApplicationRecord
   ].freeze
 
   belongs_to :batch
+  has_many :balance_payments, dependent: :destroy
 
   enum :status, { pending: "pending", paid: "paid", failed: "failed", cancelled: "cancelled" },
        default: "pending", validate: true
@@ -38,6 +39,16 @@ class Registration < ApplicationRecord
 
   def balance_due_paise
     batch.fees_paise - amount_paise
+  end
+
+  # First half of what's owed, in whole rupees - offered once so the
+  # balance can be paid in two parts. Nil when there's nothing sensible
+  # to split (nothing due, or a part-payment was already made online).
+  def installment_paise
+    due = balance_due_paise
+    return nil if due < 200 || balance_payments.paid.exists?
+
+    ((due / 2.0) / 100).ceil * 100
   end
 
   # What this phone still owes across all its paid registrations (any

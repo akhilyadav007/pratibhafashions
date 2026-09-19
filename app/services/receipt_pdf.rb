@@ -58,7 +58,11 @@ class ReceiptPdf
       pdf.move_down 16
 
       pdf.text "Amount paid: ₹#{number_with_delimiter(registration.amount_paise / 100)}", size: 13, style: :bold
-      pdf.text "Balance due on first class: ₹#{number_with_delimiter(registration.balance_due_paise / 100)}", size: 11
+      if registration.balance_due_paise > 0
+        pdf.text "Balance due: ₹#{number_with_delimiter(registration.balance_due_paise / 100)}", size: 11
+      else
+        pdf.text "Fully paid — no balance due", size: 11
+      end
       pdf.move_down 24
 
       pdf.text "Sawaal ho toh 88391 64902 par call ya WhatsApp kijiye.", size: 10, color: "6D5347"

@@ -62,7 +62,7 @@ export default class extends Controller {
         btn.textContent = "Continue to payment"
 
         if (dueRupees > 0) {
-          this.showError1(`Is mobile number par ₹${dueRupees.toLocaleString("en-IN")} ka balance baaki hai (pehli class par dena hai). Balance clear hone ke baad hi naya registration ho payega. Sawaal ho toh 88391 64902 par call kijiye.`)
+          this.showError1(`Is mobile number par ₹${dueRupees.toLocaleString("en-IN")} ka balance baaki hai. Balance bharne ke liye "Pay balance" page par jaaiye — clear hone ke baad hi naya registration ho payega.`, "/pay-balance")
         } else if (already) {
           this.showError1("Yeh mobile number is batch ke liye already registered hai. Sawaal ho toh 88391 64902 par call kijiye.")
         } else {
@@ -89,8 +89,14 @@ export default class extends Controller {
       .then((out) => ({ already: !!out.already_registered, dueRupees: out.balance_due_rupees || 0 }))
   }
 
-  showError1(message) {
+  showError1(message, linkHref) {
     this.err1Target.textContent = message
+    if (linkHref) {
+      const link = document.createElement("a")
+      link.href = linkHref
+      link.textContent = " Balance yahan bhariye →"
+      this.err1Target.append(link)
+    }
     this.err1Target.classList.add("show")
   }
 
