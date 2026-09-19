@@ -39,6 +39,51 @@ class WhatsappClientTest < ActiveSupport::TestCase
     end
   end
 
+  test "includes a document header component when document_url is given" do
+    with_whatsapp_credentials do
+      captured_body = nil
+      fake_request = Object.new
+      fake_request.define_singleton_method(:body=) { |b| captured_body = b }
+      fake_request.define_singleton_method(:[]=) { |*| nil }
+
+      Net::HTTP::Post.stub :new, fake_request do
+        Net::HTTP.stub :start, Net::HTTPOK.new("1.1", "200", "OK"), fake_http do
+          WhatsappClient.send_template(
+            to: "9876543210", template: "registration_receipt", language: "en",
+            params: [ "x" ], document_url: "https://pratibhafashions.in/receipts/PFD-1",
+            document_filename: "receipt-PFD-1.pdf"
+          )
+        end
+      end
+
+      parsed = JSON.parse(captured_body)
+      components = parsed.dig("template", "components")
+      header = components.find { |c| c["type"] == "header" }
+      assert_equal "https://pratibhafashions.in/receipts/PFD-1", header.dig("parameters", 0, "document", "link")
+      assert_equal "receipt-PFD-1.pdf", header.dig("parameters", 0, "document", "filename")
+    end
+  end
+
+  test "omits the header component entirely when no document_url is given" do
+    with_whatsapp_credentials do
+      captured_body = nil
+      fake_request = Object.new
+      fake_request.define_singleton_method(:body=) { |b| captured_body = b }
+      fake_request.define_singleton_method(:[]=) { |*| nil }
+
+      Net::HTTP::Post.stub :new, fake_request do
+        Net::HTTP.stub :start, Net::HTTPOK.new("1.1", "200", "OK"), fake_http do
+          WhatsappClient.send_template(
+            to: "9876543210", template: "registration_receipt", language: "en", params: [ "x" ]
+          )
+        end
+      end
+
+      components = JSON.parse(captured_body).dig("template", "components")
+      assert_nil components.find { |c| c["type"] == "header" }
+    end
+  end
+
   test "returns false without raising if the request itself blows up" do
     with_whatsapp_credentials do
       Net::HTTP.stub :start, ->(*) { raise SocketError, "no route to host" } do

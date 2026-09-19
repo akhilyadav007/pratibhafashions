@@ -57,6 +57,10 @@ Rails.application.configure do
   # Set host to be used by links generated in mailer templates.
   config.action_mailer.default_url_options = { host: "pratibhafashions.in" }
 
+  # Same, but for url_helpers used outside mailers/controllers (e.g.
+  # WhatsappReceiptSender building the receipt PDF link from a job).
+  Rails.application.routes.default_url_options[:host] = "pratibhafashions.in"
+
   # Gmail SMTP relay via an App Password (not the account password) —
   # requires 2-Step Verification on the sending Gmail account.
   config.action_mailer.smtp_settings = {

@@ -174,10 +174,15 @@ real value:
          instead, which is what got proven working).
       3. **The `registration_receipt` template still needs Meta's
          approval** — testing so far only used Meta's pre-approved
-         `hello_world`, not this app's real template. Submit this exact
-         text (category: Utility) — the code sends params in this order,
-         so changing the placeholder count/order needs a matching change
-         in `WhatsappReceiptSender`:
+         `hello_world`, not this app's real template. Submit with:
+         - Category: **Utility**
+         - **Header: Document** (this is what carries the PDF receipt —
+           `ReceiptPdf` renders it, `ReceiptsController` serves it at
+           `/receipts/:receipt`, and `WhatsappReceiptSender` passes that
+           URL as the header's document link)
+         - Body — the code sends params in this order, so changing the
+           placeholder count/order needs a matching change in
+           `WhatsappReceiptSender`:
 
          > Namaste {{1}}, aapka payment verify ho gaya — seat book ho
          > gayi hai! Receipt: {{2}}. Amount paid: {{3}}. Balance on

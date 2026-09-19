@@ -10,6 +10,11 @@ require "json"
 # ({{1}}, {{2}}, ...), submitted via Meta Business Manager and reviewed
 # before it can be sent. `params` here fills those placeholders in order.
 #
+# document_url/document_filename fill the template's header, if it has
+# one configured as a Document header in Meta Business Manager — Meta
+# fetches the file from that URL itself at send time (no upload step
+# here). Omit both if the approved template has no document header.
+#
 # Credentials needed (bin/rails credentials:edit):
 #   whatsapp:
 #     phone_number_id: "123456789012345"   # from Meta, not the phone number itself
@@ -21,13 +26,24 @@ require "json"
 class WhatsappClient
   API_VERSION = "v21.0"
 
-  def self.send_template(to:, template:, language:, params:)
+  def self.send_template(to:, template:, language:, params:, document_url: nil, document_filename: nil)
     phone_number_id = Rails.application.credentials.dig(:whatsapp, :phone_number_id)
     access_token = Rails.application.credentials.dig(:whatsapp, :access_token)
 
     unless phone_number_id.present? && access_token.present?
       Rails.logger.info("[WhatsApp] not configured — would send template=#{template} to=#{to} params=#{params}")
       return false
+    end
+
+    components = [
+      { type: "body", parameters: params.map { |p| { type: "text", text: p.to_s } } }
+    ]
+
+    if document_url.present?
+      components.unshift(
+        type: "header",
+        parameters: [ { type: "document", document: { link: document_url, filename: document_filename } } ]
+      )
     end
 
     uri = URI("https://graph.facebook.com/#{API_VERSION}/#{phone_number_id}/messages")
@@ -38,9 +54,7 @@ class WhatsappClient
       template: {
         name: template,
         language: { code: language },
-        components: [
-          { type: "body", parameters: params.map { |p| { type: "text", text: p.to_s } } }
-        ]
+        components: components
       }
     }
 

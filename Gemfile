@@ -33,6 +33,14 @@ gem "solid_cache"
 gem "solid_queue"
 gem "razorpay"
 
+# Renders the registration PDF receipt (emailed and linked from the
+# WhatsApp receipt). Pure-Ruby, no native deps or headless-browser
+# binary to install — this box is RAM-constrained, so a Puppeteer/
+# wkhtmltopdf-based renderer would be the wrong tradeoff here.
+gem "prawn"
+gem "prawn-table"
+gem "matrix" # prawn needs this; Ruby 3.1+ dropped it from stdlib
+
 # Reduces boot times through caching; required in config/boot.rb
 gem "bootsnap", require: false
 

@@ -5,6 +5,8 @@ Rails.application.routes.draw do
 
   root "pages#home"
 
+  get "/receipts/:receipt", to: "receipts#show", as: :receipt, constraints: { receipt: /PFD-[A-Z0-9]+/ }
+
   get "/work-with-us", to: "staff_applications#new", as: :work_with_us
   post "/work-with-us", to: "staff_applications#create"
   get "/work-with-us/thanks", to: "staff_applications#thanks", as: :work_with_us_thanks

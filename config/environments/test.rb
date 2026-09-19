@@ -39,6 +39,10 @@ Rails.application.configure do
   # Set host to be used by links generated in mailer templates.
   config.action_mailer.default_url_options = { host: "example.com" }
 
+  # Same, but for url_helpers used outside mailers/controllers (e.g.
+  # WhatsappReceiptSender building the receipt PDF link from a job).
+  Rails.application.routes.default_url_options[:host] = "example.com"
+
   # Print deprecation notices to the stderr.
   config.active_support.deprecation = :stderr
 

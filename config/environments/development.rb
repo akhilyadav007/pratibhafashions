@@ -37,6 +37,11 @@ Rails.application.configure do
   # Set localhost to be used by links generated in mailer templates.
   config.action_mailer.default_url_options = { host: "localhost", port: 3000 }
 
+  # Same, but for url_helpers used outside mailers/controllers (e.g.
+  # WhatsappReceiptSender building the receipt PDF link from a job).
+  Rails.application.routes.default_url_options[:host] = "localhost"
+  Rails.application.routes.default_url_options[:port] = 3000
+
   # Print deprecation notices to the Rails logger.
   config.active_support.deprecation = :log
 
