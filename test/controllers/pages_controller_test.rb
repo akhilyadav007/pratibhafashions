@@ -40,6 +40,6 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "header.nav nav a[href=?]", my_receipts_path, text: "Receipts"
     assert_select "#register a[href=?]", my_receipts_path, minimum: 3 # step 1, step 3, aside
-    assert_select "#register a[href=?]", pay_balance_path, minimum: 1
+    assert_select "#register a[href=?]", pay_balance_path, count: 0 # receipt spots never point at the balance page
   end
 end

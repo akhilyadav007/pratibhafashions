@@ -73,4 +73,12 @@ class Api::ReceiptsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "[data-controller=receipts]"
   end
+
+  test "the receipts page is receipts only - no balance-payment prompts" do
+    get my_receipts_path
+
+    assert_response :success
+    assert_select "a[href=?]", pay_balance_path, text: /bhariye/i, count: 0
+    assert_no_match "Pay full", response.body
+  end
 end
