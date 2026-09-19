@@ -3,7 +3,7 @@ require "test_helper"
 class WhatsappClientTest < ActiveSupport::TestCase
   test "returns false without raising when credentials are not configured" do
     result = WhatsappClient.send_template(
-      to: "9876543210", template: "registration_receipt", language: "en", params: [ "a" ]
+      to: "9876543210", template: "registration_receipt", language: "en", params: { name: "a" }
     )
     assert_equal false, result
   end
@@ -18,10 +18,38 @@ class WhatsappClientTest < ActiveSupport::TestCase
       Net::HTTP.stub :start, Net::HTTPOK.new("1.1", "200", "OK"), fake_http do
         result = WhatsappClient.send_template(
           to: "9876543210", template: "registration_receipt", language: "en",
-          params: [ "Test Student", "PFD-1", "₹2000", "₹8000", "Morning" ]
+          params: { student_name: "Test Student", receipt_code: "PFD-1", amount_paid: "₹2000",
+                     balance_due: "₹8000", batch_slot: "Morning" }
         )
         assert_equal true, result
       end
+    end
+  end
+
+  test "tags each body parameter with parameter_name for named-variable templates" do
+    with_whatsapp_credentials do
+      captured_body = nil
+      fake_request = Object.new
+      fake_request.define_singleton_method(:body=) { |b| captured_body = b }
+      fake_request.define_singleton_method(:[]=) { |*| nil }
+
+      Net::HTTP::Post.stub :new, fake_request do
+        Net::HTTP.stub :start, Net::HTTPOK.new("1.1", "200", "OK"), fake_http do
+          WhatsappClient.send_template(
+            to: "9876543210", template: "registration_receipt", language: "en",
+            params: { student_name: "Test Student", receipt_code: "PFD-1" }
+          )
+        end
+      end
+
+      body = JSON.parse(captured_body).dig("template", "components").find { |c| c["type"] == "body" }
+      assert_equal(
+        [
+          { "type" => "text", "parameter_name" => "student_name", "text" => "Test Student" },
+          { "type" => "text", "parameter_name" => "receipt_code", "text" => "PFD-1" }
+        ],
+        body["parameters"]
+      )
     end
   end
 
@@ -31,7 +59,7 @@ class WhatsappClientTest < ActiveSupport::TestCase
       error_response.stub :body, '{"error":"invalid template"}' do
         Net::HTTP.stub :start, error_response, fake_http do
           result = WhatsappClient.send_template(
-            to: "9876543210", template: "registration_receipt", language: "en", params: [ "x" ]
+            to: "9876543210", template: "registration_receipt", language: "en", params: { name: "x" }
           )
           assert_equal false, result
         end
@@ -50,7 +78,7 @@ class WhatsappClientTest < ActiveSupport::TestCase
         Net::HTTP.stub :start, Net::HTTPOK.new("1.1", "200", "OK"), fake_http do
           WhatsappClient.send_template(
             to: "9876543210", template: "registration_receipt", language: "en",
-            params: [ "x" ], document_url: "https://pratibhafashions.in/receipts/PFD-1",
+            params: { name: "x" }, document_url: "https://pratibhafashions.in/receipts/PFD-1",
             document_filename: "receipt-PFD-1.pdf"
           )
         end
@@ -74,7 +102,7 @@ class WhatsappClientTest < ActiveSupport::TestCase
       Net::HTTP::Post.stub :new, fake_request do
         Net::HTTP.stub :start, Net::HTTPOK.new("1.1", "200", "OK"), fake_http do
           WhatsappClient.send_template(
-            to: "9876543210", template: "registration_receipt", language: "en", params: [ "x" ]
+            to: "9876543210", template: "registration_receipt", language: "en", params: { name: "x" }
           )
         end
       end
@@ -88,7 +116,7 @@ class WhatsappClientTest < ActiveSupport::TestCase
     with_whatsapp_credentials do
       Net::HTTP.stub :start, ->(*) { raise SocketError, "no route to host" } do
         result = WhatsappClient.send_template(
-          to: "9876543210", template: "registration_receipt", language: "en", params: [ "x" ]
+          to: "9876543210", template: "registration_receipt", language: "en", params: { name: "x" }
         )
         assert_equal false, result
       end

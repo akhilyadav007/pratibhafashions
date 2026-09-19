@@ -180,14 +180,15 @@ real value:
            `ReceiptPdf` renders it, `ReceiptsController` serves it at
            `/receipts/:receipt`, and `WhatsappReceiptSender` passes that
            URL as the header's document link)
-         - Body — the code sends params in this order, so changing the
-           placeholder count/order needs a matching change in
-           `WhatsappReceiptSender`:
+         - Body — Meta's template editor now requires **named**
+           placeholders (`{{student_name}}`, not `{{1}}`); these exact
+           names must match `WhatsappReceiptSender`'s `params` keys:
 
-         > Namaste {{1}}, aapka payment verify ho gaya — seat book ho
-         > gayi hai! Receipt: {{2}}. Amount paid: {{3}}. Balance on
-         > first class: {{4}}. Batch slot: {{5}}. Sawaal ho toh 88391
-         > 64902 par call kijiye. — Pratibha Fashions
+         > Namaste {{student_name}}, aapka payment verify ho gaya —
+         > seat book ho gayi hai! Receipt: {{receipt_code}}. Amount
+         > paid: {{amount_paid}}. Balance on first class:
+         > {{balance_due}}. Batch slot: {{batch_slot}}. Sawaal ho toh
+         > 88391 64902 par call kijiye. — Pratibha Fashions
 
       Meta Business Verification itself is **not required** at this
       volume — an unverified account can message up to 250 unique numbers

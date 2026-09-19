@@ -6,9 +6,12 @@ require "json"
 # Business Account and a phone number registered to it.
 #
 # WhatsApp does not allow free-form business-initiated messages: the
-# text has to be a pre-approved template with numbered placeholders
-# ({{1}}, {{2}}, ...), submitted via Meta Business Manager and reviewed
-# before it can be sent. `params` here fills those placeholders in order.
+# text has to be a pre-approved template with named placeholders
+# ({{student_name}}, {{receipt_code}}, ...) — Meta's template editor no
+# longer accepts numbered {{1}}, {{2}} placeholders for new templates.
+# `params` here is a Hash of placeholder name => value; each becomes a
+# body parameter tagged with that name via `parameter_name`, which is
+# what the Cloud API needs to fill a named-variable template correctly.
 #
 # document_url/document_filename fill the template's header, if it has
 # one configured as a Document header in Meta Business Manager — Meta
@@ -36,7 +39,10 @@ class WhatsappClient
     end
 
     components = [
-      { type: "body", parameters: params.map { |p| { type: "text", text: p.to_s } } }
+      {
+        type: "body",
+        parameters: params.map { |name, value| { type: "text", parameter_name: name.to_s, text: value.to_s } }
+      }
     ]
 
     if document_url.present?
