@@ -14,7 +14,6 @@ Rails.application.routes.draw do
   namespace :api do
     resources :registrations, only: [ :create ] do
       post :verify, on: :member
-      post :check_phone, on: :collection
     end
     resources :balance_payments, only: [ :create ] do
       post :verify, on: :member
@@ -28,6 +27,7 @@ Rails.application.routes.draw do
     root to: "dashboard#index"
     resource :session, only: [ :new, :create, :destroy ]
     resource :batch, only: [ :edit, :update ]
+    resources :class_slots, only: [ :index, :create, :update, :destroy ]
 
     get "/maintenance", to: "site_settings#edit_maintenance", as: :maintenance
     patch "/maintenance", to: "site_settings#update_maintenance"

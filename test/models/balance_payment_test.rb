@@ -24,12 +24,11 @@ class BalancePaymentTest < ActiveSupport::TestCase
     assert_equal 600_000, @registration.reload.amount_paise
   end
 
-  test "paying the full balance clears it so the phone is free to register again" do
+  test "paying the full balance clears what is owed" do
     payment = @registration.balance_payments.create!(amount_paise: 800_000, razorpay_order_id: "order_bp3")
     payment.mark_paid!("pay_bp3")
 
     assert_equal 0, @registration.reload.balance_due_paise
-    assert_equal 0, Registration.outstanding_balance_paise(@registration.phone)
   end
 
   test "emails the updated receipt when the student gave an email" do

@@ -32,7 +32,7 @@
   <div class="two">
     <div class="field">
       <%= f.label :preferred_slot %>
-      <%= f.select :preferred_slot, Registration::PREFERRED_SLOTS, include_blank: true %>
+      <%= f.select :preferred_slot, (ClassSlot.all_labels | [ @registration.preferred_slot ].compact_blank), include_blank: true %>
     </div>
     <div class="field">
       <%= f.label :status %>

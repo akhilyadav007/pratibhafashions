@@ -1,0 +1,39 @@
+<% content_for :title, "Class timings — Admin" %>
+<h1>Class timings</h1>
+
+<p>
+  Only timings marked <b>Shown</b> appear in the registration form's "Preferred class time"
+  dropdown. Hiding one doesn't change registrations that already chose it.
+</p>
+
+<div class="table-scroll">
+  <table class="admin-table">
+    <thead><tr><th>Timing</th><th>On the form</th><th></th></tr></thead>
+    <tbody>
+      <% @slots.each do |slot| %>
+        <tr>
+          <td><%= slot.label %></td>
+          <td><span class="badge <%= slot.active? ? "paid" : "cancelled" %>"><%= slot.active? ? "Shown" : "Hidden" %></span></td>
+          <td>
+            <%= button_to (slot.active? ? "Hide" : "Show"), admin_class_slot_path(slot), method: :patch, class: "btn-a ghost", form: { style: "display:inline" } %>
+            <%= button_to "Delete", admin_class_slot_path(slot), method: :delete, class: "btn-a ghost", form: { style: "display:inline", data: { turbo_confirm: "Remove #{slot.label}?" } } %>
+          </td>
+        </tr>
+      <% end %>
+      <% if @slots.none? %>
+        <tr><td colspan="3">No timings yet — add one below.</td></tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>
+
+<div class="admin-card">
+  <h3>Add a timing</h3>
+  <%= form_with model: @new_slot, url: admin_class_slots_path, class: "admin-form" do |f| %>
+    <div class="field">
+      <%= f.label :label, "Timing, exactly as students should see it" %>
+      <%= f.text_field :label, placeholder: "e.g. Evening (5 pm – 7 pm)" %>
+    </div>
+    <%= f.submit "Add timing", class: "btn-a" %>
+  <% end %>
+</div>

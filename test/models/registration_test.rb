@@ -68,57 +68,22 @@ class RegistrationTest < ActiveSupport::TestCase
     assert_not Registration.new(valid_attributes.merge(email: "not-an-email")).valid?
   end
 
-  test "a phone with a paid registration but balance still due is told the amount owed" do
-    paid = registrations(:paid_one) # paid 2,000 of 10,000
-    again = Registration.new(valid_attributes.merge(receipt: "PFD-DUE", phone: paid.phone, name: "Someone Else"))
+  test "the same phone can register or pay again - it is never blocked, even with a balance due" do
+    paid = registrations(:paid_one) # paid 2,000 of 10,000, so 8,000 still due
+    assert paid.balance_due_paise > 0
 
-    assert_not again.valid?
-    assert_includes again.errors[:phone], "has ₹8,000 balance due from an earlier registration"
-  end
+    again = Registration.new(valid_attributes.merge(receipt: "PFD-AGAIN", phone: paid.phone, name: "Someone Else"))
+    assert again.valid?
 
-  test "a phone that owes a balance is blocked from other batches too" do
-    paid = registrations(:paid_one)
-    other = Registration.new(valid_attributes.merge(receipt: "PFD-DUE2", phone: paid.phone, batch: batches(:archived)))
-
-    assert_not other.valid?
-  end
-
-  test "a fully paid phone cannot register again for the same batch" do
-    paid = registrations(:paid_one)
-    paid.update!(amount_paise: paid.batch.fees_paise)
-    dup = Registration.new(valid_attributes.merge(receipt: "PFD-DUP", phone: paid.phone))
-
-    assert_not dup.valid?
-    assert_includes dup.errors[:phone], "is already registered and paid for this batch"
-  end
-
-  test "once the balance is cleared the same phone can join a new batch" do
-    paid = registrations(:paid_one)
-    paid.update!(amount_paise: paid.batch.fees_paise)
-    other_batch = Registration.new(valid_attributes.merge(
-      receipt: "PFD-OTHERBATCH", phone: paid.phone, batch: batches(:archived)
-    ))
+    other_batch = Registration.new(valid_attributes.merge(receipt: "PFD-AGAIN2", phone: paid.phone, batch: batches(:archived)))
     assert other_batch.valid?
   end
 
-  test "a phone with only a failed or pending attempt can still register" do
-    pending = registrations(:pending_one)
-    assert_not pending.paid?
-
-    retry_attempt = Registration.new(valid_attributes.merge(receipt: "PFD-RETRY", phone: pending.phone))
-    assert retry_attempt.valid?
-  end
-
-  test "the duplicate-phone check only applies on create, not when editing an existing paid row" do
+  test "a fully paid phone can also register again for the same batch" do
     paid = registrations(:paid_one)
-    other_paid = Registration.create!(valid_attributes.merge(
-      receipt: "PFD-OTHERPAID", phone: "9199990000", status: "paid"
-    ))
+    paid.update!(amount_paise: paid.batch.fees_paise)
 
-    # Editing an unrelated field on an existing row must not re-trigger the
-    # create-time check against itself or against paid_one's phone.
-    other_paid.notes = "just a note"
-    assert other_paid.valid?
+    assert Registration.new(valid_attributes.merge(receipt: "PFD-AGAIN3", phone: paid.phone)).valid?
   end
 
   test "defaults to pending status" do

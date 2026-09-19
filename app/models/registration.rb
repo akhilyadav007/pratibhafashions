@@ -5,11 +5,6 @@ class Registration < ApplicationRecord
     "Boutique ya brand start karna hai"
   ].freeze
 
-  PREFERRED_SLOTS = [
-    "Morning (10 am – 12 pm)",
-    "Afternoon (1 pm – 3 pm)"
-  ].freeze
-
   belongs_to :batch
   has_many :balance_payments, dependent: :destroy
 
@@ -24,7 +19,6 @@ class Registration < ApplicationRecord
   validates :receipt, presence: true, uniqueness: true
   validates :razorpay_order_id, uniqueness: true, allow_nil: true
   validates :email, format: { with: URI::MailTo::EMAIL_REGEXP }, allow_blank: true
-  validate :phone_has_no_conflict, on: :create
 
   scope :recent_first, -> { order(created_at: :desc) }
 
@@ -51,13 +45,6 @@ class Registration < ApplicationRecord
     ((due / 2.0) / 100).ceil * 100
   end
 
-  # What this phone still owes across all its paid registrations (any
-  # batch). Balance is collected in person at the first class and marked
-  # received in the admin panel, which brings this back to zero.
-  def self.outstanding_balance_paise(phone)
-    paid.where(phone: phone).includes(:batch).sum { |r| [ r.balance_due_paise, 0 ].max }
-  end
-
   # Called from both the browser's verify call and the payment.captured
   # webhook — either can arrive first, and the webhook is retried by
   # Razorpay, so this must be a no-op once already paid. Locks the row
@@ -76,22 +63,6 @@ class Registration < ApplicationRecord
 
   def normalize_phone
     self.phone = phone.to_s.gsub(/\D/, "")
-  end
-
-  # A failed or abandoned attempt never blocks - only *paid* registrations
-  # count. A phone that still owes a balance can't register again (for any
-  # batch) until it's cleared; once cleared it can join new batches freely,
-  # though the same batch twice is still refused. Only checked on create,
-  # so admin editing an existing row never trips this.
-  def phone_has_no_conflict
-    return if phone.blank?
-
-    due = Registration.outstanding_balance_paise(phone)
-    if due > 0
-      errors.add(:phone, "has ₹#{ActiveSupport::NumberHelper.number_to_delimited(due / 100)} balance due from an earlier registration")
-    elsif batch_id.present? && Registration.where(batch_id: batch_id, phone: phone, status: "paid").exists?
-      errors.add(:phone, "is already registered and paid for this batch")
-    end
   end
 
   # Covers both the online path (mark_paid!) and a manual admin entry

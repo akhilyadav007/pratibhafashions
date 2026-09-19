@@ -42,14 +42,14 @@
             <div class="field">
               <label for="t">Preferred class time</label>
               <select id="t" data-registration-target="slotField">
-                <% Registration::PREFERRED_SLOTS.each do |slot| %>
+                <% ClassSlot.active_labels.each do |slot| %>
                   <option><%= slot %></option>
                 <% end %>
               </select>
             </div>
           </div>
           <p class="err" data-registration-target="err1">Naam aur 10 digit ka mobile number likhiye.</p>
-          <button type="button" class="btn submit" data-registration-target="toPayButton" data-action="registration#toPay">Continue to payment</button>
+          <button type="button" class="btn submit" data-action="registration#toPay">Continue to payment</button>
           <p class="fineprint">Registration amount ₹<%= number_with_delimiter(@booking_rupees) %>. Baaki ₹<%= number_with_delimiter(@balance_rupees) %> pehli class par.</p>
         </div>
 

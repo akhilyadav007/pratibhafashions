@@ -52,6 +52,36 @@
   </div>
 <% end %>
 
+<% history = Registration.where(phone: @registration.phone).includes(:batch).order(:created_at) %>
+<% if history.size > 1 %>
+  <div class="admin-card no-print">
+    <h3>All registrations on <%= @registration.phone %></h3>
+    <% paid_history = history.select(&:paid?) %>
+    <p>
+      Paid <%= paid_history.size %> time<%= "s" unless paid_history.size == 1 %> ·
+      total received ₹<%= number_with_delimiter(paid_history.sum(&:amount_paise) / 100) %> ·
+      <b>still due ₹<%= number_with_delimiter(paid_history.sum { |r| [ r.balance_due_paise, 0 ].max } / 100) %></b>
+    </p>
+    <div class="table-scroll">
+      <table class="admin-table">
+        <thead><tr><th>Date</th><th>Name</th><th>Batch</th><th>Status</th><th>Paid</th><th>Due</th></tr></thead>
+        <tbody>
+          <% history.each do |r| %>
+            <tr>
+              <td><%= r.created_at.strftime("%d %b %Y") %></td>
+              <td><%= link_to r.name, admin_registration_path(r) %></td>
+              <td><%= r.batch.name %></td>
+              <td><span class="badge <%= r.status %>"><%= r.status %></span></td>
+              <td><%= r.paid? ? "₹#{number_with_delimiter(r.amount_paise / 100)}" : "—" %></td>
+              <td><%= r.paid? && r.balance_due_paise > 0 ? "₹#{number_with_delimiter(r.balance_due_paise / 100)}" : "—" %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+<% end %>
+
 <div class="admin-card no-print">
   <h3>Notes</h3>
   <%= form_with model: @registration, url: admin_registration_path(@registration), method: :patch, class: "admin-form" do |f| %>

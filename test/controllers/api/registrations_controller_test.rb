@@ -40,40 +40,14 @@ class Api::RegistrationsControllerTest < ActionDispatch::IntegrationTest
     assert_response :bad_gateway
   end
 
-  test "create rejects a phone that already has a paid registration for the batch" do
+  test "create lets a phone that has already paid register again - it is not blocked" do
     paid = registrations(:paid_one)
-    post api_registrations_path, params: { name: "Trying Again", phone: paid.phone }, as: :json
-    assert_response :unprocessable_entity
-  end
 
-  test "check_phone reports true for a phone already paid on the active batch" do
-    post check_phone_api_registrations_path, params: { phone: registrations(:paid_one).phone }, as: :json
+    Razorpay::Order.stub :create, OpenStruct.new(id: "order_again") do
+      post api_registrations_path, params: { name: "Second Time", phone: paid.phone }, as: :json
+    end
+
     assert_response :success
-    assert JSON.parse(response.body)["already_registered"]
-  end
-
-  test "check_phone reports the balance still due for a phone that has paid the registration amount" do
-    post check_phone_api_registrations_path, params: { phone: registrations(:paid_one).phone }, as: :json
-    assert_equal 8000, JSON.parse(response.body)["balance_due_rupees"]
-  end
-
-  test "check_phone reports no balance once it has been cleared" do
-    paid = registrations(:paid_one)
-    paid.update!(amount_paise: paid.batch.fees_paise)
-    post check_phone_api_registrations_path, params: { phone: paid.phone }, as: :json
-    assert_equal 0, JSON.parse(response.body)["balance_due_rupees"]
-  end
-
-  test "check_phone reports false for a phone with no paid registration" do
-    post check_phone_api_registrations_path, params: { phone: "9876599999" }, as: :json
-    assert_response :success
-    assert_not JSON.parse(response.body)["already_registered"]
-  end
-
-  test "check_phone reports false for a phone whose only attempt failed" do
-    post check_phone_api_registrations_path, params: { phone: registrations(:pending_one).phone }, as: :json
-    assert_response :success
-    assert_not JSON.parse(response.body)["already_registered"]
   end
 
   test "verify marks paid when the signature and captured payment check out" do

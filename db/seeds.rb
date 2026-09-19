@@ -33,3 +33,8 @@ if admin_email && admin_password
 else
   puts "Skipped admin seed — set credentials :admin, :email and :admin, :password first (bin/rails credentials:edit)."
 end
+
+# Class timings for the registration dropdown - only morning is running.
+[ [ "Morning (10 am – 12 pm)", true, 1 ], [ "Afternoon (1 pm – 3 pm)", false, 2 ] ].each do |label, active, position|
+  ClassSlot.find_or_create_by!(label: label) { |s| s.active = active; s.position = position }
+end

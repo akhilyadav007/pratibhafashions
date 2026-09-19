@@ -16,6 +16,10 @@
     <span class="label">Money collected</span>
   </div>
   <div class="stat-tile">
+    <span class="n">₹<%= number_with_delimiter(@balance_outstanding_paise / 100) %></span>
+    <span class="label">Balance still to collect</span>
+  </div>
+  <div class="stat-tile">
     <span class="n"><%= @recent_registrations_count %></span>
     <span class="label">Registrations, last 7 days</span>
   </div>

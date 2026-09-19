@@ -1,0 +1,9 @@
+morning:
+  label: Morning (10 am – 12 pm)
+  active: true
+  position: 1
+
+afternoon:
+  label: Afternoon (1 pm – 3 pm)
+  active: false
+  position: 2

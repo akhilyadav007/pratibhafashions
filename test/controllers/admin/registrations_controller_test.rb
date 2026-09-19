@@ -93,7 +93,7 @@ class Admin::RegistrationsControllerTest < ActionDispatch::IntegrationTest
     assert_match "Name,Phone", response.body
   end
 
-  test "recording the full balance clears it so the phone can register again" do
+  test "recording the full balance clears it" do
     sign_in_as admin_users(:pratibha)
     paid = registrations(:paid_one)
 
@@ -104,17 +104,15 @@ class Admin::RegistrationsControllerTest < ActionDispatch::IntegrationTest
     assert_equal 0, paid.balance_due_paise
     assert_match "₹8,000 received offline", paid.notes
     assert_match "cash", paid.notes
-    assert_equal 0, Registration.outstanding_balance_paise(paid.phone)
   end
 
-  test "partial offline payments add up and keep the phone blocked until fully paid" do
+  test "partial offline payments add up until fully paid" do
     sign_in_as admin_users(:pratibha)
     paid = registrations(:paid_one)
 
     post record_payment_admin_registration_path(paid), params: { amount_rupees: "3,000" }
     assert_equal 500_000, paid.reload.balance_due_paise
     assert_equal "Recorded. ₹5,000 still due.", flash[:notice]
-    assert_equal 500_000, Registration.outstanding_balance_paise(paid.phone)
 
     post record_payment_admin_registration_path(paid), params: { amount_rupees: "5000" }
     assert_equal 0, paid.reload.balance_due_paise
@@ -140,5 +138,29 @@ class Admin::RegistrationsControllerTest < ActionDispatch::IntegrationTest
     post record_payment_admin_registration_path(paid), params: { amount_rupees: "100" }
 
     assert_equal "Nothing to record - no balance due on a paid registration.", flash[:alert]
+  end
+
+  test "the list shows each paid registration's balance due" do
+    sign_in_as admin_users(:pratibha)
+
+    get admin_registrations_path
+
+    assert_response :success
+    assert_match "₹8,000", response.body
+  end
+
+  test "a registration page lists the history for its phone with the total still due" do
+    sign_in_as admin_users(:pratibha)
+    paid = registrations(:paid_one)
+    Registration.create!(
+      batch: paid.batch, name: "Second Booking", phone: paid.phone, amount_paise: 200_000,
+      receipt: "PFD-HISTORY", status: "paid"
+    )
+
+    get admin_registration_path(paid)
+
+    assert_response :success
+    assert_match "All registrations on #{paid.phone}", response.body
+    assert_match "still due ₹16,000", response.body
   end
 end
