@@ -10,7 +10,7 @@ export default class extends Controller {
     "stepIndicator1", "stepIndicator2", "stepIndicator3",
     "nameField", "phoneField", "cityField", "emailField", "levelField", "slotField",
     "err1", "err2",
-    "toPayButton", "payfor", "payButton", "regid"
+    "toPayButton", "payfor", "payButton", "regid", "receiptLink"
   ]
 
   static values = { bookingRupees: Number }
@@ -169,6 +169,10 @@ export default class extends Controller {
       .then((r) => (r.ok ? r.json() : Promise.reject()))
       .then((out) => {
         this.regidTarget.textContent = out.receipt || res.razorpay_payment_id
+        if (out.receipt) {
+          this.receiptLinkTarget.href = `/receipts/${encodeURIComponent(out.receipt)}`
+          this.receiptLinkTarget.hidden = false
+        }
         this.showStep(3)
       })
       .catch(() => {

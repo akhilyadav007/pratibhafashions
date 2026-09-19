@@ -11,6 +11,13 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     assert_select "#register"
   end
 
+  test "the booked step has a receipt download link and the updated receipt wording" do
+    get root_path
+
+    assert_select "a[data-registration-target=receiptLink][download]"
+    assert_match "aapke WhatsApp ya email par aa jayegi", response.body
+  end
+
   test "prices shown on the page come from the active batch, not a hardcoded amount" do
     batches(:november).update!(fees_paise: 1_500_000, booking_paise: 400_000)
 
