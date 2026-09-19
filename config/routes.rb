@@ -39,7 +39,7 @@ Rails.application.routes.draw do
       end
       member do
         get :print
-        post :balance_received
+        post :record_payment
       end
     end
 

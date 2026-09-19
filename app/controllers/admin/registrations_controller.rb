@@ -62,18 +62,30 @@ class Admin::RegistrationsController < Admin::BaseController
     @registration = Registration.find(params[:id])
   end
 
-  # The balance is collected in person; this records it as received so
-  # the phone is free to register for new batches again.
-  def balance_received
+  # Balance is often collected offline (cash, UPI to her phone, ...), so
+  # she records whatever amount actually came in. Amounts add up; once the
+  # total reaches the batch fee the phone is free to register again.
+  def record_payment
     registration = Registration.find(params[:id])
+    amount = (params[:amount_rupees].to_s.delete(",").to_f * 100).round
     due = registration.balance_due_paise
-    if registration.paid? && due > 0
-      note = "Balance ₹#{helpers.number_with_delimiter(due / 100)} received #{Time.current.strftime("%d %b %Y")}"
-      registration.update!(amount_paise: registration.batch.fees_paise, notes: [ registration.notes.presence, note ].compact.join("\n"))
-      redirect_to admin_registration_path(registration), notice: "Balance marked as received."
-    else
-      redirect_to admin_registration_path(registration), alert: "Nothing to mark - no balance due on a paid registration."
+
+    if !registration.paid? || due <= 0
+      return redirect_to admin_registration_path(registration), alert: "Nothing to record - no balance due on a paid registration."
+    elsif amount <= 0
+      return redirect_to admin_registration_path(registration), alert: "Enter an amount greater than 0."
+    elsif amount > due
+      return redirect_to admin_registration_path(registration), alert: "That's more than the ₹#{helpers.number_with_delimiter(due / 100)} balance due."
     end
+
+    line = "₹#{helpers.number_with_delimiter(amount / 100)} received offline on #{Time.current.strftime("%d %b %Y")}"
+    line += " — #{params[:note].to_s.strip.first(200)}" if params[:note].present?
+    registration.update!(amount_paise: registration.amount_paise + amount,
+                         notes: [ registration.notes.presence, line ].compact.join("\n"))
+
+    remaining = registration.balance_due_paise
+    notice = remaining > 0 ? "Recorded. ₹#{helpers.number_with_delimiter(remaining / 100)} still due." : "Recorded. Balance cleared."
+    redirect_to admin_registration_path(registration), notice: notice
   end
 
   # The physical class list — paid seats only, grouped for a printed

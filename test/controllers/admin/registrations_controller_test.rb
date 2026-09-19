@@ -93,28 +93,52 @@ class Admin::RegistrationsControllerTest < ActionDispatch::IntegrationTest
     assert_match "Name,Phone", response.body
   end
 
-  test "mark balance received clears the balance so the phone can register again" do
+  test "recording the full balance clears it so the phone can register again" do
     sign_in_as admin_users(:pratibha)
     paid = registrations(:paid_one)
-    assert paid.balance_due_paise > 0
 
-    post balance_received_admin_registration_path(paid)
+    post record_payment_admin_registration_path(paid), params: { amount_rupees: "8000", note: "cash" }
 
     assert_redirected_to admin_registration_path(paid)
     paid.reload
     assert_equal 0, paid.balance_due_paise
-    assert_match "Balance ₹8,000 received", paid.notes
+    assert_match "₹8,000 received offline", paid.notes
+    assert_match "cash", paid.notes
     assert_equal 0, Registration.outstanding_balance_paise(paid.phone)
   end
 
-  test "mark balance received does nothing for a registration with no balance due" do
+  test "partial offline payments add up and keep the phone blocked until fully paid" do
+    sign_in_as admin_users(:pratibha)
+    paid = registrations(:paid_one)
+
+    post record_payment_admin_registration_path(paid), params: { amount_rupees: "3,000" }
+    assert_equal 500_000, paid.reload.balance_due_paise
+    assert_equal "Recorded. ₹5,000 still due.", flash[:notice]
+    assert_equal 500_000, Registration.outstanding_balance_paise(paid.phone)
+
+    post record_payment_admin_registration_path(paid), params: { amount_rupees: "5000" }
+    assert_equal 0, paid.reload.balance_due_paise
+    assert_equal "Recorded. Balance cleared.", flash[:notice]
+  end
+
+  test "rejects zero, junk, and more-than-due amounts" do
+    sign_in_as admin_users(:pratibha)
+    paid = registrations(:paid_one)
+
+    [ "0", "abc", "", "9000" ].each do |bad|
+      post record_payment_admin_registration_path(paid), params: { amount_rupees: bad }
+      assert flash[:alert].present?, "#{bad.inspect} should be rejected"
+      assert_equal 800_000, paid.reload.balance_due_paise
+    end
+  end
+
+  test "recording a payment does nothing when no balance is due" do
     sign_in_as admin_users(:pratibha)
     paid = registrations(:paid_one)
     paid.update!(amount_paise: paid.batch.fees_paise)
 
-    post balance_received_admin_registration_path(paid)
+    post record_payment_admin_registration_path(paid), params: { amount_rupees: "100" }
 
-    assert_redirected_to admin_registration_path(paid)
-    assert_equal "Nothing to mark - no balance due on a paid registration.", flash[:alert]
+    assert_equal "Nothing to record - no balance due on a paid registration.", flash[:alert]
   end
 end

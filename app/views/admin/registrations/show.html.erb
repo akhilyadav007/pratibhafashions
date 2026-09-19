@@ -35,9 +35,20 @@
 <% if @registration.paid? && @registration.balance_due_paise > 0 %>
   <div class="admin-card no-print">
     <h3>Balance due: ₹<%= number_with_delimiter(@registration.balance_due_paise / 100) %></h3>
-    <p>Until this is received, this phone number can't register again. Once marked received it can join new batches.</p>
-    <%= button_to "Mark balance received", balance_received_admin_registration_path(@registration),
-          method: :post, class: "btn-a", form: { data: { turbo_confirm: "Balance ₹#{number_with_delimiter(@registration.balance_due_paise / 100)} mil gaya?" } } %>
+    <p>Until the full balance is received, this phone number can't register again. Record whatever amount has been paid (cash, UPI, etc.) — partial amounts add up.</p>
+    <%= form_with url: record_payment_admin_registration_path(@registration), method: :post, class: "admin-form" do %>
+      <div class="two">
+        <div class="field">
+          <label for="amount_rupees">Amount received (₹)</label>
+          <input type="text" name="amount_rupees" id="amount_rupees" inputmode="numeric" value="<%= @registration.balance_due_paise / 100 %>">
+        </div>
+        <div class="field">
+          <label for="note">Note (optional)</label>
+          <input type="text" name="note" id="note" placeholder="e.g. cash / UPI to Pratibha's phone">
+        </div>
+      </div>
+      <button type="submit" class="btn-a">Record payment</button>
+    <% end %>
   </div>
 <% end %>
 
