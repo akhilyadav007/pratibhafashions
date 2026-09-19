@@ -1,15 +1,18 @@
 <header class="nav">
   <div class="wrap">
-    <%= image_tag "pratibha-icon.png", class: "brand-icon", alt: "Pratibha Fashions" %>
-    <div class="brandline">Pratibha<em>Fashions</em></div>
+    <%= link_to root_path, class: "brand", "aria-label": "Pratibha Fashions — home" do %>
+      <%= image_tag "pratibha-icon.png", class: "brand-icon", alt: "" %>
+      <div class="brandline">Pratibha<em>Fashions</em></div>
+    <% end %>
     <nav>
       <a href="/#course">Course</a>
       <a href="/#studio">Studio</a>
       <a href="/#designer">Designer</a>
       <a href="/#work">Work</a>
-      <a href="<%= my_receipts_path %>">Receipts</a>
+      <a href="<%= my_receipts_path %>" class="receipts-link">Download my payment receipts</a>
       <a href="<%= work_with_us_path %>" class="staff-link">Staff form</a>
     </nav>
     <a class="btn" href="/#register">Register now</a>
   </div>
+  <a class="receipts-bar" href="<%= my_receipts_path %>">⬇ Download my payment receipts</a>
 </header>

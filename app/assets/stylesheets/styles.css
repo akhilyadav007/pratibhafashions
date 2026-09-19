@@ -19,12 +19,16 @@ a{color:inherit}
 .mono{font-family:'BodoniM',serif;font-weight:600;font-size:20px;border:1px solid var(--rule);
   width:40px;height:40px;display:grid;place-items:center;color:var(--gold-lt);flex:none}
 .brand-icon{width:44px;height:44px;object-fit:contain;flex:none;background:#fff;border-radius:50%;padding:4px}
-.brandline{font-family:'BodoniM',serif;font-size:17px;letter-spacing:.06em;margin-right:auto}
+.brand{display:flex;align-items:center;gap:26px;margin-right:auto;text-decoration:none;color:inherit}
+.brandline{font-family:'BodoniM',serif;font-size:17px;letter-spacing:.06em}
 .brandline em{font-style:normal;display:block;font-family:'JostV';font-size:9.5px;letter-spacing:.3em;
   opacity:.65;text-transform:uppercase;margin-top:1px}
 .nav nav{display:flex;gap:24px;font-size:13.5px;opacity:.85}
 .nav nav a{text-decoration:none;padding-bottom:2px;border-bottom:1px solid transparent}
+.nav nav a{white-space:nowrap}
 .nav nav a:hover{border-color:var(--gold)}
+.receipts-bar{display:none}
+@media(max-width:1180px){.nav .wrap{gap:18px}.nav nav{gap:16px;font-size:12.5px}}
 .btn{display:inline-block;background:var(--gold);color:#2C0711;text-decoration:none;font-size:13.5px;
   font-weight:600;letter-spacing:.09em;padding:12px 22px;border:0;cursor:pointer;font-family:'JostV',sans-serif}
 .btn:hover{background:var(--gold-lt)}
@@ -203,6 +207,8 @@ footer a:hover{color:var(--gold-lt)}
   .foot-grid{grid-template-columns:1fr}
   .nav nav a{display:none}
   .nav nav a.staff-link{display:inline}
+  .receipts-bar{display:block;background:var(--gold-lt);color:var(--wine-deep);text-align:center;text-decoration:none;
+    font-size:13px;font-weight:600;letter-spacing:.04em;padding:9px 12px}
   section{padding:60px 0}
   .form{padding:26px}
 }

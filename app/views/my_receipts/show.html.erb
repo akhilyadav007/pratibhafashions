@@ -1,23 +1,23 @@
-<% content_for :title, "Download receipts — Pratibha Fashions" %>
+<% content_for :title, "Download my payment receipts — Pratibha Fashions" %>
 
 <%= render "pages/nav" %>
 
 <section class="fab-linen">
   <div class="wrap">
     <div class="sec-head">
-      <h2>Aapki receipts</h2>
+      <h2>Download my payment receipts</h2>
       <p>Apna registered mobile number likhiye — aapke saare paid payments ki receipts yahan se download ho jayengi.</p>
     </div>
 
     <div class="reg-grid">
       <div class="form" data-controller="receipts">
-        <h2>Receipts download karein</h2>
+        <h2>Apne payment receipts</h2>
         <div class="field">
           <label for="rc_phone">Registered mobile number</label>
           <input id="rc_phone" type="tel" inputmode="numeric" maxlength="10" placeholder="10 digit mobile" data-receipts-target="phoneField">
         </div>
         <p class="err" data-receipts-target="err"></p>
-        <button type="button" class="btn submit" data-receipts-target="button" data-action="receipts#lookup">Show my receipts</button>
+        <button type="button" class="btn submit" data-receipts-target="button" data-action="receipts#lookup">Show my payment receipts</button>
 
         <div data-receipts-target="results" style="margin-top:22px"></div>
       </div>
