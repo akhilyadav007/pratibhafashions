@@ -12,7 +12,7 @@ class Api::RegistrationsControllerTest < ActionDispatch::IntegrationTest
     Razorpay::Order.stub :create, fake_order do
       post api_registrations_path, params: {
         name: "Ananya Sharma", phone: "9876500000", city: "Indore",
-        experience_level: "Bilkul beginner", preferred_slot: "Morning (10 am – 1 pm)",
+        experience_level: "Bilkul beginner", preferred_slot: "Morning (10 am – 12 pm)",
         amount: 1, amount_paise: 1 # tamper attempt — must be ignored either way
       }, as: :json
     end

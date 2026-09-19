@@ -137,8 +137,8 @@ real value:
 - [x] **Refund policy** — decided 2026-09-17: strict, no refunds, no
       exceptions. Copy is live on the page (registration section's "Good
       to know" aside).
-- [x] **Instagram handle** — confirmed 2026-09-17: `@pratibha9934`, live in
-      the footer.
+- [x] **Instagram handle** — confirmed 2026-09-19: `@pratibha_fashion`, live in
+      the footer (changed from the earlier `@pratibha9934`).
 - [ ] **Razorpay live keys.** User has live keys in hand, swapping in once
       other pieces are ready. Swap the `razorpay:` credentials block from
       `rzp_test_...` to `rzp_live_...` and re-check auto-capture is ON

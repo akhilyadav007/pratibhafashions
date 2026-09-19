@@ -4,7 +4,7 @@ paid_one:
   phone: "9111111111"
   city: Indore
   experience_level: Bilkul beginner
-  preferred_slot: Morning (10 am – 1 pm)
+  preferred_slot: Morning (10 am – 12 pm)
   amount_paise: 200000
   status: paid
   receipt: PFD-FIXTUREP1
@@ -18,7 +18,7 @@ pending_one:
   phone: "9222222222"
   city: Bhopal
   experience_level: Home tailor — basic aata hai
-  preferred_slot: Evening (5 pm – 8 pm)
+  preferred_slot: Afternoon (1 pm – 3 pm)
   amount_paise: 200000
   status: pending
   receipt: PFD-FIXTUREP2

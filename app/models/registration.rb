@@ -6,9 +6,8 @@ class Registration < ApplicationRecord
   ].freeze
 
   PREFERRED_SLOTS = [
-    "Morning (10 am – 1 pm)",
-    "Afternoon (2 pm – 5 pm)",
-    "Evening (5 pm – 8 pm)"
+    "Morning (10 am – 12 pm)",
+    "Afternoon (1 pm – 3 pm)"
   ].freeze
 
   belongs_to :batch
