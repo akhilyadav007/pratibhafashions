@@ -31,8 +31,22 @@ class Registration < ApplicationRecord
     end
   end
 
+  # A student is a phone number within a batch: paying in several goes,
+  # or booking again with the same number, all counts toward one total.
+  def paid_toward_batch_paise
+    Registration.paid.where(batch_id: batch_id, phone: phone).sum(:amount_paise)
+  end
+
   def balance_due_paise
-    batch.fees_paise - amount_paise
+    batch.fees_paise - paid_toward_batch_paise
+  end
+
+  # Total still owed across some paid registrations, counting each
+  # student (phone + batch) once even if they have several rows.
+  def self.total_balance_due_paise(rows)
+    rows.select(&:paid?).group_by { |r| [ r.batch_id, r.phone ] }.sum do |_, group|
+      [ group.first.batch.fees_paise - group.sum(&:amount_paise), 0 ].max
+    end
   end
 
   # First half of what's owed, in whole rupees - offered once so the

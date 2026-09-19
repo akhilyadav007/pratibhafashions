@@ -35,7 +35,7 @@
 <% if @registration.paid? && @registration.balance_due_paise > 0 %>
   <div class="admin-card no-print">
     <h3>Balance due: ₹<%= number_with_delimiter(@registration.balance_due_paise / 100) %></h3>
-    <p>Until the full balance is received, this phone number can't register again. Record whatever amount has been paid (cash, UPI, etc.) — partial amounts add up.</p>
+    <p>Record whatever amount has been paid (cash, UPI, etc.) — partial amounts add up, and count together with any other payments from this number in this batch.</p>
     <%= form_with url: record_payment_admin_registration_path(@registration), method: :post, class: "admin-form" do %>
       <div class="two">
         <div class="field">
@@ -60,7 +60,7 @@
     <p>
       Paid <%= paid_history.size %> time<%= "s" unless paid_history.size == 1 %> ·
       total received ₹<%= number_with_delimiter(paid_history.sum(&:amount_paise) / 100) %> ·
-      <b>still due ₹<%= number_with_delimiter(paid_history.sum { |r| [ r.balance_due_paise, 0 ].max } / 100) %></b>
+      <b>still due ₹<%= number_with_delimiter(Registration.total_balance_due_paise(paid_history) / 100) %></b>
     </p>
     <div class="table-scroll">
       <table class="admin-table">

@@ -8,7 +8,11 @@ class Api::BalancePaymentsController < Api::BaseController
   # amounts - enough to pay, not enough to learn much about anyone.
   def lookup
     phone = params[:phone].to_s.gsub(/\D/, "")
-    owing = Registration.paid.where(phone: phone).includes(:batch, :balance_payments).select { |r| r.balance_due_paise > 0 }
+    # One entry per batch even if the phone has several rows in it - the
+    # balance is combined across them, so pick the latest to pay against.
+    owing = Registration.paid.where(phone: phone).includes(:batch, :balance_payments)
+                        .group_by(&:batch_id).values.map { |rows| rows.max_by(&:id) }
+                        .select { |r| r.balance_due_paise > 0 }
 
     render json: {
       registrations: owing.map do |r|

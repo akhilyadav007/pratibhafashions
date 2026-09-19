@@ -1,4 +1,5 @@
 require "test_helper"
+require "csv"
 
 class Admin::RegistrationsControllerTest < ActionDispatch::IntegrationTest
   test "every action redirects to login when signed out" do
@@ -161,7 +162,7 @@ class Admin::RegistrationsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_match "All registrations on #{paid.phone}", response.body
-    assert_match "still due ₹16,000", response.body
+    assert_match "still due ₹6,000", response.body # 10,000 fee - (2,000 + 2,000) paid
   end
 
   test "the list can be filtered by batch and shows each registration's batch" do

@@ -151,4 +151,31 @@ class RegistrationTest < ActiveSupport::TestCase
       reg.mark_paid!("pay_xyz")
     end
   end
+
+  test "paying ₹10 twice on one number leaves fee - 20, not fee - 10, on both rows" do
+    batch = batches(:november)
+    a = Registration.create!(batch: batch, name: "Akhil Yadav", phone: "9806370384", amount_paise: 1000, receipt: "PFD-T1", status: "paid")
+    b = Registration.create!(batch: batch, name: "Akhil Yadav", phone: "9806370384", amount_paise: 1000, receipt: "PFD-T2", status: "paid")
+
+    assert_equal 998_000, a.balance_due_paise
+    assert_equal 998_000, b.balance_due_paise
+  end
+
+  test "different phone numbers are different students, each with their own balance" do
+    batch = batches(:november)
+    a = Registration.create!(batch: batch, name: "Akhil Yadav", phone: "9806370384", amount_paise: 1000, receipt: "PFD-T3", status: "paid")
+    b = Registration.create!(batch: batch, name: "Akhil Yadav", phone: "9806370398", amount_paise: 1000, receipt: "PFD-T4", status: "paid")
+
+    assert_equal 999_000, a.balance_due_paise
+    assert_equal 999_000, b.balance_due_paise
+    assert_equal 1_998_000, Registration.total_balance_due_paise([ a, b ])
+  end
+
+  test "balances are per batch - paying one batch doesn't reduce another's" do
+    a = Registration.create!(batch: batches(:november), name: "Same Person", phone: "9555555555", amount_paise: 200_000, receipt: "PFD-T5", status: "paid")
+    b = Registration.create!(batch: batches(:archived), name: "Same Person", phone: "9555555555", amount_paise: 100_000, receipt: "PFD-T6", status: "paid")
+
+    assert_equal 800_000, a.balance_due_paise # 10,000 - 2,000
+    assert_equal 400_000, b.balance_due_paise # 5,000 - 1,000
+  end
 end

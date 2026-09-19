@@ -1,4 +1,5 @@
 require "test_helper"
+require "csv"
 
 class Admin::BatchesControllerTest < ActionDispatch::IntegrationTest
   setup { @batch = batches(:november) }
@@ -84,7 +85,7 @@ class Admin::BatchesControllerTest < ActionDispatch::IntegrationTest
     assert_no_match registrations(:pending_one).name, response.body
   end
 
-  test "exports one batch's registrations as CSV" do
+  test "exports one batch as CSV, one row per student" do
     sign_in_as admin_users(:pratibha)
 
     get export_admin_batch_path(@batch)
@@ -92,10 +93,11 @@ class Admin::BatchesControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_equal "text/csv", response.media_type
     rows = CSV.parse(response.body)
-    assert_equal [ "Name", "Phone", "Email", "City", "Slot", "Status", "Batch fee (₹)", "Paid (₹)", "Balance due (₹)",
-                   "Paid at", "Receipt", "Notes" ], rows.first
+    assert_equal [ "Name", "Phone", "Email", "City", "Slot", "Batch fee (₹)", "Total paid (₹)", "Balance due (₹)",
+                   "Receipts", "Last paid", "Notes" ], rows.first
     paid = rows.find { |r| r[1] == registrations(:paid_one).phone }
-    assert_equal [ "10000.0", "2000.0", "8000.0" ], paid[6..8]
+    assert_equal [ "10000.0", "2000.0", "8000.0" ], paid[5..7]
+    assert_equal 2, rows.size # header + the one paid student; the pending attempt isn't a student
   end
 
   test "the public page follows the active batch" do
@@ -142,5 +144,22 @@ class Admin::BatchesControllerTest < ActionDispatch::IntegrationTest
     assert_match "four months.", response.body
     assert_match "4 Months", response.body
     assert_match "5 Jan", response.body
+  end
+
+  test "the same number paying twice is one student with the combined total, in reports and totals" do
+    sign_in_as admin_users(:pratibha)
+    paid = registrations(:paid_one)
+    Registration.create!(batch: @batch, name: "Paid Student", phone: paid.phone,
+                         amount_paise: 200_000, receipt: "PFD-SECOND", status: "paid")
+
+    assert_equal 200_000 + 200_000, paid.paid_toward_batch_paise
+    assert_equal 600_000, paid.balance_due_paise
+    assert_equal 1, @batch.paid_seats_count, "one student, one seat"
+    assert_equal 600_000, @batch.total_due_paise
+
+    rows = CSV.parse((get export_admin_batch_path(@batch); response.body))
+    assert_equal 2, rows.size
+    assert_equal [ "4000.0", "6000.0" ], rows.last[6..7]
+    assert_match "PFD-SECOND", rows.last[8]
   end
 end

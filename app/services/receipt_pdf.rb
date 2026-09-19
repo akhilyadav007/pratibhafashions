@@ -57,7 +57,7 @@ class ReceiptPdf
       pdf.stroke_horizontal_rule
       pdf.move_down 16
 
-      pdf.text "Amount paid: ₹#{number_with_delimiter(registration.amount_paise / 100)}", size: 13, style: :bold
+      pdf.text "Total paid: ₹#{number_with_delimiter(registration.paid_toward_batch_paise / 100)}", size: 13, style: :bold
       if registration.balance_due_paise > 0
         pdf.text "Balance due: ₹#{number_with_delimiter(registration.balance_due_paise / 100)}", size: 11
       else

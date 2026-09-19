@@ -22,7 +22,7 @@ class Batch < ApplicationRecord
   end
 
   def total_due_paise
-    registrations.paid.sum { |r| [ r.balance_due_paise, 0 ].max }
+    Registration.total_balance_due_paise(registrations.paid.includes(:batch))
   end
 
   # Only one batch takes registrations at a time: the public form and
@@ -34,8 +34,9 @@ class Batch < ApplicationRecord
     end
   end
 
+  # One seat per student (phone number), however many payments they made.
   def paid_seats_count
-    registrations.where(status: "paid").count
+    registrations.where(status: "paid").distinct.count(:phone)
   end
 
   def seats_left

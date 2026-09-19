@@ -6,7 +6,7 @@
 <p><%= @batch.starts_on.strftime("%d %b %Y") %> – <%= @batch.ends_on.strftime("%d %b %Y") %> · <%= @batch.duration_months %> months</p>
 
 <div class="stat-grid">
-  <div class="stat-tile"><span class="n"><%= @registrations.size %> / <%= @batch.seat_limit %></span><span class="label">Seats paid</span></div>
+  <div class="stat-tile"><span class="n"><%= @students.size %> / <%= @batch.seat_limit %></span><span class="label">Students paid</span></div>
   <div class="stat-tile"><span class="n">₹<%= number_with_delimiter(@batch.total_collected_paise / 100) %></span><span class="label">Collected</span></div>
   <div class="stat-tile"><span class="n">₹<%= number_with_delimiter(@batch.total_due_paise / 100) %></span><span class="label">Still due</span></div>
   <div class="stat-tile"><span class="n">₹<%= number_with_delimiter(@batch.fees_paise / 100) %></span><span class="label">Fee per student</span></div>
@@ -19,20 +19,20 @@
 
 <div class="table-scroll">
   <table class="admin-table">
-    <thead><tr><th>Name</th><th>Phone</th><th>Slot</th><th>Paid</th><th>Still due</th><th>Receipt</th></tr></thead>
+    <thead><tr><th>Name</th><th>Phone</th><th>Slot</th><th>Total paid</th><th>Still due</th><th>Receipts</th></tr></thead>
     <tbody>
-      <% @registrations.each do |r| %>
+      <% @students.each do |st| %>
         <tr>
-          <td><%= link_to r.name, admin_registration_path(r) %></td>
-          <td><%= r.phone %></td>
-          <td><%= r.preferred_slot %></td>
-          <td>₹<%= number_with_delimiter(r.amount_paise / 100) %></td>
-          <td><%= r.balance_due_paise > 0 ? "₹#{number_with_delimiter(r.balance_due_paise / 100)}" : "—" %></td>
-          <td><%= r.receipt %></td>
+          <td><%= link_to st[:name], admin_registration_path(st[:registration_id]) %></td>
+          <td><%= st[:phone] %></td>
+          <td><%= st[:slot] %></td>
+          <td>₹<%= number_with_delimiter(st[:paid_paise] / 100) %></td>
+          <td><%= st[:due_paise] > 0 ? "₹#{number_with_delimiter(st[:due_paise] / 100)}" : "—" %></td>
+          <td><%= st[:receipts].join(", ") %></td>
         </tr>
       <% end %>
-      <% if @registrations.none? %>
-        <tr><td colspan="6">No paid registrations in this batch yet.</td></tr>
+      <% if @students.none? %>
+        <tr><td colspan="6">No paid students in this batch yet.</td></tr>
       <% end %>
     </tbody>
   </table>

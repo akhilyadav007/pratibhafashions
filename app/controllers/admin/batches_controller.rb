@@ -9,7 +9,7 @@ class Admin::BatchesController < Admin::BaseController
 
   # The batch report: who paid, how much, what's still due.
   def show
-    @registrations = @batch.registrations.paid.order(:name)
+    @students = student_rows(@batch)
   end
 
   def new
@@ -53,20 +53,33 @@ class Admin::BatchesController < Admin::BaseController
     redirect_to admin_batches_path, notice: "#{@batch.name} closed. Registration is off until a batch is made active."
   end
 
+  # One row per student (phone number), so totals add up: the same
+  # number paying twice is one line with the combined amount.
   def export
     csv = CSV.generate do |rows|
-      rows << [ "Name", "Phone", "Email", "City", "Slot", "Status", "Batch fee (₹)", "Paid (₹)", "Balance due (₹)",
-                "Paid at", "Receipt", "Notes" ]
-      @batch.registrations.order(:name).each do |r|
-        rows << [ r.name, r.phone, r.email, r.city, r.preferred_slot, r.status, @batch.fees_paise / 100.0,
-                  r.paid? ? r.amount_paise / 100.0 : 0, r.paid? ? [ r.balance_due_paise, 0 ].max / 100.0 : nil,
-                  r.paid_at, r.receipt, r.notes ]
+      rows << [ "Name", "Phone", "Email", "City", "Slot", "Batch fee (₹)", "Total paid (₹)", "Balance due (₹)",
+                "Receipts", "Last paid", "Notes" ]
+      student_rows(@batch).each do |st|
+        rows << [ st[:name], st[:phone], st[:email], st[:city], st[:slot], @batch.fees_paise / 100.0,
+                  st[:paid_paise] / 100.0, st[:due_paise] / 100.0, st[:receipts].join(" "), st[:last_paid_at], st[:notes] ]
       end
     end
-    send_data csv, filename: "#{@batch.name.parameterize}-registrations-#{Date.current}.csv"
+    send_data csv, filename: "#{@batch.name.parameterize}-students-#{Date.current}.csv"
   end
 
   private
+
+  def student_rows(batch)
+    batch.registrations.paid.order(:created_at).group_by(&:phone).map do |phone, rows|
+      paid = rows.sum(&:amount_paise)
+      {
+        name: rows.first.name, phone: phone, email: rows.map(&:email).compact_blank.last, city: rows.first.city,
+        slot: rows.last.preferred_slot, paid_paise: paid, due_paise: [ batch.fees_paise - paid, 0 ].max,
+        receipts: rows.map(&:receipt), last_paid_at: rows.map(&:paid_at).compact.max,
+        notes: rows.map(&:notes).compact_blank.join(" | "), registration_id: rows.first.id
+      }
+    end.sort_by { |st| st[:name].downcase }
+  end
 
   def set_batch
     @batch = Batch.find(params[:id])

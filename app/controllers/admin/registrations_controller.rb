@@ -93,7 +93,7 @@ class Admin::RegistrationsController < Admin::BaseController
   # sheet rather than sorted by signup date.
   def roster
     @batch = Batch.active.first
-    @registrations = @batch ? @batch.registrations.paid.order(:preferred_slot, :name) : Registration.none
+    @registrations = @batch ? @batch.registrations.paid.order(:preferred_slot, :name).to_a.uniq(&:phone) : []
   end
 
   def export
@@ -114,7 +114,7 @@ class Admin::RegistrationsController < Admin::BaseController
   def registrations_csv(registrations)
     CSV.generate do |rows|
       rows << [ "Batch", "Name", "Phone", "Email", "City", "Slot", "Experience", "Status", "Paid at",
-                "Receipt", "Batch fee (₹)", "Paid (₹)", "Balance due (₹)", "Notes" ]
+                "Receipt", "Batch fee (₹)", "Paid on this row (₹)", "Batch balance due (₹, same on every row of a batch)", "Notes" ]
       registrations.each do |r|
         rows << [ r.batch.name, r.name, r.phone, r.email, r.city, r.preferred_slot, r.experience_level, r.status,
                   r.paid_at, r.receipt, r.batch.fees_paise / 100.0,
