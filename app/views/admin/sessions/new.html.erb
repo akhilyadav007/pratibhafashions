@@ -1,6 +1,7 @@
 <% content_for :title, "Sign in — Admin" %>
 
-<h1>Pratibha Fashions — Admin</h1>
+<%= image_tag "pratibha-mark.png", alt: "Pratibha Fashions", class: "login-mark" %>
+<h1>Admin</h1>
 
 <%= form_with url: admin_session_path, method: :post, class: "admin-form" do %>
   <div class="field">

@@ -17,6 +17,7 @@ class ReceiptPdf
   end
 
   FONT_DIR = Rails.root.join("app/assets/fonts/pdf")
+  LOGO_PATH = Rails.root.join("app/assets/images/pratibha-icon.png")
 
   def render
     Prawn::Document.new(page_size: "A4", margin: 56) do |pdf|
@@ -30,11 +31,14 @@ class ReceiptPdf
       )
       pdf.font "DejaVu"
 
-      pdf.fill_color "4B0F1F"
-      pdf.text "Pratibha Fashions", size: 22, style: :bold
-      pdf.fill_color "000000"
-      pdf.move_down 2
-      pdf.text "Payment receipt", size: 12, color: "6D5347"
+      pdf.image LOGO_PATH.to_s, at: [ 0, pdf.cursor ], height: 40
+      pdf.indent(52) do
+        pdf.fill_color "4B0F1F"
+        pdf.text "Pratibha Fashions", size: 22, style: :bold
+        pdf.fill_color "000000"
+        pdf.move_down 2
+        pdf.text "Payment receipt", size: 12, color: "6D5347"
+      end
       pdf.move_down 20
       pdf.stroke_color "CCCCCC"
       pdf.stroke_horizontal_rule

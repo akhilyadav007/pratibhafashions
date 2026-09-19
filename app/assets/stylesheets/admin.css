@@ -13,6 +13,7 @@ body{margin:0;background:var(--ivory);color:var(--ink);font-family:system-ui,-ap
 a{color:var(--wine)}
 h1,h2,h3{font-family:'BodoniM',Georgia,serif;color:var(--wine);margin:0 0 12px}
 h1{font-size:26px}
+.login-mark{display:block;width:200px;margin:0 auto 8px}
 h2{font-size:20px}
 h3{font-size:17px}
 
