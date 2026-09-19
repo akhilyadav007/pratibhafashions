@@ -1,6 +1,10 @@
 class Admin::SessionsController < ApplicationController
   layout "admin"
 
+  # Sign-in has to work while the site is in maintenance/locked mode,
+  # or nobody could get in to turn it off.
+  skip_before_action :enforce_site_status
+
   rate_limit to: 10, within: 3.minutes, only: :create,
              with: -> { redirect_to new_admin_session_path, alert: "Bahut zyada attempts ho gaye. Thodi der baad phir try kijiye." }
 

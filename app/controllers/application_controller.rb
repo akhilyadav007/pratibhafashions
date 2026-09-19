@@ -20,7 +20,10 @@ class ApplicationController < ActionController::Base
     settings = SiteSetting.current
     if settings.hosting_expired?
       render "pages/hosting_expired", status: :service_unavailable
-    elsif settings.maintenance_mode?
+    elsif settings.maintenance_mode? && !current_admin
+      # A signed-in admin sees the real site, so registrations can be
+      # tested end to end while visitors still get the maintenance page.
+      # Deliberately not done for hosting_expired above.
       render "pages/maintenance", status: :service_unavailable
     end
   end

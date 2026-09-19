@@ -18,9 +18,11 @@ class Admin::SiteSettingsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to admin_maintenance_path
     assert SiteSetting.current.maintenance_mode?
 
+    delete admin_session_path
     get root_path
     assert_select "h1", "We'll be right back"
 
+    sign_in_as admin_users(:pratibha)
     patch admin_maintenance_path, params: { maintenance_mode: "0" }
     assert_not SiteSetting.current.maintenance_mode?
   end
@@ -39,12 +41,43 @@ class Admin::SiteSettingsControllerTest < ActionDispatch::IntegrationTest
     assert_not SiteSetting.current.hosting_expired?
   end
 
+  test "a signed-in admin sees the real site during maintenance mode, visitors don't" do
+    SiteSetting.current.update!(maintenance_mode: true)
+
+    get root_path
+    assert_response :service_unavailable
+
+    sign_in_as admin_users(:pratibha)
+    get root_path
+    assert_response :success
+    assert_select "#register"
+    assert_match "Maintenance mode is ON", response.body
+  end
+
+  test "the hosting lock is not bypassed by a signed-in admin" do
+    sign_in_as admin_users(:pratibha)
+    SiteSetting.current.update!(hosting_expired: true)
+
+    get root_path
+
+    assert_response :service_unavailable
+    assert_select "h1", "This website is temporarily offline"
+  end
+
   test "hosting lock takes priority over maintenance mode" do
     SiteSetting.current.update!(maintenance_mode: true, hosting_expired: true)
 
     get root_path
 
     assert_select "h1", "This website is temporarily offline"
+  end
+
+  test "an admin can sign in while the site is locked, so it can be turned back off" do
+    SiteSetting.current.update!(maintenance_mode: true, hosting_expired: true)
+
+    sign_in_as admin_users(:pratibha)
+
+    assert_redirected_to admin_root_path
   end
 
   test "the admin panel keeps working while the site is locked or under maintenance" do

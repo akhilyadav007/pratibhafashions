@@ -22,6 +22,11 @@
   </head>
 
   <body>
+    <% if current_admin && SiteSetting.current.maintenance_mode? %>
+      <div style="background:#C08A3E;color:#2C0711;text-align:center;padding:8px 12px;font:600 13px system-ui,sans-serif">
+        Maintenance mode is ON — visitors see the maintenance page; you see the real site because you're signed in as admin.
+      </div>
+    <% end %>
     <%= yield %>
   </body>
 </html>
