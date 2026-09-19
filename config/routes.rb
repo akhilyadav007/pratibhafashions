@@ -5,6 +5,7 @@ Rails.application.routes.draw do
 
   root "pages#home"
 
+  get "/receipts/all/:token", to: "receipts#all", as: :all_receipts, constraints: { token: /[^\/]+/ }
   get "/receipts/:receipt", to: "receipts#show", as: :receipt, constraints: { receipt: /PFD-[A-Z0-9]+/ }
 
   get "/work-with-us", to: "staff_applications#new", as: :work_with_us
@@ -15,12 +16,14 @@ Rails.application.routes.draw do
     resources :registrations, only: [ :create ] do
       post :verify, on: :member
     end
+    post "/receipts/lookup", to: "receipts#lookup"
     resources :balance_payments, only: [ :create ] do
       post :verify, on: :member
       post :lookup, on: :collection
     end
   end
   get "/pay-balance", to: "pay_balance#show", as: :pay_balance
+  get "/my-receipts", to: "my_receipts#show", as: :my_receipts
   post "/webhooks/razorpay", to: "webhooks#razorpay"
 
   namespace :admin do

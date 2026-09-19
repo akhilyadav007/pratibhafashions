@@ -1,0 +1,46 @@
+<% content_for :title, "Download receipts — Pratibha Fashions" %>
+
+<%= render "pages/nav" %>
+
+<section class="fab-linen">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Aapki receipts</h2>
+      <p>Apna registered mobile number likhiye — aapke saare paid payments ki receipts yahan se download ho jayengi.</p>
+    </div>
+
+    <div class="reg-grid">
+      <div class="form" data-controller="receipts">
+        <h2>Receipts download karein</h2>
+        <div class="field">
+          <label for="rc_phone">Registered mobile number</label>
+          <input id="rc_phone" type="tel" inputmode="numeric" maxlength="10" placeholder="10 digit mobile" data-receipts-target="phoneField">
+        </div>
+        <p class="err" data-receipts-target="err"></p>
+        <button type="button" class="btn submit" data-receipts-target="button" data-action="receipts#lookup">Show my receipts</button>
+
+        <div data-receipts-target="results" style="margin-top:22px"></div>
+      </div>
+
+      <div>
+        <div class="aside-card">
+          <h3>Good to know</h3>
+          <dl>
+            <dt>Kaunsi receipts</dt>
+            <dd>Sirf successful (paid) payments ki. Fail ya adhoori payment par paisa kata nahi hota, isliye uski receipt nahi banti.</dd>
+            <dt>Ek saath download</dt>
+            <dd>Agar aapke ek se zyada payments hain toh saari receipts ek hi PDF me bhi mil sakti hain.</dd>
+            <dt>Balance payment</dt>
+            <dd>Baaki amount bharna hai? <%= link_to "Yahan bhariye", pay_balance_path %>.</dd>
+          </dl>
+        </div>
+        <div class="callbox">
+          <span>Ya seedha call / WhatsApp kijiye</span>
+          <a href="tel:8839164902">88391 64902</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%= render "pages/footer" %>
