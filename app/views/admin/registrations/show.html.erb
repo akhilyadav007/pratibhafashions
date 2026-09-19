@@ -32,6 +32,15 @@
   </dl>
 </div>
 
+<% if @registration.paid? && @registration.balance_due_paise > 0 %>
+  <div class="admin-card no-print">
+    <h3>Balance due: ₹<%= number_with_delimiter(@registration.balance_due_paise / 100) %></h3>
+    <p>Until this is received, this phone number can't register again. Once marked received it can join new batches.</p>
+    <%= button_to "Mark balance received", balance_received_admin_registration_path(@registration),
+          method: :post, class: "btn-a", form: { data: { turbo_confirm: "Balance ₹#{number_with_delimiter(@registration.balance_due_paise / 100)} mil gaya?" } } %>
+  </div>
+<% end %>
+
 <div class="admin-card no-print">
   <h3>Notes</h3>
   <%= form_with model: @registration, url: admin_registration_path(@registration), method: :patch, class: "admin-form" do |f| %>

@@ -52,6 +52,18 @@ class Api::RegistrationsControllerTest < ActionDispatch::IntegrationTest
     assert JSON.parse(response.body)["already_registered"]
   end
 
+  test "check_phone reports the balance still due for a phone that has paid the registration amount" do
+    post check_phone_api_registrations_path, params: { phone: registrations(:paid_one).phone }, as: :json
+    assert_equal 8000, JSON.parse(response.body)["balance_due_rupees"]
+  end
+
+  test "check_phone reports no balance once it has been cleared" do
+    paid = registrations(:paid_one)
+    paid.update!(amount_paise: paid.batch.fees_paise)
+    post check_phone_api_registrations_path, params: { phone: paid.phone }, as: :json
+    assert_equal 0, JSON.parse(response.body)["balance_due_rupees"]
+  end
+
   test "check_phone reports false for a phone with no paid registration" do
     post check_phone_api_registrations_path, params: { phone: "9876599999" }, as: :json
     assert_response :success

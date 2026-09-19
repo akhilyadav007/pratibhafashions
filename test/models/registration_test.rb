@@ -68,16 +68,33 @@ class RegistrationTest < ActiveSupport::TestCase
     assert_not Registration.new(valid_attributes.merge(email: "not-an-email")).valid?
   end
 
-  test "a phone that already has a paid registration for this batch cannot register again" do
+  test "a phone with a paid registration but balance still due is told the amount owed" do
+    paid = registrations(:paid_one) # paid 2,000 of 10,000
+    again = Registration.new(valid_attributes.merge(receipt: "PFD-DUE", phone: paid.phone, name: "Someone Else"))
+
+    assert_not again.valid?
+    assert_includes again.errors[:phone], "has ₹8,000 balance due from an earlier registration"
+  end
+
+  test "a phone that owes a balance is blocked from other batches too" do
     paid = registrations(:paid_one)
+    other = Registration.new(valid_attributes.merge(receipt: "PFD-DUE2", phone: paid.phone, batch: batches(:archived)))
+
+    assert_not other.valid?
+  end
+
+  test "a fully paid phone cannot register again for the same batch" do
+    paid = registrations(:paid_one)
+    paid.update!(amount_paise: paid.batch.fees_paise)
     dup = Registration.new(valid_attributes.merge(receipt: "PFD-DUP", phone: paid.phone))
 
     assert_not dup.valid?
     assert_includes dup.errors[:phone], "is already registered and paid for this batch"
   end
 
-  test "the same phone can register again for a different batch" do
+  test "once the balance is cleared the same phone can join a new batch" do
     paid = registrations(:paid_one)
+    paid.update!(amount_paise: paid.batch.fees_paise)
     other_batch = Registration.new(valid_attributes.merge(
       receipt: "PFD-OTHERBATCH", phone: paid.phone, batch: batches(:archived)
     ))

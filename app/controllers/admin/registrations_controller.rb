@@ -62,6 +62,20 @@ class Admin::RegistrationsController < Admin::BaseController
     @registration = Registration.find(params[:id])
   end
 
+  # The balance is collected in person; this records it as received so
+  # the phone is free to register for new batches again.
+  def balance_received
+    registration = Registration.find(params[:id])
+    due = registration.balance_due_paise
+    if registration.paid? && due > 0
+      note = "Balance ₹#{helpers.number_with_delimiter(due / 100)} received #{Time.current.strftime("%d %b %Y")}"
+      registration.update!(amount_paise: registration.batch.fees_paise, notes: [ registration.notes.presence, note ].compact.join("\n"))
+      redirect_to admin_registration_path(registration), notice: "Balance marked as received."
+    else
+      redirect_to admin_registration_path(registration), alert: "Nothing to mark - no balance due on a paid registration."
+    end
+  end
+
   # The physical class list — paid seats only, grouped for a printed
   # sheet rather than sorted by signup date.
   def roster

@@ -92,4 +92,29 @@ class Admin::RegistrationsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_match "Name,Phone", response.body
   end
+
+  test "mark balance received clears the balance so the phone can register again" do
+    sign_in_as admin_users(:pratibha)
+    paid = registrations(:paid_one)
+    assert paid.balance_due_paise > 0
+
+    post balance_received_admin_registration_path(paid)
+
+    assert_redirected_to admin_registration_path(paid)
+    paid.reload
+    assert_equal 0, paid.balance_due_paise
+    assert_match "Balance ₹8,000 received", paid.notes
+    assert_equal 0, Registration.outstanding_balance_paise(paid.phone)
+  end
+
+  test "mark balance received does nothing for a registration with no balance due" do
+    sign_in_as admin_users(:pratibha)
+    paid = registrations(:paid_one)
+    paid.update!(amount_paise: paid.batch.fees_paise)
+
+    post balance_received_admin_registration_path(paid)
+
+    assert_redirected_to admin_registration_path(paid)
+    assert_equal "Nothing to mark - no balance due on a paid registration.", flash[:alert]
+  end
 end

@@ -15,7 +15,8 @@ class Api::RegistrationsController < Api::BaseController
     phone = params[:phone].to_s.gsub(/\D/, "")
     batch = Batch.active.first
     already_paid = batch.present? && batch.registrations.paid.exists?(phone: phone)
-    render json: { already_registered: already_paid }
+    due_paise = Registration.outstanding_balance_paise(phone)
+    render json: { already_registered: already_paid, balance_due_rupees: due_paise / 100 }
   end
 
   # Creates the registration row and the Razorpay order together. The

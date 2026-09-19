@@ -57,11 +57,13 @@ export default class extends Controller {
     }
 
     this.checkPhone(phone)
-      .then((already) => {
+      .then(({ already, dueRupees }) => {
         btn.disabled = false
         btn.textContent = "Continue to payment"
 
-        if (already) {
+        if (dueRupees > 0) {
+          this.showError1(`Is mobile number par ₹${dueRupees.toLocaleString("en-IN")} ka balance baaki hai (pehli class par dena hai). Balance clear hone ke baad hi naya registration ho payega. Sawaal ho toh 88391 64902 par call kijiye.`)
+        } else if (already) {
           this.showError1("Yeh mobile number is batch ke liye already registered hai. Sawaal ho toh 88391 64902 par call kijiye.")
         } else {
           proceed()
@@ -84,7 +86,7 @@ export default class extends Controller {
       body: JSON.stringify({ phone: phone })
     })
       .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then((out) => !!out.already_registered)
+      .then((out) => ({ already: !!out.already_registered, dueRupees: out.balance_due_rupees || 0 }))
   }
 
   showError1(message) {
