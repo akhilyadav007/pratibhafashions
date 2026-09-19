@@ -1,11 +1,15 @@
 class StaffApplication < ApplicationRecord
   ROLES = [
+    "Beginner / trainee (shuru karna hai abhi)",
     "Tailor",
     "Master cutter",
+    "Pattern maker",
     "Embroidery karigar",
+    "Fitting assistant",
     "Assistant designer",
     "Boutique help",
-    "Instructor"
+    "Instructor",
+    "Social media / marketing help"
   ].freeze
 
   enum :status, { received: "received", shortlisted: "shortlisted", rejected: "rejected", hired: "hired" },
