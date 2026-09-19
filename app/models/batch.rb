@@ -9,6 +9,25 @@ class Batch < ApplicationRecord
 
   scope :active, -> { where(active: true) }
 
+  # Money side of a batch, for the admin report. Fees are per batch, so
+  # editing this batch's fee changes what everyone in it still owes.
+  def total_collected_paise
+    registrations.paid.sum(:amount_paise)
+  end
+
+  def total_due_paise
+    registrations.paid.sum { |r| [ r.balance_due_paise, 0 ].max }
+  end
+
+  # Only one batch takes registrations at a time: the public form and
+  # payment API both use Batch.active.first.
+  def activate!
+    transaction do
+      Batch.where.not(id: id).update_all(active: false)
+      update!(active: true)
+    end
+  end
+
   def paid_seats_count
     registrations.where(status: "paid").count
   end

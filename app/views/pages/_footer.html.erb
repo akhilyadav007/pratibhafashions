@@ -29,7 +29,7 @@
     </div>
     <div class="copy">
       <span>© 2026 Pratibha Fashions</span>
-      <span>November batch · 50 seats · Registration open</span>
+      <span><%= current_batch ? "#{current_batch.name} · #{current_batch.seat_limit} seats · Registration open" : "Registration opening soon" %></span>
     </div>
   </div>
 </footer>

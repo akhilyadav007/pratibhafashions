@@ -16,6 +16,14 @@ class ApplicationController < ActionController::Base
   end
   helper_method :current_admin
 
+  # The batch currently taking registrations, for page furniture (e.g. the
+  # footer) that shows up on pages other than the homepage.
+  def current_batch
+    return @current_batch if defined?(@current_batch)
+    @current_batch = Batch.active.first
+  end
+  helper_method :current_batch
+
   def enforce_site_status
     settings = SiteSetting.current
     if settings.hosting_expired?

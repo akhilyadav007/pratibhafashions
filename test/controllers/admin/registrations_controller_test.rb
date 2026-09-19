@@ -163,4 +163,39 @@ class Admin::RegistrationsControllerTest < ActionDispatch::IntegrationTest
     assert_match "All registrations on #{paid.phone}", response.body
     assert_match "still due ₹16,000", response.body
   end
+
+  test "the list can be filtered by batch and shows each registration's batch" do
+    sign_in_as admin_users(:pratibha)
+    old = Registration.create!(batch: batches(:archived), name: "Old Timer", phone: "9333333333",
+                               amount_paise: 100_000, receipt: "PFD-OLD1", status: "paid")
+
+    get admin_registrations_path, params: { batch_id: batches(:archived).id }
+
+    assert_match old.name, response.body
+    assert_no_match registrations(:paid_one).name, response.body
+  end
+
+  test "one student's history exports across every batch, matched by phone" do
+    sign_in_as admin_users(:pratibha)
+    paid = registrations(:paid_one)
+    Registration.create!(batch: batches(:archived), name: "Paid Student", phone: paid.phone,
+                         amount_paise: 100_000, receipt: "PFD-OLD2", status: "paid")
+
+    get student_export_admin_registration_path(paid)
+
+    rows = CSV.parse(response.body)
+    assert_equal "Batch", rows.first.first
+    assert_equal [ "Old Batch", "November 2026" ].sort, rows.drop(1).map(&:first).sort
+    assert_equal 3, rows.size
+  end
+
+  test "manual entry can be added to a chosen batch" do
+    sign_in_as admin_users(:pratibha)
+
+    assert_difference -> { batches(:archived).registrations.count }, 1 do
+      post admin_registrations_path, params: { registration: {
+        batch_id: batches(:archived).id, name: "Walk In", phone: "9444444444", status: "paid", amount_rupees: "1000"
+      } }
+    end
+  end
 end

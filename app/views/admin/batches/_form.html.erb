@@ -1,0 +1,36 @@
+<%= form_with model: batch, url: (batch.persisted? ? admin_batch_path(batch) : admin_batches_path), class: "admin-form" do |f| %>
+  <% if batch.errors.any? %>
+    <p class="err"><%= batch.errors.full_messages.join(", ") %></p>
+  <% end %>
+
+  <div class="field">
+    <%= f.label :name, "Batch name" %>
+    <%= f.text_field :name, placeholder: "e.g. Batch 1" %>
+  </div>
+  <div class="two">
+    <div class="field">
+      <%= f.label :starts_on %>
+      <%= f.date_field :starts_on %>
+    </div>
+    <div class="field">
+      <%= f.label :seat_limit %>
+      <%= f.number_field :seat_limit %>
+    </div>
+  </div>
+  <div class="two">
+    <div class="field">
+      <%= f.label :fees_rupees, "Total course fee (₹)" %>
+      <%= f.text_field :fees_rupees, value: (batch.fees_paise ? batch.fees_paise / 100 : nil) %>
+    </div>
+    <div class="field">
+      <%= f.label :booking_rupees, "Registration amount (₹)" %>
+      <%= f.text_field :booking_rupees, value: (batch.booking_paise ? batch.booking_paise / 100 : nil) %>
+    </div>
+  </div>
+  <p class="fineprint">
+    Fees belong to this batch only, so a later batch can cost more or less. Changing the fee of a
+    batch that already has students changes what each of them still owes.
+  </p>
+
+  <%= f.submit(batch.persisted? ? "Save" : "Create batch", class: "btn-a") %>
+<% end %>

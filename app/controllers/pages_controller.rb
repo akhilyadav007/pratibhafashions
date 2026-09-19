@@ -7,5 +7,8 @@ class PagesController < ApplicationController
     @fees_rupees = (@batch&.fees_paise || 1_000_000) / 100
     @booking_rupees = (@batch&.booking_paise || 200_000) / 100
     @balance_rupees = @fees_rupees - @booking_rupees
+    @batch_name = @batch&.name || "November batch"
+    @batch_start_month = @batch&.starts_on&.strftime("%B") || "November"
+    @seat_limit = @batch&.seat_limit || 50
   end
 end

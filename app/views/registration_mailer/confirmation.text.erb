@@ -1,6 +1,6 @@
 Namaste <%= @registration.name %>,
 
-Aapka payment verify ho gaya aur seat book ho gayi hai — November batch, <%= @registration.preferred_slot %>.
+Aapka payment verify ho gaya aur seat book ho gayi hai — <%= @registration.batch.name %>, <%= @registration.preferred_slot %>.
 
 Receipt: <%= @registration.receipt %>
 Amount paid: ₹<%= number_with_delimiter(@registration.amount_paise / 100) %>

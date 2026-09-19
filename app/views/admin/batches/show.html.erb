@@ -1,0 +1,37 @@
+<% content_for :title, "#{@batch.name} — Admin" %>
+<p class="no-print"><%= link_to "← All batches", admin_batches_path %></p>
+
+<h1><%= @batch.name %> <span class="badge <%= @batch.active? ? "paid" : "cancelled" %>"><%= @batch.active? ? "Open" : "Closed" %></span></h1>
+
+<div class="stat-grid">
+  <div class="stat-tile"><span class="n"><%= @registrations.size %> / <%= @batch.seat_limit %></span><span class="label">Seats paid</span></div>
+  <div class="stat-tile"><span class="n">₹<%= number_with_delimiter(@batch.total_collected_paise / 100) %></span><span class="label">Collected</span></div>
+  <div class="stat-tile"><span class="n">₹<%= number_with_delimiter(@batch.total_due_paise / 100) %></span><span class="label">Still due</span></div>
+  <div class="stat-tile"><span class="n">₹<%= number_with_delimiter(@batch.fees_paise / 100) %></span><span class="label">Fee per student</span></div>
+</div>
+
+<p class="no-print">
+  <%= link_to "Download this batch (CSV)", export_admin_batch_path(@batch), class: "btn-a" %>
+  <%= link_to "Edit batch", edit_admin_batch_path(@batch), class: "btn-a ghost" %>
+</p>
+
+<div class="table-scroll">
+  <table class="admin-table">
+    <thead><tr><th>Name</th><th>Phone</th><th>Slot</th><th>Paid</th><th>Still due</th><th>Receipt</th></tr></thead>
+    <tbody>
+      <% @registrations.each do |r| %>
+        <tr>
+          <td><%= link_to r.name, admin_registration_path(r) %></td>
+          <td><%= r.phone %></td>
+          <td><%= r.preferred_slot %></td>
+          <td>₹<%= number_with_delimiter(r.amount_paise / 100) %></td>
+          <td><%= r.balance_due_paise > 0 ? "₹#{number_with_delimiter(r.balance_due_paise / 100)}" : "—" %></td>
+          <td><%= r.receipt %></td>
+        </tr>
+      <% end %>
+      <% if @registrations.none? %>
+        <tr><td colspan="6">No paid registrations in this batch yet.</td></tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

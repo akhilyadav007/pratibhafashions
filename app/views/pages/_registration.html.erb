@@ -10,8 +10,8 @@
 
         <!-- step 1 -->
         <div class="step show" data-registration-target="step1">
-          <h2>Register for the November batch</h2>
-          <p class="note">Apni details bhariye, phir ₹<%= number_with_delimiter(@booking_rupees) %> registration amount pay kijiye. Seat usi ke baad confirm hoti hai — 50 seats bharte hi registration band.</p>
+          <h2>Register for <%= @batch_name %></h2>
+          <p class="note">Apni details bhariye, phir ₹<%= number_with_delimiter(@booking_rupees) %> registration amount pay kijiye. Seat usi ke baad confirm hoti hai — <%= @seat_limit %> seats bharte hi registration band.</p>
           <div class="field">
             <label for="n">Full name</label>
             <input id="n" type="text" placeholder="Aapka poora naam" data-registration-target="nameField">

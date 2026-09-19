@@ -1,0 +1,4 @@
+<% content_for :title, "New batch — Admin" %>
+<p class="no-print"><%= link_to "← All batches", admin_batches_path %></p>
+<h1>New batch</h1>
+<%= render "form", batch: @batch %>

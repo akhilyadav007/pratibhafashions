@@ -82,6 +82,10 @@
   </div>
 <% end %>
 
+<p class="no-print">
+  <%= link_to "Download this student's history (CSV)", student_export_admin_registration_path(@registration), class: "btn-a ghost" %>
+</p>
+
 <div class="admin-card no-print">
   <h3>Notes</h3>
   <%= form_with model: @registration, url: admin_registration_path(@registration), method: :patch, class: "admin-form" do |f| %>

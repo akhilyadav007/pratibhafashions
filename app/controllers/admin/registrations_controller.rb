@@ -6,6 +6,7 @@ class Admin::RegistrationsController < Admin::BaseController
   def index
     scope = Registration.includes(:batch)
     scope = scope.where("name ILIKE :q OR phone ILIKE :q", q: "%#{params[:q]}%") if params[:q].present?
+    scope = scope.where(batch_id: params[:batch_id]) if params[:batch_id].present?
     scope = scope.where(status: params[:status]) if params[:status].present?
     scope = scope.where(preferred_slot: params[:slot]) if params[:slot].present?
 
@@ -30,9 +31,9 @@ class Admin::RegistrationsController < Admin::BaseController
   # counts toward the same seat_limit check as an online payment, since
   # Batch#full? just counts status: "paid" regardless of how it got there.
   def create
-    batch = Batch.active.first
+    batch = Batch.find_by(id: params.dig(:registration, :batch_id)) || Batch.active.first
     unless batch
-      return redirect_to new_admin_registration_path, alert: "No active batch — create one first."
+      return redirect_to new_admin_registration_path, alert: "No batch to add this to — create one first."
     end
 
     @registration = batch.registrations.new(registration_params)
@@ -97,18 +98,30 @@ class Admin::RegistrationsController < Admin::BaseController
 
   def export
     registrations = Registration.includes(:batch).order(created_at: :desc)
-    csv = CSV.generate do |rows|
-      rows << [ "Name", "Phone", "Email", "City", "Slot", "Experience", "Status", "Paid at",
-                "Receipt", "Amount paid (₹)", "Balance due (₹)", "Notes" ]
-      registrations.each do |r|
-        rows << [ r.name, r.phone, r.email, r.city, r.preferred_slot, r.experience_level, r.status,
-                  r.paid_at, r.receipt, r.amount_paise / 100.0, r.balance_due_paise / 100.0, r.notes ]
-      end
-    end
-    send_data csv, filename: "registrations-#{Date.current}.csv"
+    send_data registrations_csv(registrations), filename: "registrations-#{Date.current}.csv"
+  end
+
+  # One student's history across every batch - matched by phone number,
+  # since that's what identifies a person here.
+  def student_export
+    registration = Registration.find(params[:id])
+    registrations = Registration.includes(:batch).where(phone: registration.phone).order(:created_at)
+    send_data registrations_csv(registrations), filename: "student-#{registration.phone}-#{Date.current}.csv"
   end
 
   private
+
+  def registrations_csv(registrations)
+    CSV.generate do |rows|
+      rows << [ "Batch", "Name", "Phone", "Email", "City", "Slot", "Experience", "Status", "Paid at",
+                "Receipt", "Batch fee (₹)", "Paid (₹)", "Balance due (₹)", "Notes" ]
+      registrations.each do |r|
+        rows << [ r.batch.name, r.name, r.phone, r.email, r.city, r.preferred_slot, r.experience_level, r.status,
+                  r.paid_at, r.receipt, r.batch.fees_paise / 100.0,
+                  r.paid? ? r.amount_paise / 100.0 : 0, r.paid? ? [ r.balance_due_paise, 0 ].max / 100.0 : nil, r.notes ]
+      end
+    end
+  end
 
   def registration_params
     attrs = params.require(:registration).permit(

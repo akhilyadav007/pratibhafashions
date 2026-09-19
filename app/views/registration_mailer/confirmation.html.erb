@@ -1,6 +1,6 @@
 <h1 style="font-family:serif;color:#4B0F1F">Seat booked</h1>
 <p>Namaste <%= @registration.name %>,</p>
-<p>Aapka payment verify ho gaya aur seat book ho gayi hai — November batch, <%= @registration.preferred_slot %>.</p>
+<p>Aapka payment verify ho gaya aur seat book ho gayi hai — <%= @registration.batch.name %>, <%= @registration.preferred_slot %>.</p>
 <table cellpadding="6" style="border-collapse:collapse;margin:16px 0">
   <tr><td><b>Receipt</b></td><td><%= @registration.receipt %></td></tr>
   <tr><td><b>Amount paid</b></td><td>₹<%= number_with_delimiter(@registration.amount_paise / 100) %></td></tr>

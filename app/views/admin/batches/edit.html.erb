@@ -1,40 +1,4 @@
-<% content_for :title, "Edit batch — Admin" %>
-<h1>Edit batch</h1>
-
-<%= form_with model: @batch, url: admin_batch_path, method: :patch, class: "admin-form" do |f| %>
-  <% if @batch.errors.any? %>
-    <p class="err"><%= @batch.errors.full_messages.join(", ") %></p>
-  <% end %>
-
-  <div class="field">
-    <%= f.label :name %>
-    <%= f.text_field :name %>
-  </div>
-  <div class="two">
-    <div class="field">
-      <%= f.label :starts_on %>
-      <%= f.date_field :starts_on %>
-    </div>
-    <div class="field">
-      <%= f.label :seat_limit %>
-      <%= f.number_field :seat_limit %>
-    </div>
-  </div>
-  <div class="two">
-    <div class="field">
-      <%= f.label :fees_rupees, "Total course fee (₹)" %>
-      <%= f.text_field :fees_rupees, value: @batch.fees_paise / 100.0 %>
-    </div>
-    <div class="field">
-      <%= f.label :booking_rupees, "Registration amount (₹)" %>
-      <%= f.text_field :booking_rupees, value: @batch.booking_paise / 100.0 %>
-    </div>
-  </div>
-  <p class="fineprint">
-    The registration amount is what students actually pay online and what
-    Razorpay charges — this takes effect immediately for new registrations.
-    The landing page's price text updates to match automatically.
-  </p>
-
-  <%= f.submit "Save", class: "btn-a" %>
-<% end %>
+<% content_for :title, "Edit #{@batch.name} — Admin" %>
+<p class="no-print"><%= link_to "← All batches", admin_batches_path %></p>
+<h1>Edit <%= @batch.name %></h1>
+<%= render "form", batch: @batch %>

@@ -1,0 +1,41 @@
+<% content_for :title, "Batches — Admin" %>
+<h1>Batches</h1>
+
+<p class="no-print"><%= link_to "New batch", new_admin_batch_path, class: "btn-a" %></p>
+
+<p>
+  Only the <b>open</b> batch takes registrations on the website. Each batch has its own fee, so
+  you can start Batch 2 at a different price without touching Batch 1.
+</p>
+
+<div class="table-scroll">
+  <table class="admin-table">
+    <thead>
+      <tr>
+        <th>Batch</th><th>Starts</th><th>Fee</th><th>Seats</th><th>Collected</th><th>Still due</th><th>Registration</th><th></th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @batches.each do |b| %>
+        <tr>
+          <td><%= link_to b.name, admin_batch_path(b) %></td>
+          <td><%= b.starts_on.strftime("%d %b %Y") %></td>
+          <td>₹<%= number_with_delimiter(b.fees_paise / 100) %><br><small>registration ₹<%= number_with_delimiter(b.booking_paise / 100) %></small></td>
+          <td><%= b.paid_seats_count %> / <%= b.seat_limit %></td>
+          <td>₹<%= number_with_delimiter(b.total_collected_paise / 100) %></td>
+          <td>₹<%= number_with_delimiter(b.total_due_paise / 100) %></td>
+          <td><span class="badge <%= b.active? ? "paid" : "cancelled" %>"><%= b.active? ? "Open" : "Closed" %></span></td>
+          <td class="no-print">
+            <%= link_to "Report", admin_batch_path(b), class: "btn-a ghost" %>
+            <%= link_to "Edit", edit_admin_batch_path(b), class: "btn-a ghost" %>
+            <% if b.active? %>
+              <%= button_to "Close", deactivate_admin_batch_path(b), method: :post, class: "btn-a ghost", form: { style: "display:inline" } %>
+            <% else %>
+              <%= button_to "Make active", activate_admin_batch_path(b), method: :post, class: "btn-a ghost", form: { style: "display:inline", data: { turbo_confirm: "Open #{b.name} for registration and close the others?" } } %>
+            <% end %>
+          </td>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+</div>

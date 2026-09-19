@@ -5,6 +5,13 @@
     <p class="err"><%= @registration.errors.full_messages.join(", ") %></p>
   <% end %>
 
+  <% unless @registration.persisted? %>
+    <div class="field">
+      <%= f.label :batch_id, "Batch" %>
+      <%= f.select :batch_id, Batch.order(starts_on: :desc).map { |b| [ "#{b.name}#{" (open)" if b.active?}", b.id ] },
+                   selected: (@registration.batch_id || Batch.active.first&.id) %>
+    </div>
+  <% end %>
   <div class="field">
     <%= f.label :name %>
     <%= f.text_field :name %>

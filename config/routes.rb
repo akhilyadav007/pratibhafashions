@@ -26,7 +26,13 @@ Rails.application.routes.draw do
   namespace :admin do
     root to: "dashboard#index"
     resource :session, only: [ :new, :create, :destroy ]
-    resource :batch, only: [ :edit, :update ]
+    resources :batches, except: [ :destroy ] do
+      member do
+        post :activate
+        post :deactivate
+        get :export
+      end
+    end
     resources :class_slots, only: [ :index, :create, :update, :destroy ]
 
     get "/maintenance", to: "site_settings#edit_maintenance", as: :maintenance
@@ -45,6 +51,7 @@ Rails.application.routes.draw do
       member do
         get :print
         post :record_payment
+        get :student_export
       end
     end
 

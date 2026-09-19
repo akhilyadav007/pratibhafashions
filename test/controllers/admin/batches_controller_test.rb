@@ -1,33 +1,107 @@
 require "test_helper"
 
 class Admin::BatchesControllerTest < ActionDispatch::IntegrationTest
-  test "redirects to login when signed out" do
-    get edit_admin_batch_path
+  setup { @batch = batches(:november) }
+
+  test "requires login" do
+    get admin_batches_path
     assert_redirected_to new_admin_session_path
   end
 
-  test "edit renders the active batch's amounts in rupees" do
+  test "index lists every batch with its own fee, seats, collected and due" do
     sign_in_as admin_users(:pratibha)
-    get edit_admin_batch_path
+
+    get admin_batches_path
+
     assert_response :success
-    assert_select "input[name=?][value=?]", "batch[fees_rupees]", "10000.0"
-    assert_select "input[name=?][value=?]", "batch[booking_rupees]", "2000.0"
+    assert_select "td a", text: @batch.name
+    assert_select "td a", text: batches(:archived).name
+    assert_match "₹10,000", response.body
+    assert_match "₹5,000", response.body # the older batch's own, different fee
   end
 
-  test "update converts rupees to paise and takes effect immediately" do
+  test "creating a batch sets its own fee and starts closed" do
     sign_in_as admin_users(:pratibha)
-    batch = batches(:november)
 
-    patch admin_batch_path, params: {
-      batch: {
-        name: batch.name, starts_on: batch.starts_on, seat_limit: batch.seat_limit,
-        fees_rupees: "12000", booking_rupees: "3000"
-      }
-    }
+    assert_difference -> { Batch.count }, 1 do
+      post admin_batches_path, params: { batch: {
+        name: "Batch 2", starts_on: "2027-01-10", seat_limit: "40", fees_rupees: "12,000", booking_rupees: "3000"
+      } }
+    end
 
-    assert_redirected_to admin_root_path
-    batch.reload
+    batch = Batch.find_by!(name: "Batch 2")
     assert_equal 1_200_000, batch.fees_paise
     assert_equal 300_000, batch.booking_paise
+    assert_not batch.active?
+    assert @batch.reload.active?, "the running batch keeps taking registrations"
+    assert_redirected_to admin_batches_path
+  end
+
+  test "editing one batch's fee leaves the others alone" do
+    sign_in_as admin_users(:pratibha)
+
+    patch admin_batch_path(@batch), params: { batch: {
+      name: @batch.name, starts_on: @batch.starts_on, seat_limit: @batch.seat_limit,
+      fees_rupees: "11000", booking_rupees: "2000"
+    } }
+
+    assert_equal 1_100_000, @batch.reload.fees_paise
+    assert_equal 500_000, batches(:archived).reload.fees_paise
+  end
+
+  test "making a batch active closes the others" do
+    sign_in_as admin_users(:pratibha)
+    other = batches(:archived)
+
+    post activate_admin_batch_path(other)
+
+    assert other.reload.active?
+    assert_not @batch.reload.active?
+    assert_equal other, Batch.active.first
+  end
+
+  test "closing a batch turns registration off" do
+    sign_in_as admin_users(:pratibha)
+
+    post deactivate_admin_batch_path(@batch)
+
+    assert_not @batch.reload.active?
+    assert_nil Batch.active.first
+  end
+
+  test "the batch report shows who paid, how much, and what's still due" do
+    sign_in_as admin_users(:pratibha)
+
+    get admin_batch_path(@batch)
+
+    assert_response :success
+    assert_match registrations(:paid_one).name, response.body
+    assert_match "₹2,000", response.body
+    assert_match "₹8,000", response.body
+    assert_no_match registrations(:pending_one).name, response.body
+  end
+
+  test "exports one batch's registrations as CSV" do
+    sign_in_as admin_users(:pratibha)
+
+    get export_admin_batch_path(@batch)
+
+    assert_response :success
+    assert_equal "text/csv", response.media_type
+    rows = CSV.parse(response.body)
+    assert_equal [ "Name", "Phone", "Email", "City", "Slot", "Status", "Batch fee (₹)", "Paid (₹)", "Balance due (₹)",
+                   "Paid at", "Receipt", "Notes" ], rows.first
+    paid = rows.find { |r| r[1] == registrations(:paid_one).phone }
+    assert_equal [ "10000.0", "2000.0", "8000.0" ], paid[6..8]
+  end
+
+  test "the public page follows the active batch" do
+    get root_path
+    assert_match "November 2026", response.body
+
+    batches(:archived).activate!
+    get root_path
+    assert_match "Old Batch", response.body
+    assert_match "₹5,000", response.body
   end
 end
