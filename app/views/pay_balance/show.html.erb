@@ -15,6 +15,16 @@
 
     <div class="reg-grid">
       <div class="form" data-controller="balance">
+        <div class="inapp-warning" data-controller="inapp-browser" hidden>
+          <strong>Yeh link ek app ke andar khula hai — payment yahan se nahi ho payegi.</strong>
+          <span data-inapp-browser-target="androidMsg" hidden>Neeche button dabaakar Chrome me kholiye.</span>
+          <span data-inapp-browser-target="iosMsg" hidden>Upar corner me <b>"⋮"</b> ya Share icon dabaakar <b>"Open in Chrome"</b> ya <b>"Open in Safari"</b> chuniye.</span>
+          <div>
+            <button type="button" class="btn" data-inapp-browser-target="androidButton" data-action="inapp-browser#openInChrome" hidden>Chrome me kholiye</button>
+            <button type="button" class="btn btn-alt" data-action="inapp-browser#copyLink" style="margin-top:10px;margin-left:8px">Link copy karein</button>
+          </div>
+          <p class="fineprint" data-inapp-browser-target="copied" hidden style="margin-top:8px">Link copy ho gaya.</p>
+        </div>
         <div data-balance-target="lookupStep">
           <h2>Apna balance dekhiye</h2>
           <div class="field">
