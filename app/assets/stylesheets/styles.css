@@ -243,10 +243,6 @@ footer a:hover{color:var(--gold-lt)}
   cursor:pointer;padding:12px 0 0;text-decoration:underline;display:block;margin:0 auto}
 .err{color:#9E2A2B;font-size:13px;margin:10px 0 0;display:none}
 .err.show{display:block}
-.inapp-warning{background:var(--gold-lt);border:1px solid var(--gold);border-radius:10px;
-  padding:16px 18px;margin:0 0 22px;font-size:14px;line-height:1.55;color:var(--wine-deep)}
-.inapp-warning strong{display:block;margin-bottom:6px;font-size:15px}
-.inapp-warning .btn{margin-top:10px}
 .regid{font-family:'BodoniM',serif;font-size:27px;color:var(--wine);letter-spacing:.04em;margin:16px 0 0}
 @media(max-width:900px){
   .paybox{grid-template-columns:1fr;text-align:center;justify-items:center;gap:18px}
