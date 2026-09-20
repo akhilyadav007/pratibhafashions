@@ -17,7 +17,7 @@ class Registration < ApplicationRecord
   validates :phone, presence: true, format: { with: /\A[0-9]{10}\z/, message: "must be exactly 10 digits" }
   validates :amount_paise, numericality: { only_integer: true, greater_than: 0 }
   validates :receipt, presence: true, uniqueness: true
-  validates :razorpay_order_id, uniqueness: true, allow_nil: true
+  validates :razorpay_payment_link_id, uniqueness: true, allow_nil: true
   validates :email, format: { with: URI::MailTo::EMAIL_REGEXP }, allow_blank: true
 
   scope :recent_first, -> { order(created_at: :desc) }
@@ -59,10 +59,11 @@ class Registration < ApplicationRecord
     ((due / 2.0) / 100).ceil * 100
   end
 
-  # Called from both the browser's verify call and the payment.captured
-  # webhook — either can arrive first, and the webhook is retried by
-  # Razorpay, so this must be a no-op once already paid. Locks the row
-  # so a concurrent verify + webhook can't both slip past the check.
+  # Called from both the payment callback redirect and the
+  # payment_link.paid webhook — either can arrive first, and the webhook
+  # is retried by Razorpay, so this must be a no-op once already paid.
+  # Locks the row so a concurrent callback + webhook can't both slip
+  # past the check.
   def mark_paid!(payment_id)
     with_lock do
       next if paid?

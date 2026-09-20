@@ -1,7 +1,7 @@
 class Api::BalancePaymentsController < Api::BaseController
   rate_limit to: 30, within: 5.minutes, only: :lookup,
              with: -> { render json: { error: "too many attempts, please try again shortly" }, status: :too_many_requests }
-  rate_limit to: 20, within: 5.minutes, only: [ :create, :verify ],
+  rate_limit to: 20, within: 5.minutes, only: :create,
              with: -> { render json: { error: "too many attempts, please try again shortly" }, status: :too_many_requests }
 
   # What does this phone still owe? Shows only a shortened name, and the
@@ -28,7 +28,10 @@ class Api::BalancePaymentsController < Api::BaseController
   end
 
   # The amount is decided here from what's actually owed - never read
-  # from the request, same rule as the registration payment.
+  # from the request, same rule as the registration payment. Uses a
+  # Payment Link (see RazorpayPaymentLink) instead of the embedded
+  # checkout widget - a plain redirect, not an iframe/popup, so it isn't
+  # exposed to the WebView/Safari activation bugs that widget had.
   def create
     registration = Registration.paid.find_by(id: params[:registration_id], phone: params[:phone].to_s.gsub(/\D/, ""))
     return render json: { error: "registration not found" }, status: :not_found unless registration
@@ -40,45 +43,20 @@ class Api::BalancePaymentsController < Api::BaseController
     return render json: { error: "that option isn't available" }, status: :unprocessable_entity unless amount
 
     payment = registration.balance_payments.create!(amount_paise: amount)
-    order = Razorpay::Order.create(
+    link = RazorpayPaymentLink.create(
       amount: amount,
-      currency: "INR",
-      receipt: "#{registration.receipt}-B#{payment.id}",
-      notes: { name: registration.name, phone: registration.phone, kind: "balance" }
+      description: "Course fee — balance payment",
+      reference_id: "#{registration.receipt}-B#{payment.id}",
+      callback_url: balance_payment_callback_url(payment),
+      name: registration.name,
+      phone: registration.phone
     )
-    payment.update!(razorpay_order_id: order.id)
+    payment.update!(razorpay_payment_link_id: link["id"])
 
-    render json: {
-      id: payment.id,
-      order_id: order.id,
-      amount: amount,
-      key_id: Rails.application.credentials.dig(:razorpay, :key_id),
-      callback_url: balance_payment_callback_url(payment)
-    }
+    render json: { id: payment.id, short_url: link["short_url"] }
   rescue Razorpay::Error => e
-    Rails.logger.error("[Razorpay] balance order create failed: #{e.class} #{e.message}")
+    Rails.logger.error("[Razorpay] balance payment link create failed: #{e.class} #{e.message}")
     render json: { error: "could not start payment, please try again" }, status: :bad_gateway
-  end
-
-  def verify
-    payment = BalancePayment.find(params[:id])
-    RazorpayPaymentVerification.call(
-      payment, order_id: payment.razorpay_order_id,
-      payment_id: params.require(:razorpay_payment_id), signature: params.require(:razorpay_signature)
-    )
-    registration = payment.registration.reload
-    render json: {
-      receipt: registration.receipt,
-      paid_rupees: payment.amount_paise / 100,
-      balance_due_rupees: [ registration.balance_due_paise, 0 ].max / 100
-    }
-  rescue ActiveRecord::RecordNotFound
-    render json: { error: "payment not found" }, status: :not_found
-  rescue RazorpayPaymentVerification::Failed => e
-    render json: { error: e.message }, status: :bad_request
-  rescue Razorpay::Error => e
-    Rails.logger.error("[Razorpay] balance payment fetch failed: #{e.class} #{e.message}")
-    render json: { error: "verification failed" }, status: :bad_gateway
   end
 
   private

@@ -1,16 +1,16 @@
 require "test_helper"
 
 class WebhooksControllerTest < ActionDispatch::IntegrationTest
-  test "payment.captured marks the registration paid and is idempotent on replay" do
+  test "payment_link.paid marks the registration paid and is idempotent on replay" do
     registration = registrations(:pending_one)
-    registration.update!(razorpay_order_id: "order_webhook_test")
+    registration.update!(razorpay_payment_link_id: "plink_webhook_test")
 
     payload = {
-      event: "payment.captured",
-      payload: { payment: { entity: {
-        id: "pay_webhook_test", order_id: "order_webhook_test",
-        amount: registration.amount_paise, status: "captured"
-      } } }
+      event: "payment_link.paid",
+      payload: {
+        payment_link: { entity: { id: "plink_webhook_test", status: "paid" } },
+        payment: { entity: { id: "pay_webhook_test", amount: registration.amount_paise, status: "captured" } }
+      }
     }.to_json
 
     Razorpay::Utility.stub :verify_webhook_signature, true do
@@ -34,12 +34,15 @@ class WebhooksControllerTest < ActionDispatch::IntegrationTest
     assert_equal first_paid_at, registration.paid_at
   end
 
-  test "payment.captured for a balance payment credits the registration, once" do
+  test "payment_link.paid for a balance payment credits the registration, once" do
     registration = registrations(:paid_one)
-    payment = registration.balance_payments.create!(amount_paise: 800_000, razorpay_order_id: "order_bal_webhook")
+    payment = registration.balance_payments.create!(amount_paise: 800_000, razorpay_payment_link_id: "plink_bal_webhook")
     body = {
-      event: "payment.captured",
-      payload: { payment: { entity: { id: "pay_bal_webhook", order_id: "order_bal_webhook", amount: 800_000, status: "captured" } } }
+      event: "payment_link.paid",
+      payload: {
+        payment_link: { entity: { id: "plink_bal_webhook", status: "paid" } },
+        payment: { entity: { id: "pay_bal_webhook", amount: 800_000, status: "captured" } }
+      }
     }.to_json
 
     2.times do
@@ -56,14 +59,14 @@ class WebhooksControllerTest < ActionDispatch::IntegrationTest
 
   test "rejects a forged webhook signature and does not mark paid" do
     registration = registrations(:pending_one)
-    registration.update!(razorpay_order_id: "order_webhook_test2")
+    registration.update!(razorpay_payment_link_id: "plink_webhook_test2")
 
     payload = {
-      event: "payment.captured",
-      payload: { payment: { entity: {
-        id: "pay_x", order_id: "order_webhook_test2",
-        amount: registration.amount_paise, status: "captured"
-      } } }
+      event: "payment_link.paid",
+      payload: {
+        payment_link: { entity: { id: "plink_webhook_test2", status: "paid" } },
+        payment: { entity: { id: "pay_x", amount: registration.amount_paise, status: "captured" } }
+      }
     }.to_json
 
     Razorpay::Utility.stub :verify_webhook_signature, ->(*) { raise SecurityError } do
@@ -76,12 +79,13 @@ class WebhooksControllerTest < ActionDispatch::IntegrationTest
     assert_not registration.paid?
   end
 
-  test "ignores events for unknown orders without error" do
+  test "ignores events for unknown payment links without error" do
     payload = {
-      event: "payment.captured",
-      payload: { payment: { entity: {
-        id: "pay_unknown", order_id: "order_does_not_exist", amount: 1, status: "captured"
-      } } }
+      event: "payment_link.paid",
+      payload: {
+        payment_link: { entity: { id: "plink_does_not_exist", status: "paid" } },
+        payment: { entity: { id: "pay_unknown", amount: 1, status: "captured" } }
+      }
     }.to_json
 
     Razorpay::Utility.stub :verify_webhook_signature, true do

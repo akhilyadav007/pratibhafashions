@@ -18,7 +18,7 @@
     <dt>Balance due</dt><dd>₹<%= number_with_delimiter(@registration.balance_due_paise / 100) %></dd>
     <dt>Receipt</dt><dd><%= @registration.receipt %></dd>
     <dt>Paid at</dt><dd><%= @registration.paid_at&.strftime("%d %b %Y, %I:%M %p") || "—" %></dd>
-    <dt>Razorpay order</dt><dd><%= @registration.razorpay_order_id.presence || "—" %></dd>
+    <dt>Razorpay payment link</dt><dd><%= @registration.razorpay_payment_link_id.presence || @registration.razorpay_order_id.presence || "—" %></dd>
     <dt>Razorpay payment</dt>
     <dd>
       <% if @registration.razorpay_payment_id.present? %>

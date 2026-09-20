@@ -1,13 +1,20 @@
 class Api::RegistrationsController < Api::BaseController
   rate_limit to: 20, within: 5.minutes, only: :create,
              with: -> { render json: { error: "too many attempts, please try again shortly" }, status: :too_many_requests }
-  rate_limit to: 20, within: 5.minutes, only: :verify,
-             with: -> { render json: { error: "too many attempts, please try again shortly" }, status: :too_many_requests }
 
-  # Creates the registration row and the Razorpay order together. The
+  # Creates the registration row and a Razorpay Payment Link together. The
   # amount is never read from the request — it comes from the active
   # batch's booking_paise, so a tampered client can't pay ₹1 and book
-  # a seat. If the batch is full, no order is created at all.
+  # a seat. If the batch is full, no payment link is created at all.
+  #
+  # Payment Links replace the embedded Razorpay Checkout widget used
+  # earlier: the client just navigates to short_url (a plain top-level
+  # redirect, same as clicking any other link) instead of opening an
+  # in-page iframe/popup. That sidesteps an entire class of bugs this
+  # embedded widget had - iframe sandboxing in some in-app browsers,
+  # and Safari expiring "user activation" across the fetch that used to
+  # happen before rzp.open() - since there's no popup or iframe left to
+  # fail in the first place.
   def create
     batch = Batch.active.first
     return render json: { error: "registration is not open right now" }, status: :unprocessable_entity unless batch
@@ -21,44 +28,20 @@ class Api::RegistrationsController < Api::BaseController
       return render json: { error: registration.errors.full_messages }, status: :unprocessable_entity
     end
 
-    order = Razorpay::Order.create(
+    link = RazorpayPaymentLink.create(
       amount: registration.amount_paise,
-      currency: "INR",
-      receipt: registration.receipt,
-      notes: { name: registration.name, phone: registration.phone, slot: registration.preferred_slot }
+      description: "Course registration amount",
+      reference_id: registration.receipt,
+      callback_url: registration_payment_callback_url(registration),
+      name: registration.name,
+      phone: registration.phone
     )
-    registration.update!(razorpay_order_id: order.id)
+    registration.update!(razorpay_payment_link_id: link["id"])
 
-    render json: {
-      id: registration.id,
-      order_id: order.id,
-      amount: registration.amount_paise,
-      key_id: Rails.application.credentials.dig(:razorpay, :key_id),
-      callback_url: registration_payment_callback_url(registration)
-    }
+    render json: { id: registration.id, short_url: link["short_url"] }
   rescue Razorpay::Error => e
-    Rails.logger.error("[Razorpay] order create failed: #{e.class} #{e.message}")
+    Rails.logger.error("[Razorpay] payment link create failed: #{e.class} #{e.message}")
     render json: { error: "could not start payment, please try again" }, status: :bad_gateway
-  end
-
-  # Verifies the signature using the order_id from OUR database — never
-  # the one the browser sends back — then re-confirms with Razorpay
-  # directly (captured status + amount match) before marking paid.
-  # A forged signature is rejected, not retried.
-  def verify
-    registration = Registration.find(params[:id])
-    RazorpayPaymentVerification.call(
-      registration, order_id: registration.razorpay_order_id,
-      payment_id: params.require(:razorpay_payment_id), signature: params.require(:razorpay_signature)
-    )
-    render json: { receipt: registration.receipt }
-  rescue ActiveRecord::RecordNotFound
-    render json: { error: "registration not found" }, status: :not_found
-  rescue RazorpayPaymentVerification::Failed => e
-    render json: { error: e.message }, status: :bad_request
-  rescue Razorpay::Error => e
-    Rails.logger.error("[Razorpay] payment fetch failed: #{e.class} #{e.message}")
-    render json: { error: "verification failed" }, status: :bad_gateway
   end
 
   private

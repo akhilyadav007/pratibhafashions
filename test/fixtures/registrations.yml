@@ -9,6 +9,7 @@ paid_one:
   status: paid
   receipt: PFD-FIXTUREP1
   razorpay_order_id: order_fixture_paid
+  razorpay_payment_link_id: plink_fixture_paid
   razorpay_payment_id: pay_fixture_paid
   paid_at: 2026-09-01 10:00:00
 

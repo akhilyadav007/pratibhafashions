@@ -1,8 +1,9 @@
 import { Controller } from "@hotwired/stimulus"
 
 // Pay what's still owed after the registration amount: look up by phone,
-// pick full or half, pay through Razorpay. As with registration, the
-// amount is decided by the server, and the signature is verified there.
+// pick full or half, pay through a Razorpay Payment Link. As with
+// registration, the amount is decided by the server, and the signature
+// is verified there.
 export default class extends Controller {
   static targets = [
     "lookupStep", "resultsStep", "doneStep",
@@ -15,9 +16,8 @@ export default class extends Controller {
     this.handleRedirectReturn()
   }
 
-  /* Checkout runs in Razorpay's redirect mode (see openCheckout below),
-     so a completed payment comes back as a fresh page load with a query
-     param rather than a JS callback. */
+  /* A completed payment comes back as a fresh page load with a query
+     param, not a JS callback - see PaymentCallbacksController. */
   handleRedirectReturn() {
     const params = new URLSearchParams(window.location.search)
     const receipt = params.get("paid_receipt")
@@ -97,19 +97,11 @@ export default class extends Controller {
     btn.type = "button"
     btn.className = classes
     btn.textContent = text
-    /* Pre-fetch the order as soon as the button renders, not on click -
-       see the same comment in registration_controller.js. Razorpay's
-       checkout is sensitive to navigator.userActivation, and Safari
-       expires that much faster than Chrome across a real network round
-       trip, which is what produced "This browser is not supported" for
-       some users even after redirect mode. Fetching ahead of time means
-       the click handler below almost always resolves this instantly. */
-    btn.orderPromise = this.createOrder(registrationId, option)
     btn.addEventListener("click", () => this.pay(btn, registrationId, option))
     return btn
   }
 
-  createOrder(registrationId, option) {
+  createPaymentLink(registrationId, option) {
     return fetch("/api/balance_payments", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -123,41 +115,17 @@ export default class extends Controller {
     btn.disabled = true
     btn.textContent = "Opening secure checkout…"
 
-    const orderPromise = btn.orderPromise || this.createOrder(registrationId, option)
-    orderPromise
-      .then((order) => {
-        btn.disabled = false
-        btn.textContent = original
-        this.openCheckout(order)
+    this.createPaymentLink(registrationId, option)
+      .then((link) => {
+        // A plain top-level redirect, not a popup or iframe - nothing
+        // here for a WebView or a browser's activation rules to block.
+        window.location.href = link.short_url
       })
       .catch(() => {
         btn.disabled = false
         btn.textContent = original
         this.payErrTarget.classList.add("show")
       })
-  }
-
-  /* Same reasoning as the registration flow's openCheckout - redirect
-     mode avoids the in-page iframe that "This browser is not supported"
-     turned out to mean, sending the whole checkout through a full page
-     trip to Razorpay's own site and back to PaymentCallbacksController.
-     Nothing here can be trusted anyway - that controller redoes the
-     signature check server-side before crediting anything. */
-  openCheckout(order) {
-    const rzp = new Razorpay({
-      key: order.key_id,
-      order_id: order.order_id,
-      amount: order.amount,
-      currency: "INR",
-      name: "Pratibha Fashions",
-      description: "Course fee — balance payment",
-      prefill: { contact: "+91" + this.phone },
-      theme: { color: "#4B0F1F" },
-      callback_url: order.callback_url,
-      redirect: true,
-      modal: { ondismiss: () => this.payErrTarget.classList.add("show") }
-    })
-    rzp.open()
   }
 
   back(event) {

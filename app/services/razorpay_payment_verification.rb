@@ -1,19 +1,26 @@
-# Shared by both payment flows (the in-page popup's XHR verify call, and
-# the redirect flow's server-side callback): verifies a Razorpay payment
-# against a record that responds to amount_paise/paid?/update!(status:)/
-# mark_paid! — Registration and BalancePayment both already do.
+# Verifies a completed Payment Link payment - shared by the browser
+# callback redirect (PaymentCallbacksController) and can be reused by a
+# webhook handler. Both paths receive the same four fields plus a
+# signature; Razorpay's documented formula is
+# payment_link_id|payment_link_reference_id|payment_link_status|payment_id.
 class RazorpayPaymentVerification
   Failed = Class.new(StandardError)
 
-  def self.call(payable, order_id:, payment_id:, signature:)
+  def self.call(payable, payment_link_id:, reference_id:, status:, payment_id:, signature:)
     begin
-      Razorpay::Utility.verify_payment_signature(
-        razorpay_order_id: order_id, razorpay_payment_id: payment_id, razorpay_signature: signature
+      Razorpay::Utility.verify_payment_link_signature(
+        payment_link_id: payment_link_id,
+        payment_link_reference_id: reference_id,
+        payment_link_status: status,
+        razorpay_payment_id: payment_id,
+        razorpay_signature: signature
       )
     rescue SecurityError
       payable.update!(status: "failed") unless payable.paid?
       raise Failed, "signature mismatch"
     end
+
+    raise Failed, "payment link not paid" unless status == "paid"
 
     payment = Razorpay::Payment.fetch(payment_id)
     unless payment.status == "captured" && payment.amount == payable.amount_paise

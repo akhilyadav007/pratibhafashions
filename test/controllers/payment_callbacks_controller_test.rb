@@ -4,12 +4,13 @@ require "ostruct"
 class PaymentCallbacksControllerTest < ActionDispatch::IntegrationTest
   test "a successful registration callback marks it paid and redirects with the receipt" do
     registration = registrations(:pending_one)
-    registration.update!(razorpay_order_id: "order_cb1")
+    registration.update!(razorpay_payment_link_id: "plink_cb1")
 
-    Razorpay::Utility.stub :verify_payment_signature, true do
+    Razorpay::Utility.stub :verify_payment_link_signature, true do
       Razorpay::Payment.stub :fetch, OpenStruct.new(id: "pay_cb1", status: "captured", amount: registration.amount_paise) do
-        post registration_payment_callback_path(registration), params: {
-          razorpay_order_id: "order_cb1", razorpay_payment_id: "pay_cb1", razorpay_signature: "sig"
+        get registration_payment_callback_path(registration), params: {
+          razorpay_payment_link_id: "plink_cb1", razorpay_payment_link_reference_id: registration.receipt,
+          razorpay_payment_link_status: "paid", razorpay_payment_id: "pay_cb1", razorpay_signature: "sig"
         }
       end
     end
@@ -18,13 +19,11 @@ class PaymentCallbacksControllerTest < ActionDispatch::IntegrationTest
     assert registration.reload.paid?
   end
 
-  test "a failed/cancelled registration payment (no razorpay_payment_id) redirects without marking paid" do
+  test "a callback with no razorpay_payment_id redirects without marking paid" do
     registration = registrations(:pending_one)
-    registration.update!(razorpay_order_id: "order_cb2")
+    registration.update!(razorpay_payment_link_id: "plink_cb2")
 
-    post registration_payment_callback_path(registration), params: {
-      "error[code]" => "PAYMENT_CANCELLED", "error[description]" => "cancelled by user"
-    }
+    get registration_payment_callback_path(registration)
 
     assert_redirected_to "#{root_path}?payment_failed=1#register"
     assert_not registration.reload.paid?
@@ -32,11 +31,12 @@ class PaymentCallbacksControllerTest < ActionDispatch::IntegrationTest
 
   test "a forged signature on the callback does not mark paid" do
     registration = registrations(:pending_one)
-    registration.update!(razorpay_order_id: "order_cb3")
+    registration.update!(razorpay_payment_link_id: "plink_cb3")
 
-    Razorpay::Utility.stub :verify_payment_signature, ->(*) { raise SecurityError } do
-      post registration_payment_callback_path(registration), params: {
-        razorpay_order_id: "order_cb3", razorpay_payment_id: "pay_fake", razorpay_signature: "forged"
+    Razorpay::Utility.stub :verify_payment_link_signature, ->(*) { raise SecurityError } do
+      get registration_payment_callback_path(registration), params: {
+        razorpay_payment_link_id: "plink_cb3", razorpay_payment_link_reference_id: registration.receipt,
+        razorpay_payment_link_status: "paid", razorpay_payment_id: "pay_fake", razorpay_signature: "forged"
       }
     end
 
@@ -45,19 +45,20 @@ class PaymentCallbacksControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "an unknown registration id redirects to payment_failed instead of erroring" do
-    post registration_payment_callback_path(999_999_999), params: { razorpay_payment_id: "pay_x" }
+    get registration_payment_callback_path(999_999_999), params: { razorpay_payment_id: "pay_x" }
     assert_redirected_to "#{root_path}?payment_failed=1#register"
   end
 
   test "THE CRITICAL CASE: a payment is still recorded even while the site is in maintenance mode or locked" do
     registration = registrations(:pending_one)
-    registration.update!(razorpay_order_id: "order_cb4")
+    registration.update!(razorpay_payment_link_id: "plink_cb4")
     SiteSetting.current.update!(maintenance_mode: true, hosting_expired: true)
 
-    Razorpay::Utility.stub :verify_payment_signature, true do
+    Razorpay::Utility.stub :verify_payment_link_signature, true do
       Razorpay::Payment.stub :fetch, OpenStruct.new(id: "pay_cb4", status: "captured", amount: registration.amount_paise) do
-        post registration_payment_callback_path(registration), params: {
-          razorpay_order_id: "order_cb4", razorpay_payment_id: "pay_cb4", razorpay_signature: "sig"
+        get registration_payment_callback_path(registration), params: {
+          razorpay_payment_link_id: "plink_cb4", razorpay_payment_link_reference_id: registration.receipt,
+          razorpay_payment_link_status: "paid", razorpay_payment_id: "pay_cb4", razorpay_signature: "sig"
         }
       end
     end
@@ -67,12 +68,13 @@ class PaymentCallbacksControllerTest < ActionDispatch::IntegrationTest
 
   test "a successful balance callback credits the registration and redirects to pay-balance" do
     registration = registrations(:paid_one)
-    payment = registration.balance_payments.create!(amount_paise: 400_000, razorpay_order_id: "order_cb5")
+    payment = registration.balance_payments.create!(amount_paise: 400_000, razorpay_payment_link_id: "plink_cb5")
 
-    Razorpay::Utility.stub :verify_payment_signature, true do
+    Razorpay::Utility.stub :verify_payment_link_signature, true do
       Razorpay::Payment.stub :fetch, OpenStruct.new(id: "pay_cb5", status: "captured", amount: 400_000) do
-        post balance_payment_callback_path(payment), params: {
-          razorpay_order_id: "order_cb5", razorpay_payment_id: "pay_cb5", razorpay_signature: "sig"
+        get balance_payment_callback_path(payment), params: {
+          razorpay_payment_link_id: "plink_cb5", razorpay_payment_link_reference_id: "ref",
+          razorpay_payment_link_status: "paid", razorpay_payment_id: "pay_cb5", razorpay_signature: "sig"
         }
       end
     end
@@ -84,9 +86,9 @@ class PaymentCallbacksControllerTest < ActionDispatch::IntegrationTest
 
   test "a failed balance callback redirects to pay-balance with payment_failed and credits nothing" do
     registration = registrations(:paid_one)
-    payment = registration.balance_payments.create!(amount_paise: 400_000, razorpay_order_id: "order_cb6")
+    payment = registration.balance_payments.create!(amount_paise: 400_000, razorpay_payment_link_id: "plink_cb6")
 
-    post balance_payment_callback_path(payment), params: { "error[code]" => "PAYMENT_CANCELLED" }
+    get balance_payment_callback_path(payment)
 
     assert_redirected_to pay_balance_path(payment_failed: 1)
     assert_not payment.reload.paid?

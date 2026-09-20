@@ -1,7 +1,7 @@
 # One online payment toward what a student still owes after the
 # registration amount (the full balance, or one half of it). Same shape
-# as the registration payment: created with a Razorpay order, marked paid
-# by either the browser's verify call or the payment.captured webhook.
+# as the registration payment: created with a Razorpay Payment Link,
+# marked paid by either the callback redirect or the webhook.
 class BalancePayment < ApplicationRecord
   belongs_to :registration
 
@@ -9,7 +9,7 @@ class BalancePayment < ApplicationRecord
        default: "pending", validate: true
 
   validates :amount_paise, numericality: { only_integer: true, greater_than: 0 }
-  validates :razorpay_order_id, uniqueness: true, allow_nil: true
+  validates :razorpay_payment_link_id, uniqueness: true, allow_nil: true
 
   # Idempotent - Razorpay retries webhooks and either path can arrive
   # first. Adds the amount to what the registration has paid, so the

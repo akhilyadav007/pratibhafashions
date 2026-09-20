@@ -1,9 +1,10 @@
 import { Controller } from "@hotwired/stimulus"
 
 // The 3-step registration card: details -> payment -> confirmed.
-// The order is created server-side, the amount comes from the server,
-// and the signature is verified server-side using our own order_id —
-// nothing here can be trusted to actually book a seat on its own.
+// The payment link is created server-side with the amount decided by
+// the server, and the signature is verified server-side using our own
+// payment_link_id — nothing here can be trusted to actually book a
+// seat on its own.
 export default class extends Controller {
   static targets = [
     "step1", "step2", "step3",
@@ -20,10 +21,8 @@ export default class extends Controller {
     this.handleRedirectReturn()
   }
 
-  /* Checkout now always runs in Razorpay's redirect mode (see
-     openCheckout below) rather than the in-page popup, so a completed
-     payment comes back as a fresh page load with a query param instead
-     of a JS callback. This picks that up on load. */
+  /* A completed payment comes back as a fresh page load with a query
+     param, not a JS callback - see PaymentCallbacksController. */
   handleRedirectReturn() {
     const params = new URLSearchParams(window.location.search)
     const receipt = params.get("paid_receipt")
@@ -73,17 +72,6 @@ export default class extends Controller {
     }
     this.payforTarget.textContent = `${this.booking.name} · ${this.booking.preferred_slot} batch`
     this.showStep(2)
-
-    /* Kick off order creation now, while the user is still reading the
-       payment screen, rather than waiting for the pay click. Razorpay's
-       own checkout code checks navigator.userActivation - Safari expires
-       that far more aggressively than Chrome does across a real network
-       round trip, which is what was causing "This browser is not
-       supported" for some users on iOS Safari even after switching to
-       redirect mode. Pre-fetching means pay() below usually resolves this
-       promise instantly (already-settled), so rzp.open() runs effectively
-       synchronously with the tap instead of after a fetch. */
-    this.orderPromise = this.createOrder(this.booking)
   }
 
   pay(event) {
@@ -94,12 +82,11 @@ export default class extends Controller {
     btn.disabled = true
     btn.textContent = "Opening secure checkout…"
 
-    const orderPromise = this.orderPromise || this.createOrder(this.booking)
-    orderPromise
-      .then((order) => {
-        btn.disabled = false
-        btn.textContent = this.payButtonLabel()
-        this.openCheckout(order)
+    this.createPaymentLink(this.booking)
+      .then((link) => {
+        // A plain top-level redirect, not a popup or iframe - nothing
+        // here for a WebView or a browser's activation rules to block.
+        window.location.href = link.short_url
       })
       .catch(() => {
         btn.disabled = false
@@ -108,60 +95,22 @@ export default class extends Controller {
       })
   }
 
-  /* POST the student's details, get back { id, order_id, key_id, amount }.
-     The server calls the Razorpay Orders API with amount in paise —
-     the amount here is an echo of what the server decided, not a value
-     the browser can set. */
-  createOrder(data) {
+  /* POST the student's details, get back { id, short_url }. The server
+     decides the amount and creates the Razorpay Payment Link - nothing
+     here can set what gets charged. */
+  createPaymentLink(data) {
     return fetch("/api/registrations", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data)
     }).then((r) => {
-      if (!r.ok) throw new Error("order failed")
+      if (!r.ok) throw new Error("payment link failed")
       return r.json()
     })
   }
 
-  /* redirect: true + callback_url send the whole checkout (not just
-     the result) through a full page trip to Razorpay's own site and
-     back to PaymentCallbacksController, instead of an iframe/popup on
-     this page. That in-page iframe is what "This browser is not
-     supported" turned out to mean - Razorpay's own script creates it
-     and shows that alert if it never gets a working window, which
-     happens behind some ad-blockers, content filters, and inside
-     in-app browsers (Razorpay's own docs name Instagram, Facebook
-     Messenger, Opera and UC browser as iframe-unsupported and recommend
-     exactly this callback_url flow for them). Nothing here can be
-     trusted anyway - PaymentCallbacksController redoes the signature
-     check server-side before marking anything paid. */
-  openCheckout(order) {
-    const rzp = new Razorpay({
-      key: order.key_id, // key_id only, never the secret
-      order_id: order.order_id, // ties payment to the order
-      amount: order.amount, // paise, from the server
-      currency: "INR",
-      name: "Pratibha Fashions",
-      description: "Course registration amount",
-      prefill: {
-        name: this.booking.name,
-        contact: "+91" + this.booking.phone, // country code cuts OTP drop-off
-        email: this.booking.email || undefined
-      },
-      notes: { city: this.booking.city, batch: this.booking.preferred_slot },
-      theme: { color: "#4B0F1F" },
-      callback_url: order.callback_url,
-      redirect: true,
-      modal: {
-        ondismiss: () => this.err2Target.classList.add("show")
-      }
-    })
-    rzp.open()
-  }
-
   back(event) {
     event.preventDefault()
-    this.orderPromise = null
     this.showStep(1)
   }
 

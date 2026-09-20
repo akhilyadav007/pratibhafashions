@@ -52,12 +52,12 @@ class RegistrationTest < ActiveSupport::TestCase
     assert_includes reg.errors.attribute_names, :receipt
   end
 
-  test "razorpay_order_id allows multiple nils but not duplicates" do
-    assert Registration.new(valid_attributes.merge(receipt: "PFD-A", razorpay_order_id: nil)).valid?
-    assert Registration.new(valid_attributes.merge(receipt: "PFD-B", razorpay_order_id: nil)).valid?
+  test "razorpay_payment_link_id allows multiple nils but not duplicates" do
+    assert Registration.new(valid_attributes.merge(receipt: "PFD-A", razorpay_payment_link_id: nil)).valid?
+    assert Registration.new(valid_attributes.merge(receipt: "PFD-B", razorpay_payment_link_id: nil)).valid?
 
     dup = Registration.new(valid_attributes.merge(
-      receipt: "PFD-C", razorpay_order_id: registrations(:paid_one).razorpay_order_id
+      receipt: "PFD-C", razorpay_payment_link_id: registrations(:paid_one).razorpay_payment_link_id
     ))
     assert_not dup.valid?
   end

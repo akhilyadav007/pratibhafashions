@@ -13,18 +13,15 @@ Rails.application.routes.draw do
   get "/work-with-us/thanks", to: "staff_applications#thanks", as: :work_with_us_thanks
 
   namespace :api do
-    resources :registrations, only: [ :create ] do
-      post :verify, on: :member
-    end
+    resources :registrations, only: [ :create ]
     post "/receipts/lookup", to: "receipts#lookup"
     resources :balance_payments, only: [ :create ] do
-      post :verify, on: :member
       post :lookup, on: :collection
     end
   end
   get "/pay-balance", to: "pay_balance#show", as: :pay_balance
-  post "/payment-callback/registration/:id", to: "payment_callbacks#registration", as: :registration_payment_callback
-  post "/payment-callback/balance/:id", to: "payment_callbacks#balance", as: :balance_payment_callback
+  get "/payment-callback/registration/:id", to: "payment_callbacks#registration", as: :registration_payment_callback
+  get "/payment-callback/balance/:id", to: "payment_callbacks#balance", as: :balance_payment_callback
   get "/my-receipts", to: "my_receipts#show", as: :my_receipts
   post "/webhooks/razorpay", to: "webhooks#razorpay"
 

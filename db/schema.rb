@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_09_19_200759) do
+ActiveRecord::Schema[8.1].define(version: 2026_09_20_191335) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -29,10 +29,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_19_200759) do
     t.datetime "paid_at"
     t.string "razorpay_order_id"
     t.string "razorpay_payment_id"
+    t.string "razorpay_payment_link_id"
     t.bigint "registration_id", null: false
     t.string "status", default: "pending", null: false
     t.datetime "updated_at", null: false
     t.index ["razorpay_order_id"], name: "index_balance_payments_on_razorpay_order_id", unique: true
+    t.index ["razorpay_payment_link_id"], name: "index_balance_payments_on_razorpay_payment_link_id", unique: true
     t.index ["registration_id"], name: "index_balance_payments_on_registration_id"
   end
 
@@ -71,12 +73,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_19_200759) do
     t.string "preferred_slot"
     t.string "razorpay_order_id"
     t.string "razorpay_payment_id"
+    t.string "razorpay_payment_link_id"
     t.string "receipt", null: false
     t.string "status", default: "pending", null: false
     t.datetime "updated_at", null: false
     t.index ["batch_id"], name: "index_registrations_on_batch_id"
     t.index ["phone"], name: "index_registrations_on_phone"
     t.index ["razorpay_order_id"], name: "index_registrations_on_razorpay_order_id", unique: true
+    t.index ["razorpay_payment_link_id"], name: "index_registrations_on_razorpay_payment_link_id", unique: true
     t.index ["receipt"], name: "index_registrations_on_receipt", unique: true
     t.index ["status"], name: "index_registrations_on_status"
   end

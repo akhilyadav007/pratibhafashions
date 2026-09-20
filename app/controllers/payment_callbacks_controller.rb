@@ -1,16 +1,17 @@
-# Where Razorpay lands the browser after a redirect-mode checkout (see
-# openCheckout() in registration_controller.js / balance_controller.js —
-# redirect: true is used everywhere now, since the in-page iframe/popup
-# checkout fails on some devices: Razorpay's own script creates an
-# iframe and shows "This browser is not supported" if that iframe never
-# gets a window, which happens behind some ad-blockers, content filters
-# and, going by field reports, some iOS browsers. A full-page trip to
-# Razorpay's own site and back avoids the iframe entirely.
+# Where Razorpay lands the browser after a Payment Link payment (see
+# RazorpayPaymentLink#create's callback_url / callback_method: "get").
+# Payment Links replaced the embedded Checkout widget used earlier this
+# project: that widget opened an in-page iframe/popup which failed for
+# some users no matter how it was tuned (WebView sandboxing, Safari
+# expiring "user activation" across an async gap before it could open).
+# A Payment Link is just a plain URL on Razorpay's own domain - the
+# browser navigates there and back like any other link, so there's no
+# popup or iframe left for any of that to break.
 #
 # Not a subclass of ApplicationController and not gated by
 # enforce_site_status — same reasoning as WebhooksController. This is a
 # real payment Razorpay already captured; it must be recorded no matter
-# what the site's maintenance/lock switches are set to, and the POST
+# what the site's maintenance/lock switches are set to, and the request
 # here comes from Razorpay's own redirect, not a same-origin form.
 class PaymentCallbacksController < ActionController::Base
   skip_forgery_protection
@@ -19,8 +20,12 @@ class PaymentCallbacksController < ActionController::Base
     registration = Registration.find(params[:id])
     if params[:razorpay_payment_id].present?
       RazorpayPaymentVerification.call(
-        registration, order_id: params[:razorpay_order_id],
-        payment_id: params[:razorpay_payment_id], signature: params[:razorpay_signature]
+        registration,
+        payment_link_id: params[:razorpay_payment_link_id],
+        reference_id: params[:razorpay_payment_link_reference_id],
+        status: params[:razorpay_payment_link_status],
+        payment_id: params[:razorpay_payment_id],
+        signature: params[:razorpay_signature]
       )
       redirect_to root_path(paid_receipt: registration.receipt, anchor: "register")
     else
@@ -35,8 +40,12 @@ class PaymentCallbacksController < ActionController::Base
     payment = BalancePayment.find(params[:id])
     if params[:razorpay_payment_id].present?
       RazorpayPaymentVerification.call(
-        payment, order_id: params[:razorpay_order_id],
-        payment_id: params[:razorpay_payment_id], signature: params[:razorpay_signature]
+        payment,
+        payment_link_id: params[:razorpay_payment_link_id],
+        reference_id: params[:razorpay_payment_link_reference_id],
+        status: params[:razorpay_payment_link_status],
+        payment_id: params[:razorpay_payment_id],
+        signature: params[:razorpay_signature]
       )
       redirect_to pay_balance_path(paid_receipt: payment.registration.receipt)
     else
