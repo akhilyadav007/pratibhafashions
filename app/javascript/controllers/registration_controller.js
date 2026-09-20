@@ -73,10 +73,19 @@ export default class extends Controller {
     }
     this.payforTarget.textContent = `${this.booking.name} · ${this.booking.preferred_slot} batch`
     this.showStep(2)
+
+    /* Kick off order creation now, while the user is still reading the
+       payment screen, rather than waiting for the pay click. Razorpay's
+       own checkout code checks navigator.userActivation - Safari expires
+       that far more aggressively than Chrome does across a real network
+       round trip, which is what was causing "This browser is not
+       supported" for some users on iOS Safari even after switching to
+       redirect mode. Pre-fetching means pay() below usually resolves this
+       promise instantly (already-settled), so rzp.open() runs effectively
+       synchronously with the tap instead of after a fetch. */
+    this.orderPromise = this.createOrder(this.booking)
   }
 
-  /* rzp.open() must run inside the click handler — browsers block popups
-     opened from an async callback. So we create the order first, then open. */
   pay(event) {
     event.preventDefault()
 
@@ -85,7 +94,8 @@ export default class extends Controller {
     btn.disabled = true
     btn.textContent = "Opening secure checkout…"
 
-    this.createOrder(this.booking)
+    const orderPromise = this.orderPromise || this.createOrder(this.booking)
+    orderPromise
       .then((order) => {
         btn.disabled = false
         btn.textContent = this.payButtonLabel()
@@ -151,6 +161,7 @@ export default class extends Controller {
 
   back(event) {
     event.preventDefault()
+    this.orderPromise = null
     this.showStep(1)
   }
 

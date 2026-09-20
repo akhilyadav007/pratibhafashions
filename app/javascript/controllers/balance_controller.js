@@ -97,24 +97,34 @@ export default class extends Controller {
     btn.type = "button"
     btn.className = classes
     btn.textContent = text
+    /* Pre-fetch the order as soon as the button renders, not on click -
+       see the same comment in registration_controller.js. Razorpay's
+       checkout is sensitive to navigator.userActivation, and Safari
+       expires that much faster than Chrome across a real network round
+       trip, which is what produced "This browser is not supported" for
+       some users even after redirect mode. Fetching ahead of time means
+       the click handler below almost always resolves this instantly. */
+    btn.orderPromise = this.createOrder(registrationId, option)
     btn.addEventListener("click", () => this.pay(btn, registrationId, option))
     return btn
   }
 
-  /* rzp.open() must run inside the click handler, so the order is created
-     first (async) and then checkout opens, same as the registration flow. */
+  createOrder(registrationId, option) {
+    return fetch("/api/balance_payments", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ registration_id: registrationId, phone: this.phone, option: option })
+    }).then((r) => (r.ok ? r.json() : Promise.reject()))
+  }
+
   pay(btn, registrationId, option) {
     this.payErrTarget.classList.remove("show")
     const original = btn.textContent
     btn.disabled = true
     btn.textContent = "Opening secure checkout…"
 
-    fetch("/api/balance_payments", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ registration_id: registrationId, phone: this.phone, option: option })
-    })
-      .then((r) => (r.ok ? r.json() : Promise.reject()))
+    const orderPromise = btn.orderPromise || this.createOrder(registrationId, option)
+    orderPromise
       .then((order) => {
         btn.disabled = false
         btn.textContent = original
