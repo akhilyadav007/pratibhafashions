@@ -33,7 +33,8 @@ class Api::RegistrationsController < Api::BaseController
       id: registration.id,
       order_id: order.id,
       amount: registration.amount_paise,
-      key_id: Rails.application.credentials.dig(:razorpay, :key_id)
+      key_id: Rails.application.credentials.dig(:razorpay, :key_id),
+      callback_url: registration_payment_callback_url(registration)
     }
   rescue Razorpay::Error => e
     Rails.logger.error("[Razorpay] order create failed: #{e.class} #{e.message}")
@@ -46,28 +47,15 @@ class Api::RegistrationsController < Api::BaseController
   # A forged signature is rejected, not retried.
   def verify
     registration = Registration.find(params[:id])
-
-    begin
-      Razorpay::Utility.verify_payment_signature(
-        razorpay_order_id: registration.razorpay_order_id,
-        razorpay_payment_id: params.require(:razorpay_payment_id),
-        razorpay_signature: params.require(:razorpay_signature)
-      )
-    rescue SecurityError
-      registration.update!(status: "failed")
-      return render json: { error: "signature mismatch" }, status: :bad_request
-    end
-
-    payment = Razorpay::Payment.fetch(params[:razorpay_payment_id])
-    unless payment.status == "captured" && payment.amount == registration.amount_paise
-      return render json: { error: "payment not captured" }, status: :bad_request
-    end
-
-    registration.mark_paid!(payment.id)
-
+    RazorpayPaymentVerification.call(
+      registration, order_id: registration.razorpay_order_id,
+      payment_id: params.require(:razorpay_payment_id), signature: params.require(:razorpay_signature)
+    )
     render json: { receipt: registration.receipt }
   rescue ActiveRecord::RecordNotFound
     render json: { error: "registration not found" }, status: :not_found
+  rescue RazorpayPaymentVerification::Failed => e
+    render json: { error: e.message }, status: :bad_request
   rescue Razorpay::Error => e
     Rails.logger.error("[Razorpay] payment fetch failed: #{e.class} #{e.message}")
     render json: { error: "verification failed" }, status: :bad_gateway

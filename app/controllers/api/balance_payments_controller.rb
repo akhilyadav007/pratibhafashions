@@ -52,7 +52,8 @@ class Api::BalancePaymentsController < Api::BaseController
       id: payment.id,
       order_id: order.id,
       amount: amount,
-      key_id: Rails.application.credentials.dig(:razorpay, :key_id)
+      key_id: Rails.application.credentials.dig(:razorpay, :key_id),
+      callback_url: balance_payment_callback_url(payment)
     }
   rescue Razorpay::Error => e
     Rails.logger.error("[Razorpay] balance order create failed: #{e.class} #{e.message}")
@@ -61,24 +62,10 @@ class Api::BalancePaymentsController < Api::BaseController
 
   def verify
     payment = BalancePayment.find(params[:id])
-
-    begin
-      Razorpay::Utility.verify_payment_signature(
-        razorpay_order_id: payment.razorpay_order_id,
-        razorpay_payment_id: params.require(:razorpay_payment_id),
-        razorpay_signature: params.require(:razorpay_signature)
-      )
-    rescue SecurityError
-      payment.update!(status: "failed") unless payment.paid?
-      return render json: { error: "signature mismatch" }, status: :bad_request
-    end
-
-    razorpay_payment = Razorpay::Payment.fetch(params[:razorpay_payment_id])
-    unless razorpay_payment.status == "captured" && razorpay_payment.amount == payment.amount_paise
-      return render json: { error: "payment not captured" }, status: :bad_request
-    end
-
-    payment.mark_paid!(razorpay_payment.id)
+    RazorpayPaymentVerification.call(
+      payment, order_id: payment.razorpay_order_id,
+      payment_id: params.require(:razorpay_payment_id), signature: params.require(:razorpay_signature)
+    )
     registration = payment.registration.reload
     render json: {
       receipt: registration.receipt,
@@ -87,6 +74,8 @@ class Api::BalancePaymentsController < Api::BaseController
     }
   rescue ActiveRecord::RecordNotFound
     render json: { error: "payment not found" }, status: :not_found
+  rescue RazorpayPaymentVerification::Failed => e
+    render json: { error: e.message }, status: :bad_request
   rescue Razorpay::Error => e
     Rails.logger.error("[Razorpay] balance payment fetch failed: #{e.class} #{e.message}")
     render json: { error: "verification failed" }, status: :bad_gateway

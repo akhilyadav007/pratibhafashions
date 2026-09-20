@@ -17,6 +17,31 @@ export default class extends Controller {
 
   connect() {
     this.booking = {}
+    this.handleRedirectReturn()
+  }
+
+  /* Checkout now always runs in Razorpay's redirect mode (see
+     openCheckout below) rather than the in-page popup, so a completed
+     payment comes back as a fresh page load with a query param instead
+     of a JS callback. This picks that up on load. */
+  handleRedirectReturn() {
+    const params = new URLSearchParams(window.location.search)
+    const receipt = params.get("paid_receipt")
+    const failed = params.get("payment_failed")
+    if (!receipt && !failed) return
+
+    if (receipt) {
+      this.regidTarget.textContent = receipt
+      this.receiptLinkTarget.href = `/receipts/${encodeURIComponent(receipt)}`
+      this.receiptLinkTarget.hidden = false
+      this.showStep(3)
+    } else {
+      this.err1Target.textContent = "Payment poora nahi hua. Apni details dobara bhariye ya 88391 64902 par call kijiye."
+      this.err1Target.classList.add("show")
+    }
+
+    // Drop the query param so refreshing the page doesn't replay this.
+    window.history.replaceState({}, "", window.location.pathname + window.location.hash)
   }
 
   payButtonLabel() {
@@ -88,6 +113,18 @@ export default class extends Controller {
     })
   }
 
+  /* redirect: true + callback_url send the whole checkout (not just
+     the result) through a full page trip to Razorpay's own site and
+     back to PaymentCallbacksController, instead of an iframe/popup on
+     this page. That in-page iframe is what "This browser is not
+     supported" turned out to mean - Razorpay's own script creates it
+     and shows that alert if it never gets a working window, which
+     happens behind some ad-blockers, content filters, and inside
+     in-app browsers (Razorpay's own docs name Instagram, Facebook
+     Messenger, Opera and UC browser as iframe-unsupported and recommend
+     exactly this callback_url flow for them). Nothing here can be
+     trusted anyway - PaymentCallbacksController redoes the signature
+     check server-side before marking anything paid. */
   openCheckout(order) {
     const rzp = new Razorpay({
       key: order.key_id, // key_id only, never the secret
@@ -103,39 +140,13 @@ export default class extends Controller {
       },
       notes: { city: this.booking.city, batch: this.booking.preferred_slot },
       theme: { color: "#4B0F1F" },
-      handler: (res) => this.verify(order.id, res),
+      callback_url: order.callback_url,
+      redirect: true,
       modal: {
         ondismiss: () => this.err2Target.classList.add("show")
       }
     })
-    rzp.on("payment.failed", () => this.err2Target.classList.add("show"))
     rzp.open()
-  }
-
-  /* The server recomputes the HMAC and only then marks the seat booked.
-     A successful modal means nothing until this call comes back ok. */
-  verify(registrationId, res) {
-    fetch(`/api/registrations/${registrationId}/verify`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        razorpay_order_id: res.razorpay_order_id,
-        razorpay_payment_id: res.razorpay_payment_id,
-        razorpay_signature: res.razorpay_signature
-      })
-    })
-      .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then((out) => {
-        this.regidTarget.textContent = out.receipt || res.razorpay_payment_id
-        if (out.receipt) {
-          this.receiptLinkTarget.href = `/receipts/${encodeURIComponent(out.receipt)}`
-          this.receiptLinkTarget.hidden = false
-        }
-        this.showStep(3)
-      })
-      .catch(() => {
-        this.err2Target.classList.add("show")
-      })
   }
 
   back(event) {

@@ -103,4 +103,14 @@ class Api::BalancePaymentsControllerTest < ActionDispatch::IntegrationTest
     assert_response :bad_request
     assert_not payment.reload.paid?
   end
+
+  test "create hands back a callback_url pointing at this payment's balance callback" do
+    Razorpay::Order.stub :create, OpenStruct.new(id: "order_bal_cburl") do
+      post api_balance_payments_path, params: { registration_id: @registration.id, phone: @registration.phone, option: "full" }, as: :json
+    end
+
+    body = JSON.parse(response.body)
+    payment = BalancePayment.find(body["id"])
+    assert_equal balance_payment_callback_url(payment), body["callback_url"]
+  end
 end

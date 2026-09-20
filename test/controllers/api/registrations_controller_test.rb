@@ -99,4 +99,14 @@ class Api::RegistrationsControllerTest < ActionDispatch::IntegrationTest
     registration.reload
     assert_not registration.paid?
   end
+
+  test "create hands back a callback_url pointing at this registration's payment callback" do
+    Razorpay::Order.stub :create, OpenStruct.new(id: "order_cburl") do
+      post api_registrations_path, params: { name: "Ananya Sharma", phone: "9876500000" }, as: :json
+    end
+
+    body = JSON.parse(response.body)
+    registration = Registration.find(body["id"])
+    assert_equal registration_payment_callback_url(registration), body["callback_url"]
+  end
 end

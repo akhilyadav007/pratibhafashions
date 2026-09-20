@@ -23,6 +23,8 @@ Rails.application.routes.draw do
     end
   end
   get "/pay-balance", to: "pay_balance#show", as: :pay_balance
+  post "/payment-callback/registration/:id", to: "payment_callbacks#registration", as: :registration_payment_callback
+  post "/payment-callback/balance/:id", to: "payment_callbacks#balance", as: :balance_payment_callback
   get "/my-receipts", to: "my_receipts#show", as: :my_receipts
   post "/webhooks/razorpay", to: "webhooks#razorpay"
 

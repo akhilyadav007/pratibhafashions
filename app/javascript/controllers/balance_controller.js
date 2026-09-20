@@ -12,6 +12,29 @@ export default class extends Controller {
 
   connect() {
     this.phone = ""
+    this.handleRedirectReturn()
+  }
+
+  /* Checkout runs in Razorpay's redirect mode (see openCheckout below),
+     so a completed payment comes back as a fresh page load with a query
+     param rather than a JS callback. */
+  handleRedirectReturn() {
+    const params = new URLSearchParams(window.location.search)
+    const receipt = params.get("paid_receipt")
+    const failed = params.get("payment_failed")
+    if (!receipt && !failed) return
+
+    if (receipt) {
+      this.doneMessageTarget.textContent = "Payment mil gaya. Neeche se receipt download kar lijiye — updated balance ke saath."
+      this.regidTarget.textContent = receipt
+      this.receiptLinkTarget.href = `/receipts/${encodeURIComponent(receipt)}`
+      this.show(this.doneStepTarget)
+    } else {
+      this.showLookupError("Payment poora nahi hua. Apna number dobara daal kar dekhiye ya 88391 64902 par call kijiye.")
+      this.show(this.lookupStepTarget)
+    }
+
+    window.history.replaceState({}, "", window.location.pathname + window.location.hash)
   }
 
   lookup(event) {
@@ -104,6 +127,12 @@ export default class extends Controller {
       })
   }
 
+  /* Same reasoning as the registration flow's openCheckout - redirect
+     mode avoids the in-page iframe that "This browser is not supported"
+     turned out to mean, sending the whole checkout through a full page
+     trip to Razorpay's own site and back to PaymentCallbacksController.
+     Nothing here can be trusted anyway - that controller redoes the
+     signature check server-side before crediting anything. */
   openCheckout(order) {
     const rzp = new Razorpay({
       key: order.key_id,
@@ -114,34 +143,11 @@ export default class extends Controller {
       description: "Course fee — balance payment",
       prefill: { contact: "+91" + this.phone },
       theme: { color: "#4B0F1F" },
-      handler: (res) => this.verify(order.id, res),
+      callback_url: order.callback_url,
+      redirect: true,
       modal: { ondismiss: () => this.payErrTarget.classList.add("show") }
     })
-    rzp.on("payment.failed", () => this.payErrTarget.classList.add("show"))
     rzp.open()
-  }
-
-  verify(paymentId, res) {
-    fetch(`/api/balance_payments/${paymentId}/verify`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        razorpay_order_id: res.razorpay_order_id,
-        razorpay_payment_id: res.razorpay_payment_id,
-        razorpay_signature: res.razorpay_signature
-      })
-    })
-      .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then((out) => {
-        const left = out.balance_due_rupees
-        this.doneMessageTarget.textContent = left > 0
-          ? `₹${out.paid_rupees.toLocaleString("en-IN")} mil gaya. Baaki ₹${left.toLocaleString("en-IN")} — aap yahin se ya pehli class par de sakte hain.`
-          : `₹${out.paid_rupees.toLocaleString("en-IN")} mil gaya. Aapka poora payment ho gaya — koi balance baaki nahi.`
-        this.regidTarget.textContent = out.receipt
-        this.receiptLinkTarget.href = `/receipts/${encodeURIComponent(out.receipt)}`
-        this.show(this.doneStepTarget)
-      })
-      .catch(() => this.payErrTarget.classList.add("show"))
   }
 
   back(event) {
