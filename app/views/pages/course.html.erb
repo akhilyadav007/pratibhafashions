@@ -1,0 +1,31 @@
+<% content_for :title, "Fashion Designing Course in Bhopal (#{@duration_months} Months) — Pratibha Fashions" %>
+<% content_for :description, "Learn fashion designing in Bhopal with award-winning designer Pratibha Yadav. #{@duration_months}-month hands-on course: pattern making, stitching, designer wear and professional finishing. Small batches, register online." %>
+<% content_for :structured_data do %>
+  <%= json_ld({
+    "@context" => "https://schema.org",
+    "@type" => "Course",
+    "name" => "Fashion Designing Course (#{@duration_months} months)",
+    "description" => "Hands-on fashion designing course in Bhopal: self dress making, pattern making, advanced designer wear and professional finishing, taught in small batches by Pratibha Yadav.",
+    "url" => "#{ApplicationHelper::SITE_URL}/course",
+    "inLanguage" => ["hi", "en"],
+    "provider" => { "@type" => "Organization", "name" => "Pratibha Fashions", "sameAs" => "#{ApplicationHelper::SITE_URL}/" },
+    "offers" => { "@type" => "Offer", "category" => "Paid", "price" => @fees_rupees, "priceCurrency" => "INR", "url" => "#{ApplicationHelper::SITE_URL}/course#register" },
+    "hasCourseInstance" => {
+      "@type" => "CourseInstance",
+      "courseMode" => "Onsite",
+      "instructor" => { "@type" => "Person", "name" => "Pratibha Yadav" },
+      "location" => { "@type" => "Place", "name" => "Pratibha Fashions studio", "address" => { "@type" => "PostalAddress", "addressLocality" => "Bhopal", "addressRegion" => "Madhya Pradesh", "addressCountry" => "IN" } },
+      "courseWorkload" => "P#{@duration_months}M"
+    }
+  }) %>
+<% end %>
+<%= render "pages/nav", course: true %>
+<%= render "pages/hero" %>
+<%= render "pages/fee_strip" %>
+<%= render "pages/curriculum" %>
+<%= render "pages/forwho" %>
+<%= render "pages/studio" %>
+<%= render "pages/designer" %>
+<%= render "pages/gallery" %>
+<%= render "pages/registration" %>
+<%= render "pages/footer" %>

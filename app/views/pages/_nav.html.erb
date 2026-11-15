@@ -1,3 +1,7 @@
+<%# cta: :quote on the company pages, otherwise the course "Register now".
+    course: true on course pages (course, pay balance, receipts) adds the receipts link. %>
+<% quote = local_assigns[:cta] == :quote %>
+<% course_nav = local_assigns[:course] %>
 <header class="nav">
   <div class="wrap">
     <%= link_to root_path, class: "brand", "aria-label": "Pratibha Fashions — home" do %>
@@ -5,14 +9,23 @@
       <div class="brandline">Pratibha<em>Fashions</em></div>
     <% end %>
     <nav>
-      <a href="/#course">Course</a>
-      <a href="/#studio">Studio</a>
-      <a href="/#designer">Designer</a>
-      <a href="/#work">Work</a>
-      <a href="<%= my_receipts_path %>" class="receipts-link">Download my payment receipts</a>
-      <a href="<%= work_with_us_path %>" class="staff-link">Staff form</a>
+      <a href="<%= root_path(anchor: "services") %>">Services</a>
+      <a href="<%= root_path(anchor: "tenders") %>">Tenders</a>
+      <a href="<%= course_path %>" class="keep-mobile">Course</a>
+      <a href="<%= work_with_us_path %>">Work with us</a>
+      <a href="<%= investors_path %>">Investors</a>
+      <a href="<%= careers_path %>" class="staff-link keep-mobile">Careers</a>
+      <% if course_nav %>
+        <a href="<%= my_receipts_path %>" class="receipts-link">Download my payment receipts</a>
+      <% end %>
     </nav>
-    <a class="btn" href="/#register">Register now</a>
+    <% if quote %>
+      <a class="btn" href="#contact">Get a quote</a>
+    <% else %>
+      <a class="btn" href="<%= course_path(anchor: "register") %>">Register now</a>
+    <% end %>
   </div>
-  <a class="receipts-bar" href="<%= my_receipts_path %>">⬇ Download my payment receipts</a>
+  <% if course_nav %>
+    <a class="receipts-bar" href="<%= my_receipts_path %>">⬇ Download my payment receipts</a>
+  <% end %>
 </header>

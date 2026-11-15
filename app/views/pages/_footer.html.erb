@@ -1,18 +1,26 @@
 <footer>
   <div class="wrap">
-    <div class="foot-grid reveal" data-controller="reveal">
+    <div class="foot-grid foot-grid-4 reveal" data-controller="reveal">
       <div>
         <p class="foot-brand"><%= image_tag "pratibha-icon.png", class: "brand-icon", alt: "" %>Pratibha Fashions</p>
-        <p style="margin:0;max-width:36ch;line-height:1.7">Self dress making, advance designer wear and pro techniques — taught in small batches by Pratibha Yadav. Bhopal, Madhya Pradesh.</p>
+        <p style="margin:0;max-width:36ch;line-height:1.7">Garment manufacturing, tender supply, costume design and fashion training — under one roof in Bhopal, Madhya Pradesh. <b style="color:var(--gold-lt);font-weight:500">pratibhafashions.in</b></p>
+      </div>
+      <div>
+        <h4>Company</h4>
+        <ul>
+          <li><a href="<%= root_path(anchor: "services") %>">What we make</a></li>
+          <li><a href="<%= root_path(anchor: "tenders") %>">Tenders &amp; bulk orders</a></li>
+          <li><a href="<%= root_path(anchor: "showcase") %>">Our work</a></li>
+          <li><a href="<%= work_with_us_path %>">Work with us</a></li>
+          <li><a href="<%= investors_path %>">Investors</a></li>
+          <li><a href="<%= careers_path %>">Careers</a></li>
+        </ul>
       </div>
       <div>
         <h4>Course</h4>
         <ul>
-          <li><a href="/#course">What you'll learn</a></li>
-          <li><a href="/#studio">Inside the studio</a></li>
-          <li><a href="/#designer">About Pratibha</a></li>
-          <li><a href="/#work">Selected work</a></li>
-          <li><a href="/#register">Registration</a></li>
+          <li><a href="<%= course_path %>">Fashion designing course</a></li>
+          <li><a href="<%= course_path(anchor: "register") %>">Registration</a></li>
           <li><a href="<%= pay_balance_path %>">Pay balance</a></li>
           <li><a href="<%= my_receipts_path %>">Download my payment receipts</a></li>
         </ul>
@@ -23,13 +31,12 @@
           <li><a href="tel:8839164902">88391 64902</a></li>
           <li><a href="https://wa.me/918839164902">WhatsApp</a></li>
           <li><a href="https://instagram.com/pratibha_fashions">@pratibha_fashions</a></li>
-          <li>Studio: city ke beech, address jald hi</li>
-          <li><a href="<%= work_with_us_path %>">Hamare saath kaam karna hai?</a></li>
+          <li>Bhopal, Madhya Pradesh</li>
         </ul>
       </div>
     </div>
     <div class="copy">
-      <span>© 2026 Pratibha Fashions</span>
+      <span>© 2026 Pratibha Fashions · pratibhafashions.in</span>
       <span><%= current_batch ? "#{current_batch.name} · #{current_batch.seat_limit} seats · Registration open" : "Registration opening soon" %></span>
     </div>
   </div>

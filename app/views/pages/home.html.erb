@@ -1,10 +1,321 @@
-<%= render "pages/nav" %>
-<%= render "pages/hero" %>
-<%= render "pages/fee_strip" %>
-<%= render "pages/curriculum" %>
-<%= render "pages/forwho" %>
-<%= render "pages/studio" %>
-<%= render "pages/designer" %>
-<%= render "pages/gallery" %>
-<%= render "pages/registration" %>
+<% content_for :title, "Pratibha Fashions — Manufacturing & Fashion Designing Classes" %>
+<% content_for :description, "Pratibha Fashions, Bhopal: garment manufacturing for school uniform and government tenders, costume design, designer and bridal wear, and fashion designing classes by award-winning designer Ms. Pratibha Yadav" %>
+<% content_for :head do %>
+  <%= stylesheet_link_tag "home", "data-turbo-track": "reload" %>
+<% end %>
+<% content_for :structured_data do %>
+  <%= json_ld({
+    "@context" => "https://schema.org",
+    "@graph" => [
+      {
+        "@type" => "WebSite",
+        "@id" => "#{ApplicationHelper::SITE_URL}/#website",
+        "url" => "#{ApplicationHelper::SITE_URL}/",
+        "name" => "Pratibha Fashions",
+        "alternateName" => ["Pratibha Fashion Designing", "pratibhafashions.in"],
+        "inLanguage" => "en-IN",
+        "publisher" => { "@id" => "#{ApplicationHelper::SITE_URL}/#organization" }
+      },
+      {
+        "@type" => ["Organization", "LocalBusiness"],
+        "@id" => "#{ApplicationHelper::SITE_URL}/#organization",
+        "name" => "Pratibha Fashions",
+        "description" => "Garment manufacturing, school uniform and government tenders, costume design, designer wear and fashion designing classes in Bhopal.",
+        "url" => "#{ApplicationHelper::SITE_URL}/",
+        "logo" => "#{ApplicationHelper::SITE_URL}/icon.png",
+        "image" => "#{ApplicationHelper::SITE_URL}/og-image.jpg",
+        "telephone" => "+91-8839164902",
+        "address" => { "@type" => "PostalAddress", "addressLocality" => "Bhopal", "addressRegion" => "Madhya Pradesh", "addressCountry" => "IN" },
+        "areaServed" => "Madhya Pradesh, India",
+        "sameAs" => ["https://instagram.com/pratibha_fashions"],
+        "founder" => { "@id" => "#{ApplicationHelper::SITE_URL}/#pratibha-yadav" },
+        "knowsAbout" => ["Garment manufacturing", "School uniforms", "Government tender supply", "Costume design", "Designer wear", "Fashion designing classes"]
+      },
+      {
+        "@type" => "Person",
+        "@id" => "#{ApplicationHelper::SITE_URL}/#pratibha-yadav",
+        "name" => "Pratibha Yadav",
+        "honorificPrefix" => "Ms.",
+        "jobTitle" => "Fashion Designer & Director",
+        "worksFor" => { "@id" => "#{ApplicationHelper::SITE_URL}/#organization" },
+        "image" => "#{ApplicationHelper::SITE_URL}#{image_path("portrait-pink.jpg")}",
+        "award" => "20 design awards",
+        "knowsAbout" => ["Fashion design", "National costume design", "Celebrity styling"]
+      }
+    ]
+  }) %>
+<% end %>
+
+<%= render "pages/nav", cta: :quote %>
+
+<main class="home">
+  <%# ---------- Hero: centred headline, her portrait below ---------- %>
+  <section class="x-hero">
+    <div class="wrap x-center">
+      <p class="x-eyebrow x-eyebrow-ink">The Company</p>
+      <p class="x-brandname">Pratibha Fashions</p>
+      <h1 class="x-display x-display-long">The company of <span class="x-grad">Manufacturing &amp; Fashion designing</span> skill classes.</h1>
+      <p class="x-sub">Garment manufacturing, tenders, costumes and couture. <br class="x-br">Designed and made in Bhopal.</p>
+      <div class="x-links">
+        <a class="btn" href="#contact">Request a quote</a>
+        <a class="x-more" href="#services">Explore our work <span>›</span></a>
+      </div>
+    </div>
+    <figure class="x-hero-figure">
+      <%= image_tag "portrait-pink.jpg", alt: "Pratibha Yadav, founder and lead designer, in a gown of her own design", fetchpriority: "high" %>
+      <figcaption>Pratibha Yadav <span>Founder &amp; lead designer</span></figcaption>
+    </figure>
+  </section>
+
+  <%# ---------- The designer: Pratibha's bio ---------- %>
+  <section id="designer" class="x-sec x-bio">
+    <div class="wrap">
+      <div class="x-head x-center reveal" data-controller="reveal">
+        <p class="x-eyebrow">10 years of experience</p>
+        <h2 class="x-title">Fashion designer,<br><span class="x-grad">Ms. Pratibha Yadav</span></h2>
+        <p class="x-bio-text">With over a decade of industry expertise, 20 prestigious awards, and a stellar reputation in national costume design and celebrity styling, she brings unmatched artistry to our runway. As the driving force behind her own manufacturing catalogue and production factory, she bridges high-end couture with master craftsmanship.</p>
+      </div>
+
+      <div class="x-bio-stats reveal" data-controller="reveal">
+        <div><b class="x-grad">10+</b><span>Years of experience</span></div>
+        <div><b class="x-grad">20</b><span>Prestigious awards</span></div>
+        <div><b class="x-grad">40</b><span>Fashion events completed</span></div>
+        <div><b class="x-grad">★</b><span>Celebrity dress designer</span></div>
+      </div>
+
+      <div class="x-bio-work reveal" data-controller="reveal">
+        <p class="x-bio-director"><span>Director</span>Pratibha Yadav · Manufacturing catalogue &amp; production factory</p>
+        <div class="x-bio-cards">
+          <a class="x-card" href="<%= course_path %>">
+            <p class="x-tile-kicker">Own work · 01</p>
+            <h3>Pratibha Fashion designing technique, skills &amp; classes</h3>
+            <span class="x-more">View the course <span>›</span></span>
+          </a>
+          <a class="x-card" href="#services">
+            <p class="x-tile-kicker">Own work · 02</p>
+            <h3>Cloth manufacturing catalogue &amp; production factory</h3>
+            <span class="x-more">See what we make <span>›</span></span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <%# ---------- Services: bento grid ---------- %>
+  <section id="services" class="x-sec x-services">
+    <div class="wrap">
+      <div class="x-head x-center reveal" data-controller="reveal">
+        <p class="x-eyebrow">What we make</p>
+        <h2 class="x-title">Six crafts. <span class="x-grad">One roof.</span></h2>
+      </div>
+
+      <div class="x-bento">
+        <a class="x-tile x-tile-img x-span-2 reveal" data-controller="reveal" href="#tenders">
+          <div class="x-tile-copy">
+            <h3>Tender manufacturing</h3>
+            <p>Bulk garment supply for government departments, municipal bodies and PSUs, made to specification.</p>
+            <span class="x-more">Learn more <span>›</span></span>
+          </div>
+          <%= image_tag "studio-machines.jpg", alt: "Stitching on the production floor", loading: "lazy" %>
+        </a>
+        <a class="x-tile x-tile-text reveal" data-controller="reveal" href="#contact">
+          <p class="x-tile-kicker">School uniform tenders</p>
+          <p class="x-tile-big">Nursery to<br>senior classes.</p>
+          <p>Shirts, trousers, skirts, pinafores, tunics, blazers and house T-shirts in every size.</p>
+        </a>
+        <a class="x-tile x-tile-img x-tall reveal" data-controller="reveal" href="#contact">
+          <div class="x-tile-copy">
+            <h3>Costume design</h3>
+            <p>Stage, dance, theatre and national costumes.</p>
+          </div>
+          <%= image_tag "costume-stage.jpg", alt: "National costume on stage", loading: "lazy" %>
+        </a>
+        <a class="x-tile x-tile-img x-tall reveal" data-controller="reveal" href="#contact">
+          <div class="x-tile-copy">
+            <h3>Designer &amp; bridal wear</h3>
+            <p>Custom lehengas, gowns and co-ord sets.</p>
+          </div>
+          <%= image_tag "lehenga.jpg", alt: "Designer lehenga", loading: "lazy" %>
+        </a>
+        <a class="x-tile x-tile-text reveal" data-controller="reveal" href="#contact">
+          <p class="x-tile-kicker">Corporate &amp; hospitality</p>
+          <p class="x-tile-big">Your colours.<br>Your logo.</p>
+          <p>Uniforms for hotels, hospitals, restaurants and offices, consistent on every repeat order.</p>
+        </a>
+        <a class="x-tile x-tile-dark x-span-3 reveal" data-controller="reveal" href="<%= course_path %>">
+          <p class="x-tile-kicker">Fashion training</p>
+          <p class="x-tile-big">Learn from the designer<br><span class="x-grad">herself.</span></p>
+          <p>A hands-on fashion designing course in our Bhopal studio.</p>
+          <span class="x-more">View the course <span>›</span></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <%# ---------- Tenders: the royal black section ---------- %>
+  <section id="tenders" class="x-sec x-dark">
+    <div class="wrap">
+      <div class="x-head x-center reveal" data-controller="reveal">
+        <p class="x-eyebrow">Tenders &amp; bulk orders</p>
+        <h2 class="x-title">Tender-ready.<br><span class="x-grad">Deadline-proof.</span></h2>
+        <p class="x-sub">For schools, departments, colleges and institutions, where size accuracy, fabric quality and delivery dates are not negotiable.</p>
+      </div>
+
+      <ol class="x-steps reveal" data-controller="reveal">
+        <% [
+          ["Specification", "Fabric GSM, colours and size chart, studied from the tender document."],
+          ["Sampling", "Samples approved before a single bulk piece is cut."],
+          ["Production", "Size-wise cutting and stitching, tracked against the delivery date."],
+          ["Quality check", "Every lot checked for measurements, stitching and finishing."],
+          ["Delivery", "Size-sorted, labelled and dispatched on schedule."]
+        ].each_with_index do |(t, d), n| %>
+          <li>
+            <span class="x-step-no"><%= n + 1 %></span>
+            <h3><%= t %></h3>
+            <p><%= d %></p>
+          </li>
+        <% end %>
+      </ol>
+
+      <div class="x-supply reveal" data-controller="reveal">
+        <% ["School & Anganwadi uniforms", "Departmental uniforms", "Hospital scrubs & linen", "Hostel textiles", "Sports, NCC & event kits", "Promotional T-shirts"].each do |item| %>
+          <span><%= item %></span>
+        <% end %>
+      </div>
+
+      <div class="x-center"><a class="btn" href="#contact">Discuss a tender</a></div>
+    </div>
+  </section>
+
+  <%# ---------- Numbers ---------- %>
+  <section class="x-sec x-numbers">
+    <div class="wrap x-numbers-grid reveal" data-controller="reveal">
+      <div><b class="x-grad">10+</b><span>Years in design</span></div>
+      <div><b class="x-grad">20</b><span>Design awards</span></div>
+      <div><b class="x-grad">6</b><span>Product lines</span></div>
+      <div><b class="x-grad">1</b><span>Roof, design to delivery</span></div>
+    </div>
+  </section>
+
+  <%# ---------- Why ---------- %>
+  <section class="x-sec x-why">
+    <div class="wrap">
+      <div class="x-head x-center reveal" data-controller="reveal">
+        <p class="x-eyebrow">Why Pratibha Fashions</p>
+        <h2 class="x-title">Made with care.<br>Delivered with <span class="x-grad">pride.</span></h2>
+      </div>
+      <div class="x-why-grid reveal" data-controller="reveal">
+        <div><h3>Designer-led</h3><p>Founded by Pratibha Yadav, with 10+ years and 20 awards in fashion and costume design.</p></div>
+        <div><h3>Sample first</h3><p>You approve the sample, and bulk production matches it.</p></div>
+        <div><h3>In-house, end to end</h3><p>Pattern, cutting, stitching, embroidery and finishing under one roof.</p></div>
+        <div><h3>Every size, every age</h3><p>Graded size sets for children and adults, with custom measurements on request.</p></div>
+        <div><h3>Local and reachable</h3><p>Based in Bhopal: visit the studio, see the work, meet the people making it.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <%# ---------- Gallery ---------- %>
+  <section id="showcase" class="x-sec x-gallery">
+    <div class="wrap">
+      <div class="x-head x-center reveal" data-controller="reveal">
+        <p class="x-eyebrow">Our work</p>
+        <h2 class="x-title">Made in our studio.</h2>
+      </div>
+      <div class="x-gallery-grid reveal" data-controller="reveal">
+        <% [
+          ["costume-stage.jpg", "National costume"],
+          ["runway.jpg", "Runway opener"],
+          ["lehenga.jpg", "Designer lehenga"],
+          ["costume-pair.jpg", "Peacock costume"],
+          ["award-stage.jpg", "Design award"],
+          ["studio-sewing.jpg", "Production floor"]
+        ].each do |img, cap| %>
+          <figure>
+            <%= image_tag img, alt: cap, loading: "lazy" %>
+            <figcaption><%= cap %></figcaption>
+          </figure>
+        <% end %>
+      </div>
+    </div>
+  </section>
+
+  <%# ---------- Clients ---------- %>
+  <section class="x-sec x-clients">
+    <div class="wrap x-center reveal" data-controller="reveal">
+      <p class="x-eyebrow">Trusted by</p>
+      <p class="x-client-line">
+        Schools &amp; colleges <i>·</i> Government departments <i>·</i> Hospitals <i>·</i> Hotels &amp; restaurants <i>·</i>
+        Corporate offices <i>·</i> Dance &amp; theatre groups <i>·</i> Event organisers <i>·</i> Brides &amp; families
+      </p>
+    </div>
+  </section>
+
+  <%# ---------- Course + careers ---------- %>
+  <section class="x-sec x-duo">
+    <div class="wrap x-duo-grid">
+      <a class="x-duo-card is-dark reveal" data-controller="reveal" href="<%= course_path %>">
+        <p class="x-eyebrow">Learn with us</p>
+        <h3>Fashion designing course.</h3>
+        <p>Pattern making to professional finishing, taught hands-on by Pratibha Yadav in small batches.</p>
+        <span class="x-more">View course &amp; register <span>›</span></span>
+      </a>
+      <a class="x-duo-card reveal" data-controller="reveal" href="<%= careers_path %>">
+        <p class="x-eyebrow">Work with us</p>
+        <h3>Careers.</h3>
+        <p>Tailors, master cutters, pattern makers, embroidery karigars, finishing and packing staff.</p>
+        <span class="x-more">See openings &amp; apply <span>›</span></span>
+      </a>
+    </div>
+  </section>
+
+  <%# ---------- Contact / quote ---------- %>
+  <section id="contact" class="x-sec x-contact">
+    <div class="wrap">
+      <div class="x-head x-center reveal" data-controller="reveal">
+        <p class="x-eyebrow">Get a quote</p>
+        <h2 class="x-title">Tell us what you need.</h2>
+        <p class="x-sub">Share the garment, quantity and deadline. We'll reply on WhatsApp or a call with samples, pricing and a delivery plan.</p>
+      </div>
+
+      <div class="x-contact-grid">
+        <div class="x-contact-lines reveal" data-controller="reveal">
+          <a href="tel:8839164902"><span>Call</span>88391 64902</a>
+          <a href="https://wa.me/918839164902"><span>WhatsApp</span>88391 64902</a>
+          <a href="https://instagram.com/pratibha_fashions"><span>Instagram</span>@pratibha_fashions</a>
+          <div><span>Studio</span>Bhopal, Madhya Pradesh</div>
+        </div>
+
+        <form class="x-quote reveal" data-controller="reveal enquiry" data-action="submit->enquiry#send">
+          <label>Your name / organisation
+            <input type="text" data-enquiry-target="name" placeholder="e.g. Govt. Higher Secondary School" required>
+          </label>
+          <label>What do you need?
+            <select data-enquiry-target="service">
+              <option>School uniform tender</option>
+              <option>Government / institutional tender</option>
+              <option>Corporate or hospitality uniforms</option>
+              <option>Stage / dance / theatre costumes</option>
+              <option>Designer or bridal wear</option>
+              <option>Something else</option>
+            </select>
+          </label>
+          <div class="x-quote-row">
+            <label>Approx. quantity
+              <input type="text" data-enquiry-target="qty" placeholder="e.g. 1,200 sets">
+            </label>
+            <label>Needed by
+              <input type="text" data-enquiry-target="date" placeholder="e.g. 15 June">
+            </label>
+          </div>
+          <label>Details
+            <textarea rows="3" data-enquiry-target="details" placeholder="Fabric, colours, sizes, delivery location…"></textarea>
+          </label>
+          <button class="btn" type="submit">Send on WhatsApp</button>
+          <p class="x-quote-note">Opens WhatsApp with your enquiry filled in. Nothing is stored on this site.</p>
+        </form>
+      </div>
+    </div>
+  </section>
+</main>
+
 <%= render "pages/footer" %>

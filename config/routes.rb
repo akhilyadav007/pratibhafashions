@@ -4,13 +4,17 @@ Rails.application.routes.draw do
   get "up" => "rails/health#show", as: :rails_health_check
 
   root "pages#home"
+  get "/sitemap.xml", to: "sitemaps#show", defaults: { format: :xml }, as: :sitemap
+  get "/course", to: "pages#course", as: :course
 
   get "/receipts/all/:token", to: "receipts#all", as: :all_receipts, constraints: { token: /[^\/]+/ }
   get "/receipts/:receipt", to: "receipts#show", as: :receipt, constraints: { receipt: /PFD-[A-Z0-9]+/ }
 
-  get "/work-with-us", to: "staff_applications#new", as: :work_with_us
-  post "/work-with-us", to: "staff_applications#create"
-  get "/work-with-us/thanks", to: "staff_applications#thanks", as: :work_with_us_thanks
+  get "/careers", to: "staff_applications#new", as: :careers
+  post "/careers", to: "staff_applications#create"
+  get "/careers/thanks", to: "staff_applications#thanks", as: :careers_thanks
+  get "/work-with-us", to: "pages#work_with_us", as: :work_with_us
+  get "/investors", to: "pages#investors", as: :investors
 
   namespace :api do
     resources :registrations, only: [ :create ]

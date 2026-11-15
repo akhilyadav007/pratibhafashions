@@ -16,13 +16,13 @@ class StaffApplicationsController < ApplicationController
     # success without saving anything, so the bot doesn't learn to
     # look for a different tell.
     if params[:nickname].present?
-      return redirect_to work_with_us_thanks_path
+      return redirect_to careers_thanks_path
     end
 
     @staff_application = StaffApplication.new(staff_application_params)
     if @staff_application.save
       StaffApplicationMailer.new_application(@staff_application).deliver_later
-      redirect_to work_with_us_thanks_path
+      redirect_to careers_thanks_path
     else
       render :new, status: :unprocessable_entity
     end

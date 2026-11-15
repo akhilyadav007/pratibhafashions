@@ -9,8 +9,12 @@ Rails.application.configure do
   # Do not eager load code on boot.
   config.eager_load = false
 
-  # Show full error reports.
-  config.consider_all_requests_local = true
+  # Show full error reports - except during a client demo over a tunnel
+  # (DEMO=1 bin/rails server), so visitors get plain error pages, not code.
+  config.consider_all_requests_local = ENV["DEMO"].blank?
+
+  # Allow ngrok tunnel URLs so the local site can be shown to someone remotely.
+  config.hosts << ".ngrok-free.app" << ".ngrok-free.dev" << ".ngrok.app" << ".ngrok.dev"
 
   # Enable server timing.
   config.server_timing = true

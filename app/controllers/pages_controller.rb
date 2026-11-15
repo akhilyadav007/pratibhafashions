@@ -1,5 +1,18 @@
 class PagesController < ApplicationController
+  # Company landing page: manufacturing, tenders, costumes, training.
   def home
+  end
+
+  # Partnerships: suppliers, contract manufacturing, institutions, designers.
+  def work_with_us
+  end
+
+  # Investor relations.
+  def investors
+  end
+
+  # The fashion-designing course landing page with registration.
+  def course
     @batch = Batch.active.first
     # Falls back to the standard fee/booking split if there's ever no
     # active batch, so the landing page's price text still renders

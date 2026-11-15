@@ -1,8 +1,27 @@
 require "test_helper"
 
 class PagesControllerTest < ActionDispatch::IntegrationTest
-  test "home renders every section" do
+  test "the company home page renders its sections and links to the course and careers" do
     get root_path
+    assert_response :success
+    assert_select "#services"
+    assert_select "#tenders"
+    assert_select "#contact"
+    assert_select "canvas", count: 0 # no background animation
+    assert_select "a[href=?]", course_path
+    assert_select "a[href=?]", careers_path
+  end
+
+  test "the nav drops studio/designer/work and calls the staff form Careers" do
+    get root_path
+    assert_select "header.nav nav a[href*=studio]", count: 0
+    assert_select "header.nav nav a[href*=designer]", count: 0
+    assert_select "header.nav nav a[href$='#work']", count: 0
+    assert_select "header.nav nav a[href=?]", careers_path, text: "Careers"
+  end
+
+  test "course page renders every section" do
+    get course_path
     assert_response :success
     assert_select "#course"
     assert_select "#studio"
@@ -11,8 +30,48 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     assert_select "#register"
   end
 
-  test "the booked step has a receipt download link and the updated receipt wording" do
+  test "work with us is a partnerships page that also points job seekers to careers" do
+    get work_with_us_path
+    assert_response :success
+    assert_select "h1", /something together/
+    assert_select "[data-controller~=enquiry]"
+    assert_select "a[href=?]", careers_path, minimum: 1
+  end
+
+  test "investors page renders with an enquiry form and a disclaimer" do
+    get investors_path
+    assert_response :success
+    assert_select "h1", /designer-led house/
+    assert_select "#investor-form [data-controller~=enquiry]"
+    assert_match "not an offer or solicitation", response.body
+  end
+
+  test "the receipts link is only in the course nav, not on company pages" do
     get root_path
+    assert_select "header.nav a[href=?]", my_receipts_path, count: 0
+    get course_path
+    assert_select "header.nav nav a[href=?]", my_receipts_path
+  end
+
+  test "home shows the company line, the new headline and Pratibha's bio" do
+    get root_path
+    assert_select ".x-eyebrow", "The Company"
+    assert_select ".x-brandname", "Pratibha Fashions"
+    assert_select "h1", /The company of Manufacturing & Fashion designing skill classes/
+    assert_select "#designer", /40/
+    assert_match "celebrity styling", response.body
+  end
+
+  test "the nav links to work with us and investors on every page" do
+    [ root_path, course_path, careers_path ].each do |path|
+      get path
+      assert_select "header.nav nav a[href=?]", work_with_us_path, text: "Work with us"
+      assert_select "header.nav nav a[href=?]", investors_path, text: "Investors"
+    end
+  end
+
+  test "the booked step has a receipt download link and the updated receipt wording" do
+    get course_path
 
     assert_select "a[data-registration-target=receiptLink][download]"
     assert_match "aapke WhatsApp ya email par aa jayegi", response.body
@@ -21,7 +80,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
   test "prices shown on the page come from the active batch, not a hardcoded amount" do
     batches(:november).update!(fees_paise: 1_500_000, booking_paise: 400_000)
 
-    get root_path
+    get course_path
 
     assert_response :success
     assert_match "₹15,000", response.body
@@ -36,7 +95,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "returning students can find receipts from the nav, the registration section and the booked step" do
-    get root_path
+    get course_path
 
     assert_select "header.nav nav a[href=?]", my_receipts_path, text: "Download my payment receipts"
     assert_select "#register a[href=?]", my_receipts_path, minimum: 3 # step 1, step 3, aside

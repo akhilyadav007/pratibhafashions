@@ -1,0 +1,15 @@
+{
+  "name": "Pratibha Fashions",
+  "short_name": "Pratibha",
+  "description": "Manufacturing & Fashion Designing Classes, Bhopal",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#ffffff",
+  "background_color": "#ffffff",
+  "icons": [
+    { "src": "/icon-192.png", "type": "image/png", "sizes": "192x192" },
+    { "src": "/icon.png", "type": "image/png", "sizes": "512x512" },
+    { "src": "/icon.png", "type": "image/png", "sizes": "512x512", "purpose": "maskable" }
+  ]
+}

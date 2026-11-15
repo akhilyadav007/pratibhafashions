@@ -1,16 +1,18 @@
-<% content_for :title, "Work with us — Pratibha Fashions" %>
+<% content_for :title, "Careers — Tailor, Master Cutter & Designer Jobs in Bhopal | Pratibha Fashions" %>
+<% content_for :description, "Jobs at Pratibha Fashions, Bhopal: tailors, master cutters, pattern makers, embroidery karigars, fitting assistants, assistant designers and instructors. Apply online." %>
 
 <%= render "pages/nav" %>
 
 <section class="fab-linen">
   <div class="wrap">
     <div class="sec-head">
+      <p class="eyebrow" style="color:var(--gold)">CAREERS</p>
       <h2>Hamare saath kaam kariye</h2>
-      <p>Bilkul beginner ho ya tailor, master cutter, pattern maker, embroidery karigar, fitting assistant, assistant designer, boutique help, instructor ya social media help — Pratibha Fashions studio ke liye hiring khuli hai. Apni details bhariye, hum call ya WhatsApp karenge.</p>
+      <p>Bilkul beginner ho ya tailor, master cutter, pattern maker, embroidery karigar, fitting assistant, assistant designer, boutique help, instructor ya social media help — Pratibha Fashions studio aur manufacturing unit ke liye hiring khuli hai. Apni details bhariye, hum call ya WhatsApp karenge.</p>
     </div>
 
     <p class="fineprint" style="text-align:left;margin:-8px 0 32px">
-      Course join karna hai? <%= link_to "Registration yahan hai", root_path(anchor: "register") %>.
+      Course join karna hai? <%= link_to "Registration yahan hai", course_path(anchor: "register") %>.
     </p>
 
     <div class="reg-grid">
@@ -24,7 +26,7 @@
           <p class="err show"><%= @staff_application.errors.full_messages.join(", ") %></p>
         <% end %>
 
-        <%= form_with model: @staff_application, url: work_with_us_path do |f| %>
+        <%= form_with model: @staff_application, url: careers_path do |f| %>
           <div class="field">
             <%= f.label :name, "Full name" %>
             <%= f.text_field :name, placeholder: "Aapka poora naam" %>

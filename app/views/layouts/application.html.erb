@@ -1,20 +1,17 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en-IN">
   <head>
     <meta charset="utf-8">
-    <title><%= content_for(:title) || "Pratibha Fashions — #{@duration_months || 3} Month Course with Pratibha Yadav" %></title>
+    <title><%= page_title %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="application-name" content="Pratibha">
+    <meta name="application-name" content="Pratibha Fashions">
     <meta name="mobile-web-app-capable" content="yes">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
+    <%= render "layouts/seo" %>
     <%= yield :head %>
-
-    <link rel="icon" href="/icon.png" type="image/png">
-    <link rel="icon" href="/icon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="/icon.png">
 
     <%= stylesheet_link_tag "styles", "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
@@ -22,7 +19,7 @@
 
   <body>
     <% if current_admin && SiteSetting.current.maintenance_mode? %>
-      <div style="background:#C08A3E;color:#2C0711;text-align:center;padding:8px 12px;font:600 13px system-ui,sans-serif">
+      <div style="background:#E8197C;color:#fff;text-align:center;padding:8px 12px;font:600 13px system-ui,sans-serif">
         Maintenance mode is ON — visitors see the maintenance page; you see the real site because you're signed in as admin.
       </div>
     <% end %>

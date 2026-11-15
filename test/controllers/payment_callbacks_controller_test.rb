@@ -15,7 +15,7 @@ class PaymentCallbacksControllerTest < ActionDispatch::IntegrationTest
       end
     end
 
-    assert_redirected_to "#{root_path}?paid_receipt=#{registration.receipt}#register"
+    assert_redirected_to "#{course_path}?paid_receipt=#{registration.receipt}#register"
     assert registration.reload.paid?
   end
 
@@ -25,7 +25,7 @@ class PaymentCallbacksControllerTest < ActionDispatch::IntegrationTest
 
     get registration_payment_callback_path(registration)
 
-    assert_redirected_to "#{root_path}?payment_failed=1#register"
+    assert_redirected_to "#{course_path}?payment_failed=1#register"
     assert_not registration.reload.paid?
   end
 
@@ -40,13 +40,13 @@ class PaymentCallbacksControllerTest < ActionDispatch::IntegrationTest
       }
     end
 
-    assert_redirected_to "#{root_path}?payment_failed=1#register"
+    assert_redirected_to "#{course_path}?payment_failed=1#register"
     assert registration.reload.failed?
   end
 
   test "an unknown registration id redirects to payment_failed instead of erroring" do
     get registration_payment_callback_path(999_999_999), params: { razorpay_payment_id: "pay_x" }
-    assert_redirected_to "#{root_path}?payment_failed=1#register"
+    assert_redirected_to "#{course_path}?payment_failed=1#register"
   end
 
   test "THE CRITICAL CASE: a payment is still recorded even while the site is in maintenance mode or locked" do

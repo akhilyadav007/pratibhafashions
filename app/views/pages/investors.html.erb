@@ -1,0 +1,134 @@
+<% content_for :title, "Investors — Pratibha Fashions, Bhopal" %>
+<% content_for :description, "Investor relations at Pratibha Fashions, Bhopal: a designer-led garment manufacturing house for tenders, institutional uniforms, costumes, couture and fashion training." %>
+<% content_for :head do %>
+  <%= stylesheet_link_tag "home", "data-turbo-track": "reload" %>
+<% end %>
+
+<%= render "pages/nav", cta: :quote %>
+
+<main class="home">
+  <section class="x-hero x-page-hero">
+    <div class="wrap x-center">
+      <p class="x-eyebrow">Investors</p>
+      <h1 class="x-display">Grow with a<br><span class="x-grad">designer-led house.</span></h1>
+      <p class="x-sub">Pratibha Fashions is growing from a designer studio into a full garment manufacturing house. We welcome conversations with investors who want to build it with us.</p>
+      <div class="x-links">
+        <a class="btn" href="#investor-form">Request a meeting</a>
+        <a class="x-more" href="#opportunity">See the opportunity <span>›</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section id="opportunity" class="x-sec x-why">
+    <div class="wrap">
+      <div class="x-head x-center reveal" data-controller="reveal">
+        <p class="x-eyebrow">The opportunity</p>
+        <h2 class="x-title">Built on demand<br>that <span class="x-grad">comes back every year.</span></h2>
+      </div>
+      <div class="x-cards-3 reveal" data-controller="reveal">
+        <div class="x-card">
+          <p class="x-tile-kicker">Recurring demand</p>
+          <h3>Uniforms are needed every year</h3>
+          <p>Schools, departments, hospitals and hotels re-order uniforms season after season, which gives institutional supply a steady, repeatable base.</p>
+        </div>
+        <div class="x-card">
+          <p class="x-tile-kicker">Diversified</p>
+          <h3>Several revenue lines, one team</h3>
+          <p>Tender manufacturing, institutional uniforms, costumes, designer wear and fashion training share the same skills, machines and people.</p>
+        </div>
+        <div class="x-card">
+          <p class="x-tile-kicker">Quality</p>
+          <h3>A designer's standard at scale</h3>
+          <p>Led by an award-winning designer, with sample-first production that holds quality from one piece to thousands.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="x-sec x-numbers">
+    <div class="wrap">
+      <div class="x-head x-center reveal" data-controller="reveal">
+        <p class="x-eyebrow">At a glance</p>
+        <h2 class="x-title">Pratibha Fashions today.</h2>
+      </div>
+      <div class="x-numbers-grid reveal" data-controller="reveal">
+        <div><b class="x-grad">10+</b><span>Years in design</span></div>
+        <div><b class="x-grad">20</b><span>Design awards</span></div>
+        <div><b class="x-grad">6</b><span>Product lines</span></div>
+        <div><b class="x-grad">1</b><span>Roof, design to delivery</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="x-sec x-dark">
+    <div class="wrap">
+      <div class="x-head x-center reveal" data-controller="reveal">
+        <p class="x-eyebrow">Where we're going</p>
+        <h2 class="x-title">Our growth<br><span class="x-grad">priorities.</span></h2>
+      </div>
+      <ol class="x-steps x-steps-4 reveal" data-controller="reveal">
+        <% [
+          ["Capacity", "Expand the production floor with more machines and skilled karigars to take on larger orders."],
+          ["Tenders", "Bid for more government and institutional supply across Madhya Pradesh."],
+          ["Label", "Grow Pratibha Fashions' own designer, bridal and costume collections."],
+          ["Training", "Scale the fashion training programme and build a pipeline of skilled talent."]
+        ].each_with_index do |(t, d), n| %>
+          <li>
+            <span class="x-step-no"><%= n + 1 %></span>
+            <h3><%= t %></h3>
+            <p><%= d %></p>
+          </li>
+        <% end %>
+      </ol>
+    </div>
+  </section>
+
+  <section class="x-sec x-founder">
+    <div class="wrap x-founder-grid">
+      <figure class="x-founder-img reveal" data-controller="reveal">
+        <%= image_tag "portrait-pink.jpg", alt: "Pratibha Yadav, founder", loading: "lazy" %>
+      </figure>
+      <div class="reveal" data-controller="reveal">
+        <p class="x-eyebrow">Leadership</p>
+        <h2 class="x-title">Pratibha Yadav</h2>
+        <p class="x-founder-role">Founder &amp; lead designer</p>
+        <p class="x-founder-bio">A fashion and costume designer with more than ten years of experience and twenty design awards. Pratibha leads design, quality and the studio team herself, and has built Pratibha Fashions around one idea: every order deserves a designer's eye.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="investor-form" class="x-sec x-contact">
+    <div class="wrap">
+      <div class="x-head x-center reveal" data-controller="reveal">
+        <p class="x-eyebrow">Investor enquiries</p>
+        <h2 class="x-title">Let's talk.</h2>
+        <p class="x-sub">Tell us a little about yourself and we'll set up a meeting with Pratibha.</p>
+      </div>
+      <form class="x-quote x-form-narrow reveal" data-controller="reveal enquiry" data-action="submit->enquiry#send"
+            data-enquiry-intro-value="Namaste Pratibha Fashions, I'm interested in investing / partnering." data-enquiry-topic-value="Interest">
+        <label>Your name / organisation
+          <input type="text" data-enquiry-target="name" placeholder="Full name and firm, if any" required>
+        </label>
+        <label>Phone or email
+          <input type="text" data-enquiry-target="contact" placeholder="So we can get back to you" required>
+        </label>
+        <label>What are you interested in?
+          <select data-enquiry-target="service">
+            <option>Equity investment</option>
+            <option>Debt / working capital</option>
+            <option>Strategic partnership</option>
+            <option>Just exploring</option>
+          </select>
+        </label>
+        <label>Message
+          <textarea rows="4" data-enquiry-target="details" placeholder="Anything you'd like us to know"></textarea>
+        </label>
+        <button class="btn" type="submit">Send on WhatsApp</button>
+        <p class="x-quote-note">Opens WhatsApp with your message filled in. Nothing is stored on this site.</p>
+      </form>
+      <p class="x-disclaimer">This page is for information only and is not an offer or solicitation to buy or sell any securities.</p>
+    </div>
+  </section>
+</main>
+
+<%= render "pages/footer" %>

@@ -16,13 +16,13 @@ class Admin::ClassSlotsControllerTest < ActionDispatch::IntegrationTest
   test "toggling a timing shows or hides it on the public registration form" do
     sign_in_as admin_users(:pratibha)
 
-    get root_path
+    get course_path
     assert_select "#t option", count: 1
 
     patch admin_class_slot_path(class_slots(:afternoon))
     assert class_slots(:afternoon).reload.active?
 
-    get root_path
+    get course_path
     assert_select "#t option", count: 2
 
     patch admin_class_slot_path(class_slots(:afternoon))

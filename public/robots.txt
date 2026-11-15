@@ -1,1 +1,11 @@
-# See https://www.robotstxt.org/robotstxt.html for documentation on how to use the robots.txt file
+# https://www.robotstxt.org/robotstxt.html
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /api/
+Disallow: /payment-callback/
+Disallow: /receipts/
+Disallow: /webhooks/
+Disallow: /careers/thanks
+
+Sitemap: https://pratibhafashions.in/sitemap.xml

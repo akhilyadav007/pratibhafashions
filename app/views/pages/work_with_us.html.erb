@@ -1,0 +1,122 @@
+<% content_for :title, "Work with us — Suppliers, Contract Manufacturing & Partnerships | Pratibha Fashions" %>
+<% content_for :description, "Partner with Pratibha Fashions, Bhopal: fabric and trim suppliers, contract garment manufacturing for brands, institutional uniform supply, designer collaborations and training partnerships." %>
+<% content_for :head do %>
+  <%= stylesheet_link_tag "home", "data-turbo-track": "reload" %>
+<% end %>
+
+<%= render "pages/nav", cta: :quote %>
+
+<main class="home">
+  <section class="x-hero x-page-hero">
+    <div class="wrap x-center">
+      <p class="x-eyebrow">Work with us</p>
+      <h1 class="x-display">Let's make<br><span class="x-grad">something together.</span></h1>
+      <p class="x-sub">We partner with suppliers, brands, institutions and creative people who care about quality as much as we do.</p>
+      <div class="x-links">
+        <a class="btn" href="#partner-form">Start a conversation</a>
+        <a class="x-more" href="<%= careers_path %>">Looking for a job? See careers <span>›</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="x-sec x-why">
+    <div class="wrap">
+      <div class="x-head x-center reveal" data-controller="reveal">
+        <p class="x-eyebrow">Ways to partner</p>
+        <h2 class="x-title">Five ways to <span class="x-grad">work with us.</span></h2>
+      </div>
+      <div class="x-cards-3 reveal" data-controller="reveal">
+        <div class="x-card">
+          <p class="x-tile-kicker">Suppliers</p>
+          <h3>Fabric, trims &amp; packaging</h3>
+          <p>We buy suiting, shirting, knits, linings, buttons, zips, labels and packaging for bulk orders. Reliable quality and on-time supply matter most to us.</p>
+        </div>
+        <div class="x-card">
+          <p class="x-tile-kicker">Brands &amp; boutiques</p>
+          <h3>Contract manufacturing</h3>
+          <p>Send us your designs and tech packs. We handle sampling, cutting, stitching, finishing and packing at the quantity you need.</p>
+        </div>
+        <div class="x-card">
+          <p class="x-tile-kicker">Institutions</p>
+          <h3>Schools, colleges &amp; departments</h3>
+          <p>Long-term uniform and textile supply for institutions, with fixed specifications and consistent sizing year after year.</p>
+        </div>
+        <div class="x-card">
+          <p class="x-tile-kicker">Creative</p>
+          <h3>Designers, stylists &amp; event teams</h3>
+          <p>Collaborations on collections, fashion shows, stage productions and costume projects, from first sketch to final fitting.</p>
+        </div>
+        <div class="x-card">
+          <p class="x-tile-kicker">Skills</p>
+          <h3>Training partners</h3>
+          <p>Colleges, NGOs and skill-development programmes can partner with us for fashion and tailoring training batches.</p>
+        </div>
+        <a class="x-card x-card-dark" href="<%= careers_path %>">
+          <p class="x-tile-kicker">Jobs</p>
+          <h3>Want to join the team?</h3>
+          <p>Tailors, master cutters, pattern makers, karigars and more. Apply on our careers page.</p>
+          <span class="x-more">See careers <span>›</span></span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="x-sec x-dark">
+    <div class="wrap">
+      <div class="x-head x-center reveal" data-controller="reveal">
+        <p class="x-eyebrow">How it works</p>
+        <h2 class="x-title">Simple from the<br><span class="x-grad">first call.</span></h2>
+      </div>
+      <ol class="x-steps x-steps-4 reveal" data-controller="reveal">
+        <% [
+          ["Talk", "Tell us what you offer or need, on WhatsApp or a call."],
+          ["Sample", "We exchange samples and agree on quality, pricing and timelines."],
+          ["Agree", "Clear terms in writing, so both sides know what to expect."],
+          ["Grow", "Start with a first order and build a long-term partnership."]
+        ].each_with_index do |(t, d), n| %>
+          <li>
+            <span class="x-step-no"><%= n + 1 %></span>
+            <h3><%= t %></h3>
+            <p><%= d %></p>
+          </li>
+        <% end %>
+      </ol>
+    </div>
+  </section>
+
+  <section id="partner-form" class="x-sec x-contact">
+    <div class="wrap">
+      <div class="x-head x-center reveal" data-controller="reveal">
+        <p class="x-eyebrow">Start a conversation</p>
+        <h2 class="x-title">Tell us about you.</h2>
+        <p class="x-sub">We usually reply on WhatsApp within a working day.</p>
+      </div>
+      <form class="x-quote x-form-narrow reveal" data-controller="reveal enquiry" data-action="submit->enquiry#send"
+            data-enquiry-intro-value="Namaste Pratibha Fashions, I'd like to work with you." data-enquiry-topic-value="Partnership type">
+        <label>Your name / company
+          <input type="text" data-enquiry-target="name" placeholder="e.g. Sharma Textiles, Indore" required>
+        </label>
+        <label>How would you like to work with us?
+          <select data-enquiry-target="service">
+            <option>Supplier (fabric, trims, packaging)</option>
+            <option>Contract manufacturing for my brand</option>
+            <option>Institutional supply</option>
+            <option>Designer / stylist / event collaboration</option>
+            <option>Training partnership</option>
+            <option>Something else</option>
+          </select>
+        </label>
+        <label>Phone or email
+          <input type="text" data-enquiry-target="contact" placeholder="So we can get back to you">
+        </label>
+        <label>Tell us more
+          <textarea rows="4" data-enquiry-target="details" placeholder="What you offer or need, quantities, location…"></textarea>
+        </label>
+        <button class="btn" type="submit">Send on WhatsApp</button>
+        <p class="x-quote-note">Opens WhatsApp with your message filled in. Nothing is stored on this site.</p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<%= render "pages/footer" %>

@@ -27,13 +27,13 @@ class PaymentCallbacksController < ActionController::Base
         payment_id: params[:razorpay_payment_id],
         signature: params[:razorpay_signature]
       )
-      redirect_to root_path(paid_receipt: registration.receipt, anchor: "register")
+      redirect_to course_path(paid_receipt: registration.receipt, anchor: "register")
     else
-      redirect_to root_path(payment_failed: 1, anchor: "register")
+      redirect_to course_path(payment_failed: 1, anchor: "register")
     end
   rescue ActiveRecord::RecordNotFound, RazorpayPaymentVerification::Failed, Razorpay::Error => e
     Rails.logger.error("[Razorpay] registration callback failed: #{e.class} #{e.message}")
-    redirect_to root_path(payment_failed: 1, anchor: "register")
+    redirect_to course_path(payment_failed: 1, anchor: "register")
   end
 
   def balance

@@ -48,7 +48,7 @@ class Admin::SiteSettingsControllerTest < ActionDispatch::IntegrationTest
     assert_response :service_unavailable
 
     sign_in_as admin_users(:pratibha)
-    get root_path
+    get course_path
     assert_response :success
     assert_select "#register"
     assert_match "Maintenance mode is ON", response.body

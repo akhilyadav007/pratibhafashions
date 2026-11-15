@@ -101,11 +101,11 @@ class Admin::BatchesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "the public page follows the active batch" do
-    get root_path
+    get course_path
     assert_match "November 2026", response.body
 
     batches(:archived).activate!
-    get root_path
+    get course_path
     assert_match "Old Batch", response.body
     assert_match "₹5,000", response.body
   end
@@ -139,7 +139,7 @@ class Admin::BatchesControllerTest < ActionDispatch::IntegrationTest
   test "the public page shows the batch's duration and start date" do
     @batch.update!(duration_months: 4, starts_on: Date.new(2027, 1, 5))
 
-    get root_path
+    get course_path
 
     assert_match "four months.", response.body
     assert_match "4 Months", response.body
