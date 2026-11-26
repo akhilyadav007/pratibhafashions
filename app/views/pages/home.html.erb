@@ -25,7 +25,9 @@
         "logo" => "#{ApplicationHelper::SITE_URL}/icon.png",
         "image" => "#{ApplicationHelper::SITE_URL}/og-image.jpg",
         "telephone" => "+91-8839164902",
-        "address" => { "@type" => "PostalAddress", "addressLocality" => "Bhopal", "addressRegion" => "Madhya Pradesh", "addressCountry" => "IN" },
+        "address" => studio_postal_address,
+        "geo" => studio_geo,
+        "hasMap" => ApplicationHelper::STUDIO_MAP_URL,
         "areaServed" => "Madhya Pradesh, India",
         "sameAs" => ["https://instagram.com/pratibha_fashions"],
         "founder" => { "@id" => "#{ApplicationHelper::SITE_URL}/#pratibha-yadav" },
@@ -282,7 +284,7 @@
           <a href="tel:8839164902"><span>Call</span>88391 64902</a>
           <a href="https://wa.me/918839164902"><span>WhatsApp</span>88391 64902</a>
           <a href="https://instagram.com/pratibha_fashions"><span>Instagram</span>@pratibha_fashions</a>
-          <div><span>Studio</span>Bhopal, Madhya Pradesh</div>
+          <a href="<%= ApplicationHelper::STUDIO_MAP_URL %>" target="_blank" rel="noopener" class="x-contact-address"><span>Studio</span><%= safe_join(studio_address_lines, tag.br) %></a>
         </div>
 
         <form class="x-quote reveal" data-controller="reveal enquiry" data-action="submit->enquiry#send">
@@ -313,6 +315,30 @@
           <button class="btn" type="submit">Send on WhatsApp</button>
           <p class="x-quote-note">Opens WhatsApp with your enquiry filled in. Nothing is stored on this site.</p>
         </form>
+      </div>
+    </div>
+  </section>
+
+  <%# ---------- Visit the studio: map ---------- %>
+  <section id="visit" class="x-sec x-visit">
+    <div class="wrap">
+      <div class="x-head x-center reveal" data-controller="reveal">
+        <p class="x-eyebrow">Visit the studio</p>
+        <h2 class="x-title">Come and see <span class="x-grad">the work.</span></h2>
+      </div>
+      <div class="x-visit-grid reveal" data-controller="reveal">
+        <div class="x-visit-card">
+          <p class="x-tile-kicker">Pratibha Fashions</p>
+          <address><%= safe_join(studio_address_lines, tag.br) %></address>
+          <div class="x-visit-actions">
+            <a class="btn" href="<%= ApplicationHelper::STUDIO_DIRECTIONS_URL %>" target="_blank" rel="noopener">Get directions</a>
+            <a class="x-more" href="tel:8839164902">Call before you visit <span>›</span></a>
+          </div>
+        </div>
+        <div class="x-visit-map">
+          <iframe src="<%= ApplicationHelper::STUDIO_EMBED_URL %>" title="Map: Pratibha Fashions studio, Sadana Tower, MP Nagar, Bhopal"
+                  loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+        </div>
       </div>
     </div>
   </section>

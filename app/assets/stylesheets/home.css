@@ -183,6 +183,17 @@ a.x-card:hover{transform:scale(1.015)}
   .x-card{padding:32px 26px}
 }
 
+/* ---------------- VISIT THE STUDIO ---------------- */
+.x-contact-lines .x-contact-address{font-size:17px;line-height:1.45;font-weight:500}
+.x-visit{background:#fff}
+.x-visit-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:20px;align-items:stretch}
+.x-visit-card{background:var(--soft);border-radius:28px;padding:44px 40px;display:flex;flex-direction:column}
+.x-visit-card address{font-style:normal;font-size:clamp(22px,2.2vw,28px);font-weight:600;line-height:1.35;letter-spacing:-.015em;margin:0 0 34px}
+.x-visit-actions{margin-top:auto;display:flex;flex-wrap:wrap;gap:22px;align-items:center}
+.x-visit-map{border-radius:28px;overflow:hidden;min-height:420px;background:var(--soft)}
+.x-visit-map iframe{display:block;width:100%;height:100%;min-height:420px;border:0}
+@media(max-width:740px){.x-visit-grid{grid-template-columns:1fr}.x-visit-card{padding:32px 26px}.x-visit-map,.x-visit-map iframe{min-height:320px}}
+
 /* reveal: a calm fade-up */
 .home .reveal{transition:opacity 1s cubic-bezier(.2,.8,.2,1),transform 1s cubic-bezier(.2,.8,.2,1)}
 

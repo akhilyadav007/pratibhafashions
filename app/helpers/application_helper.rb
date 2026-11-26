@@ -4,6 +4,41 @@ module ApplicationHelper
   # tunnel or localhost, so search engines only ever index one copy.
   SITE_URL = "https://pratibhafashions.in".freeze
 
+  # The studio. Shown on the home page, footer and course page, and given
+  # to search engines as structured data.
+  STUDIO = {
+    building: "Sadana Tower, 3rd Floor",
+    street: "Plot 2, Zone II, MP Nagar",
+    landmark: "Near Board Office Square",
+    city: "Bhopal",
+    region: "Madhya Pradesh",
+    postcode: "462011",
+    lat: 23.2314167,
+    lng: 77.4332352
+  }.freeze
+  STUDIO_MAP_URL = "https://www.google.com/maps/search/?api=1&query=#{STUDIO[:lat]},#{STUDIO[:lng]}".freeze
+  STUDIO_DIRECTIONS_URL = "https://www.google.com/maps/dir/?api=1&destination=#{STUDIO[:lat]},#{STUDIO[:lng]}".freeze
+  STUDIO_EMBED_URL = "https://maps.google.com/maps?q=#{STUDIO[:lat]},#{STUDIO[:lng]}&z=17&output=embed".freeze
+
+  def studio_address_lines
+    [ STUDIO[:building], STUDIO[:street], STUDIO[:landmark], "#{STUDIO[:city]}, #{STUDIO[:region]} #{STUDIO[:postcode]}" ]
+  end
+
+  def studio_postal_address
+    {
+      "@type" => "PostalAddress",
+      "streetAddress" => "#{STUDIO[:building]}, #{STUDIO[:street]}, #{STUDIO[:landmark]}",
+      "addressLocality" => STUDIO[:city],
+      "addressRegion" => STUDIO[:region],
+      "postalCode" => STUDIO[:postcode],
+      "addressCountry" => "IN"
+    }
+  end
+
+  def studio_geo
+    { "@type" => "GeoCoordinates", "latitude" => STUDIO[:lat], "longitude" => STUDIO[:lng] }
+  end
+
   DEFAULT_TITLE = "Pratibha Fashions — Manufacturing & Fashion Designing Classes".freeze
   DEFAULT_DESCRIPTION = "Pratibha Fashions, Bhopal: garment manufacturing for school uniform and government tenders, " \
                         "costume and designer wear, and fashion designing classes by award-winning designer Pratibha Yadav.".freeze

@@ -101,6 +101,8 @@
             <dd>₹<%= number_with_delimiter(@fees_rupees) %> total. ₹<%= number_with_delimiter(@booking_rupees) %> online abhi seat hold karne ke liye, baaki ₹<%= number_with_delimiter(@balance_rupees) %> pehli class par.</dd>
             <dt>Refund policy</dt>
             <dd>₹<%= number_with_delimiter(@booking_rupees) %> registration amount refundable nahi hai — batch join karein ya na karein, kisi bhi wajah se. Please pakka karke hi register karein.</dd>
+            <dt>Studio address</dt>
+            <dd><%= safe_join(studio_address_lines, ", ") %>. <a href="<%= ApplicationHelper::STUDIO_DIRECTIONS_URL %>" target="_blank" rel="noopener" style="color:inherit">Get directions</a></dd>
             <dt>Timing</dt>
             <dd>Monday to Thursday, week me 4 din class rahegi. Two hours per class — Morning (10 am – 12 pm) ya Afternoon (1 pm – 3 pm) batch.</dd>
             <dt>What to bring</dt>

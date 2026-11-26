@@ -11,6 +11,16 @@ class SeoTest < ActionDispatch::IntegrationTest
     assert_select "html[lang=en-IN]"
   end
 
+  test "the studio address and map are on the home page and in the structured data" do
+    get root_path
+    assert_match "Sadana Tower", response.body
+    assert_select "#visit iframe[src*=?]", "23.2314167,77.4332352"
+    assert_select "#visit a[href*=?]", "maps/dir"
+    assert_select "script[type='application/ld+json']", /"postalCode":"462011"/
+    assert_select "script[type='application/ld+json']", /"GeoCoordinates"/
+    assert_select "footer", /MP Nagar, Bhopal 462011/
+  end
+
   test "favicons point at the Pratibha logo, not the old red dot" do
     get root_path
     assert_select "link[rel=icon][href='/favicon.ico']"
