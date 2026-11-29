@@ -171,7 +171,7 @@ a.x-card:hover{transform:scale(1.015)}
 .x-founder{background:#fff}
 .x-founder-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:80px;align-items:center;max-width:1040px;margin:0 auto}
 .x-founder-img{margin:0}
-.x-founder-img img{width:100%;aspect-ratio:770/1100;object-fit:cover;object-position:center top;border-radius:28px;display:block}
+.x-founder-img img{width:100%;height:auto;aspect-ratio:770/1100;object-fit:cover;object-position:center top;border-radius:28px;display:block}
 .x-founder-role{font-size:19px;color:var(--pk);font-weight:500;margin:12px 0 22px}
 .x-founder-bio{font-size:19px;line-height:1.6;color:var(--muted);margin:0;max-width:44ch}
 @media(max-width:1060px){.x-cards-3{grid-template-columns:1fr 1fr}.x-steps-4{grid-template-columns:1fr 1fr}}
@@ -203,6 +203,12 @@ a.x-card:hover{transform:scale(1.015)}
 .x-person h3{font-size:26px;font-weight:600;letter-spacing:-.02em;margin:0 0 6px}
 .x-person p{margin:0;font-size:16px;color:var(--pk);font-weight:500;overflow-wrap:anywhere}
 @media(max-width:740px){.x-people{grid-template-columns:minmax(0,400px)}}
+
+/* ---------------- TECHNOLOGY PARTNER ---------------- */
+#technology-partner .x-founder-img img{aspect-ratio:4/5}
+.x-skills{list-style:none;padding:0;margin:26px 0 0;display:flex;flex-wrap:wrap;gap:10px}
+.x-skills li{font-size:15px;padding:8px 16px;border-radius:980px;background:var(--soft)}
+.x-profile-links{display:flex;flex-wrap:wrap;gap:18px 26px;align-items:center;margin-top:34px}
 
 /* reveal: a calm fade-up */
 .home .reveal{transition:opacity 1s cubic-bezier(.2,.8,.2,1),transform 1s cubic-bezier(.2,.8,.2,1)}

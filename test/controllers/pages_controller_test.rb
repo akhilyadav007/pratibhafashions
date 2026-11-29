@@ -77,6 +77,13 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "work with us introduces the technology partner" do
+    get work_with_us_path
+    assert_select "#technology-partner h2", "Akhil Yadav."
+    assert_select "#technology-partner img[src*=team-akhil-yadav]"
+    assert_select "#technology-partner a[href=?]", "http://akhilyadav.in/"
+  end
+
   test "investors page lists the investors with their photos" do
     get investors_path
     assert_select "#our-investors .x-person", count: 2
