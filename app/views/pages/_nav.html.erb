@@ -2,28 +2,32 @@
     course: true on course pages (course, pay balance, receipts) adds the receipts link. %>
 <% quote = local_assigns[:cta] == :quote %>
 <% course_nav = local_assigns[:course] %>
-<header class="nav">
+<header class="nav" data-controller="menu">
   <div class="wrap">
     <%= link_to root_path, class: "brand", "aria-label": "Pratibha Fashions — home" do %>
       <%= image_tag "pratibha-icon.png", class: "brand-icon", alt: "" %>
       <div class="brandline">Pratibha<em>Fashions</em></div>
     <% end %>
-    <nav>
+    <nav id="site-menu" data-action="click->menu#close">
       <a href="<%= root_path(anchor: "services") %>">Services</a>
       <a href="<%= root_path(anchor: "tenders") %>">Tenders</a>
-      <a href="<%= course_path %>" class="keep-mobile">Course</a>
+      <a href="<%= course_path %>">Course</a>
       <a href="<%= work_with_us_path %>">Work with us</a>
       <a href="<%= investors_path %>">Investors</a>
-      <a href="<%= careers_path %>" class="staff-link keep-mobile">Careers</a>
+      <a href="<%= careers_path %>" class="staff-link">Careers</a>
       <% if course_nav %>
         <a href="<%= my_receipts_path %>" class="receipts-link">Download my payment receipts</a>
       <% end %>
     </nav>
     <% if quote %>
-      <a class="btn" href="#contact">Get a quote</a>
+      <a class="btn" href="<%= current_page?(root_path) ? "#contact" : root_path(anchor: "contact") %>">Get a quote</a>
     <% else %>
       <a class="btn" href="<%= course_path(anchor: "register") %>">Register now</a>
     <% end %>
+    <button type="button" class="nav-toggle" aria-controls="site-menu" aria-expanded="false" aria-label="Open menu"
+            data-menu-target="button" data-action="menu#toggle">
+      <span></span><span></span><span></span>
+    </button>
   </div>
   <% if course_nav %>
     <a class="receipts-bar" href="<%= my_receipts_path %>">⬇ Download my payment receipts</a>

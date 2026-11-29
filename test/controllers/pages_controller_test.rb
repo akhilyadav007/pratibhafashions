@@ -62,6 +62,30 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     assert_match "celebrity styling", response.body
   end
 
+  test "every nav link is reachable from the phone menu button" do
+    get root_path
+    assert_select "header.nav[data-controller=menu] button.nav-toggle[aria-controls=site-menu][aria-expanded=false]"
+    assert_select "header.nav nav#site-menu a", count: 6
+  end
+
+  test "Get a quote leads to the contact form from every company page" do
+    get root_path
+    assert_select "header.nav a.btn[href='#contact']"
+    [ investors_path, work_with_us_path ].each do |path|
+      get path
+      assert_select "header.nav a.btn[href=?]", root_path(anchor: "contact")
+    end
+  end
+
+  test "investors page lists the investors with their photos" do
+    get investors_path
+    assert_select "#our-investors .x-person", count: 2
+    assert_select "#our-investors h3", "Neetu Tyagi"
+    assert_select "#our-investors h3", "Priya Tiwari"
+    assert_match "Prriyafashionevents", response.body
+    assert_select "#our-investors img[alt='Priya Tiwari'][src*=investor-priya-tiwari]"
+  end
+
   test "the nav links to work with us and investors on every page" do
     [ root_path, course_path, careers_path ].each do |path|
       get path

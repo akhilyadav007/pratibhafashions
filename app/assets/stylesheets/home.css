@@ -194,6 +194,16 @@ a.x-card:hover{transform:scale(1.015)}
 .x-visit-map iframe{display:block;width:100%;height:100%;min-height:420px;border:0}
 @media(max-width:740px){.x-visit-grid{grid-template-columns:1fr}.x-visit-card{padding:32px 26px}.x-visit-map,.x-visit-map iframe{min-height:320px}}
 
+/* ---------------- OUR INVESTORS ---------------- */
+.x-investors{background:#fff}
+.x-people{display:grid;grid-template-columns:repeat(2,minmax(0,400px));justify-content:center;gap:24px}
+.x-person{margin:0;background:var(--soft);border-radius:28px;overflow:hidden;text-align:center}
+.x-person img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;object-position:center top}
+.x-person figcaption{padding:24px 20px 28px}
+.x-person h3{font-size:26px;font-weight:600;letter-spacing:-.02em;margin:0 0 6px}
+.x-person p{margin:0;font-size:16px;color:var(--pk);font-weight:500;overflow-wrap:anywhere}
+@media(max-width:740px){.x-people{grid-template-columns:minmax(0,400px)}}
+
 /* reveal: a calm fade-up */
 .home .reveal{transition:opacity 1s cubic-bezier(.2,.8,.2,1),transform 1s cubic-bezier(.2,.8,.2,1)}
 
