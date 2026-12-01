@@ -1,7 +1,7 @@
 <%# One person: photo (or initials when there's no photo), name and role.
     locals: name, role, photo (optional), wide (optional, for a two-person photo) %>
 <% photo = local_assigns[:photo] %>
-<figure data-controller="tilt3d" class="x-person<%= " x-person-wide" if local_assigns[:wide] %><%= " x-person-nophoto" unless photo %>">
+<figure class="x-person<%= " x-person-wide" if local_assigns[:wide] %><%= " x-person-nophoto" unless photo %>">
   <% if photo %>
     <%= image_tag photo, alt: name, loading: "lazy" %>
   <% else %>

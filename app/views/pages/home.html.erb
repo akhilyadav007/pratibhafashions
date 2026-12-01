@@ -63,15 +63,10 @@
         <a class="x-more" href="#services">Explore our work <span>›</span></a>
       </div>
     </div>
-    <div class="x-hero-stage" data-controller="tilt3d" data-tilt3d-max-value="6">
-      <figure class="x-hero-figure">
-        <%= image_tag "portrait-pink.jpg", alt: "Pratibha Yadav, founder and lead designer, in a gown of her own design", fetchpriority: "high" %>
-        <figcaption>Pratibha Yadav <span>Founder &amp; lead designer</span></figcaption>
-      </figure>
-      <div class="x-badge x-badge-1" aria-hidden="true"><b>20</b><span>Prestigious<br>awards</span></div>
-      <div class="x-badge x-badge-2" aria-hidden="true"><b>40</b><span>Fashion events<br>completed</span></div>
-      <div class="x-badge x-badge-3" aria-hidden="true"><b>10+</b><span>Years of<br>experience</span></div>
-    </div>
+    <figure class="x-hero-figure">
+      <%= image_tag "portrait-pink.jpg", alt: "Pratibha Yadav, founder and lead designer, in a gown of her own design", fetchpriority: "high" %>
+      <figcaption>Pratibha Yadav <span>Founder &amp; lead designer</span></figcaption>
+    </figure>
   </section>
 
   <%# ---------- The designer: Pratibha's bio ---------- %>
@@ -117,7 +112,7 @@
       </div>
 
       <div class="x-bento">
-        <a class="x-tile x-tile-img x-span-2 reveal" data-controller="reveal tilt3d" href="#tenders">
+        <a class="x-tile x-tile-img x-span-2 reveal" data-controller="reveal" href="#tenders">
           <div class="x-tile-copy">
             <h3>Tender manufacturing</h3>
             <p>Bulk garment supply for government departments, municipal bodies and PSUs, made to specification.</p>
@@ -125,31 +120,31 @@
           </div>
           <%= image_tag "studio-machines.jpg", alt: "Stitching on the production floor", loading: "lazy" %>
         </a>
-        <a class="x-tile x-tile-text reveal" data-controller="reveal tilt3d" href="#contact">
+        <a class="x-tile x-tile-text reveal" data-controller="reveal" href="#contact">
           <p class="x-tile-kicker">School uniform tenders</p>
           <p class="x-tile-big">Nursery to<br>senior classes.</p>
           <p>Shirts, trousers, skirts, pinafores, tunics, blazers and house T-shirts in every size.</p>
         </a>
-        <a class="x-tile x-tile-img x-tall reveal" data-controller="reveal tilt3d" href="#contact">
+        <a class="x-tile x-tile-img x-tall reveal" data-controller="reveal" href="#contact">
           <div class="x-tile-copy">
             <h3>Costume design</h3>
             <p>Stage, dance, theatre and national costumes.</p>
           </div>
           <%= image_tag "costume-stage.jpg", alt: "National costume on stage", loading: "lazy" %>
         </a>
-        <a class="x-tile x-tile-img x-tall reveal" data-controller="reveal tilt3d" href="#contact">
+        <a class="x-tile x-tile-img x-tall reveal" data-controller="reveal" href="#contact">
           <div class="x-tile-copy">
             <h3>Designer &amp; bridal wear</h3>
             <p>Custom lehengas, gowns and co-ord sets.</p>
           </div>
           <%= image_tag "lehenga.jpg", alt: "Designer lehenga", loading: "lazy" %>
         </a>
-        <a class="x-tile x-tile-text reveal" data-controller="reveal tilt3d" href="#contact">
+        <a class="x-tile x-tile-text reveal" data-controller="reveal" href="#contact">
           <p class="x-tile-kicker">Corporate &amp; hospitality</p>
           <p class="x-tile-big">Your colours.<br>Your logo.</p>
           <p>Uniforms for hotels, hospitals, restaurants and offices, consistent on every repeat order.</p>
         </a>
-        <a class="x-tile x-tile-dark x-span-3 reveal" data-controller="reveal tilt3d" data-tilt3d-max-value="3" href="<%= course_path %>">
+        <a class="x-tile x-tile-dark x-span-3 reveal" data-controller="reveal" href="<%= course_path %>">
           <p class="x-tile-kicker">Fashion training</p>
           <p class="x-tile-big">Learn from the designer<br><span class="x-grad">herself.</span></p>
           <p>A hands-on fashion designing course in our Bhopal studio.</p>
@@ -230,7 +225,6 @@
       </div>
     </div>
     <div class="x-marquee" aria-label="Photos of our work">
-      <div class="x-marquee-tilt">
         <% shots = [
           ["costume-stage.jpg", "National costume"],
           ["class-sewing.jpg", "Classes in session"],
@@ -251,7 +245,6 @@
             <% end %>
           <% end %>
         </div>
-      </div>
     </div>
   </section>
 
