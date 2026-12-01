@@ -105,6 +105,15 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     assert_select "h1.x-words .w", minimum: 5
   end
 
+  test "home opens with the cinematic film: titles, four scenes, one h1" do
+    get root_path
+    assert_select ".film[data-controller=cinema] .film-intro"
+    assert_select ".film .scene[data-cinema-target=scene]", count: 4
+    assert_select ".scene-depth .depth-frame", count: 5
+    assert_select "h1", count: 1
+    assert_select "[data-controller~=tilt3d]", count: 0
+  end
+
   test "work with us introduces the technology partner" do
     get work_with_us_path
     assert_select "#technology-partner h2", "Akhil Yadav."

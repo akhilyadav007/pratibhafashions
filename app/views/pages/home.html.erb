@@ -2,6 +2,7 @@
 <% content_for :description, "Pratibha Fashions, Bhopal: garment manufacturing for school uniform and government tenders, costume design, designer and bridal wear, and fashion designing classes by award-winning designer Ms. Pratibha Yadav" %>
 <% content_for :head do %>
   <%= stylesheet_link_tag "home", "data-turbo-track": "reload" %>
+  <%= stylesheet_link_tag "film", "data-turbo-track": "reload" %>
 <% end %>
 <% content_for :structured_data do %>
   <%= json_ld({
@@ -51,23 +52,8 @@
 <%= render "pages/nav", cta: :quote %>
 
 <main class="home">
-  <%# ---------- Hero: centred headline, her portrait below ---------- %>
-  <section class="x-hero">
-    <div class="wrap x-center">
-      <p class="x-eyebrow x-eyebrow-ink">The Company</p>
-      <p class="x-brandname">Pratibha Fashions</p>
-      <h1 class="x-display x-display-long x-words"><span class="w" style="--i:0">The</span> <span class="w" style="--i:1">company</span> <span class="w" style="--i:2">of</span> <span class="w x-grad" style="--i:3">Manufacturing</span> <span class="w x-grad" style="--i:4">&amp;</span> <span class="w x-grad" style="--i:5">Fashion</span> <span class="w x-grad" style="--i:6">designing</span> <span class="w" style="--i:7">skill</span> <span class="w" style="--i:8">classes.</span></h1>
-      <p class="x-sub">Garment manufacturing, tenders, costumes and couture. <br class="x-br">Designed and made in Bhopal.</p>
-      <div class="x-links">
-        <a class="btn" href="#contact" data-controller="magnetic">Request a quote</a>
-        <a class="x-more" href="#services">Explore our work <span>›</span></a>
-      </div>
-    </div>
-    <figure class="x-hero-figure">
-      <%= image_tag "portrait-pink.jpg", alt: "Pratibha Yadav, founder and lead designer, in a gown of her own design", fetchpriority: "high" %>
-      <figcaption>Pratibha Yadav <span>Founder &amp; lead designer</span></figcaption>
-    </figure>
-  </section>
+  <%# ---------- The film: cinematic, scroll-driven opening ---------- %>
+  <%= render "pages/film" %>
 
   <%# ---------- The designer: Pratibha's bio ---------- %>
   <section id="designer" class="x-sec x-bio">

@@ -1,0 +1,92 @@
+<%# The cinematic opening of the home page. Scroll drives each scene; see
+    app/javascript/controllers/cinema_controller.js and film.css. %>
+<div class="film" data-controller="cinema">
+
+  <%# ---- opening titles (once per visit, skippable) ---- %>
+  <div class="film-intro" data-cinema-target="intro" aria-hidden="true">
+    <p class="fi-line fi-1">Pratibha Fashions</p>
+    <p class="fi-line fi-2">presents</p>
+  </div>
+
+  <%# ---- Scene 1: the company. The camera pushes in on Pratibha. ---- %>
+  <section class="scene scene-open" data-cinema-target="scene" style="--len:230">
+    <div class="scene-stage">
+      <div class="scene-backdrop" style="background-image:url('<%= image_path("portrait-pink.jpg") %>')"></div>
+      <div class="open-portrait">
+        <%= image_tag "portrait-pink.jpg", alt: "Pratibha Yadav, founder and lead designer, in a gown of her own design", fetchpriority: "high" %>
+      </div>
+      <div class="open-copy">
+        <p class="x-eyebrow x-eyebrow-ink">The Company</p>
+        <p class="x-brandname">Pratibha Fashions</p>
+        <h1 class="x-display x-words"><%
+          words = [["The"], ["company"], ["of"], ["Manufacturing", true], ["&amp;", true], ["Fashion", true], ["designing", true], ["skill"], ["classes."]]
+        %><%= safe_join(words.each_with_index.map { |(w, g), i| tag.span(w.html_safe, class: ["w", ("x-grad" if g)], style: "--i:#{i}") }, " ") %></h1>
+        <p class="open-sub">Garment manufacturing, tenders, costumes and couture. Designed and made in Bhopal.</p>
+        <div class="x-links">
+          <a class="btn" href="#contact" data-controller="magnetic">Request a quote</a>
+          <a class="x-more" href="#services">Explore our work <span>›</span></a>
+        </div>
+      </div>
+      <div class="scroll-cue" aria-hidden="true"><span></span>Scroll to begin</div>
+      <div class="film-fade"></div>
+    </div>
+  </section>
+
+  <%# ---- Act I: the designer. The camera flies through her work in 3D. ---- %>
+  <section class="scene scene-depth" data-cinema-target="scene" data-steps="4" style="--len:330">
+    <div class="scene-stage">
+      <p class="act-label">Act I · The designer</p>
+      <div class="depth-world" aria-hidden="true">
+        <% [
+          ["runway.jpg", -900, "-26vw", "-6vh"],
+          ["costume-stage.jpg", -1700, "24vw", "4vh"],
+          ["award-stage.jpg", -2500, "-20vw", "10vh"],
+          ["costume-pair.jpg", -3300, "22vw", "-8vh"],
+          ["award-trophy.jpg", -4100, "-4vw", "0vh"]
+        ].each do |img, z, x, y| %>
+          <figure class="depth-frame" style="--z:<%= z %>;--x:<%= x %>;--y:<%= y %>"><%= image_tag img, alt: "", loading: "lazy" %></figure>
+        <% end %>
+      </div>
+      <div class="captions">
+        <p class="fcap" data-at="0"><small>Fashion designer</small>Ms. Pratibha Yadav</p>
+        <p class="fcap" data-at="1"><small>Over a decade</small>10+ years · 20 prestigious awards</p>
+        <p class="fcap" data-at="2"><small>On the runway</small>40 fashion events · celebrity styling</p>
+        <p class="fcap" data-at="3"><small>On national stages</small>Costume design that tells a story</p>
+      </div>
+      <div class="film-fade"></div>
+    </div>
+  </section>
+
+  <%# ---- Act II: the craft. A tracking shot along the studio floor. ---- %>
+  <section class="scene scene-pan" data-cinema-target="scene" data-steps="4" style="--len:300">
+    <div class="scene-stage">
+      <p class="act-label">Act II · The craft</p>
+      <div class="pan-track" data-cinema-target="track" aria-hidden="true">
+        <% %w[studio-sewing.jpg studio-machines.jpg class-sewing.jpg studio-group.jpg class-studio-wide.jpg].each do |img| %>
+          <figure class="pan-frame"><%= image_tag img, alt: "", loading: "lazy" %></figure>
+        <% end %>
+      </div>
+      <div class="subtitles">
+        <p class="fsub" data-at="0">Sampled.</p>
+        <p class="fsub" data-at="1">Cut.</p>
+        <p class="fsub" data-at="2">Stitched.</p>
+        <p class="fsub" data-at="3">Finished. <span>Under one roof.</span></p>
+      </div>
+      <div class="film-fade"></div>
+    </div>
+  </section>
+
+  <%# ---- Act III: the classes. A wipe between two shots, then to white. ---- %>
+  <section class="scene scene-wipe" data-cinema-target="scene" style="--len:230">
+    <div class="scene-stage">
+      <p class="act-label">Act III · The classes</p>
+      <div class="wipe-a"><%= image_tag "class-studio-wide.jpg", alt: "The Pratibha Fashions classroom at Sadana Tower", loading: "lazy" %></div>
+      <div class="wipe-b"><%= image_tag "class-sewing.jpg", alt: "Students learning to stitch in class", loading: "lazy" %></div>
+      <div class="wipe-copy">
+        <h2>Learn from the designer <span class="x-grad">herself.</span></h2>
+        <a class="btn" href="<%= course_path %>">View the course</a>
+      </div>
+      <div class="to-white"></div>
+    </div>
+  </section>
+</div>
