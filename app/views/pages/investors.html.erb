@@ -25,21 +25,13 @@
         <p class="x-eyebrow">Our investors</p>
         <h2 class="x-title">The people<br><span class="x-grad">backing us.</span></h2>
       </div>
-      <div class="x-people reveal" data-controller="reveal">
-        <figure class="x-person">
-          <%= image_tag "investor-neetu-tyagi.jpg", alt: "Neetu Tyagi", width: 800, height: 997, loading: "lazy" %>
-          <figcaption>
-            <h3>Neetu Tyagi</h3>
-            <p>Investor</p>
-          </figcaption>
-        </figure>
-        <figure class="x-person">
-          <%= image_tag "investor-priya-tiwari.jpg", alt: "Priya Tiwari", width: 800, height: 856, loading: "lazy" %>
-          <figcaption>
-            <h3>Priya Tiwari</h3>
-            <p>Investor · Prriyafashionevents</p>
-          </figcaption>
-        </figure>
+      <div class="x-people x-people-3 reveal" data-controller="reveal">
+        <%= render "pages/person_card", name: "Pratibha Yadav", role: "Director & company owner · Permanent investor", photo: "team-pratibha-yadav.jpg" %>
+        <%= render "pages/person_card", name: "Shankar Singh Yadav & Meera Bai Yadav", role: "Permanent investors", photo: "investors-shankar-meera-yadav.jpg", wide: true %>
+        <%= render "pages/person_card", name: "Ranjeet Singh Yadav", role: "Permanent investor & supporter", photo: "investor-ranjeet-singh-yadav.jpg" %>
+        <%= render "pages/person_card", name: "Neetu Tyagi", role: "Investor", photo: "investor-neetu-tyagi.jpg" %>
+        <%= render "pages/person_card", name: "Priya Tiwari", role: "Investor · Prriyafashionevents", photo: "investor-priya-tiwari.jpg" %>
+        <%= render "pages/person_card", name: "Manveer Yadav", role: "Investor" %>
       </div>
     </div>
   </section>

@@ -77,6 +77,24 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "private investment terms never appear on the site" do
+    [ root_path, investors_path, work_with_us_path ].each do |path|
+      get path
+      assert_no_match(/18000|18,000|150000|1,50,000|monthly interest|% profit/, response.body)
+    end
+  end
+
+  test "work with us shows the team, and class photos are on home and course" do
+    get work_with_us_path
+    assert_select "#team h3", "Aniket Doyre"
+    assert_select "#team h3", "Chandni Dhakariya"
+    assert_select "#team h3", "Jay Prajapati"
+    [ root_path, course_path ].each do |path|
+      get path
+      assert_select "#classes img", count: 3
+    end
+  end
+
   test "work with us introduces the technology partner" do
     get work_with_us_path
     assert_select "#technology-partner h2", "Akhil Yadav."
@@ -86,7 +104,11 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
 
   test "investors page lists the investors with their photos" do
     get investors_path
-    assert_select "#our-investors .x-person", count: 2
+    assert_select "#our-investors .x-person", count: 6
+    assert_select "#our-investors h3", "Pratibha Yadav"
+    assert_select "#our-investors h3", "Shankar Singh Yadav & Meera Bai Yadav"
+    assert_select "#our-investors h3", "Ranjeet Singh Yadav"
+    assert_select "#our-investors h3", "Manveer Yadav"
     assert_select "#our-investors h3", "Neetu Tyagi"
     assert_select "#our-investors h3", "Priya Tiwari"
     assert_match "Prriyafashionevents", response.body

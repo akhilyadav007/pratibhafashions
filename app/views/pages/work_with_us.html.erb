@@ -67,7 +67,7 @@
         <%= image_tag "team-akhil-yadav.jpg", alt: "Akhil Yadav", width: 800, height: 1000, loading: "lazy" %>
       </figure>
       <div class="reveal" data-controller="reveal">
-        <p class="x-eyebrow">Technology partner</p>
+        <p class="x-eyebrow">Website managed by</p>
         <h2 class="x-title">Akhil Yadav.</h2>
         <p class="x-founder-role">Senior Software Engineer · Ruby on Rails Developer</p>
         <p class="x-founder-bio">A software engineer with strong experience in Ruby on Rails, JavaScript, databases, deployment, testing and performance-focused development. Currently at Labcorp, Bangalore, and previously with Webkorps.</p>
@@ -83,6 +83,23 @@
           <a class="x-more" href="https://github.com/akhilyadav007/" target="_blank" rel="noopener">GitHub <span>›</span></a>
           <a class="x-more" href="https://www.linkedin.com/in/akhil-yadav-5b15b595/" target="_blank" rel="noopener">LinkedIn <span>›</span></a>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="team" class="x-sec x-why">
+    <div class="wrap">
+      <div class="x-head x-center reveal" data-controller="reveal">
+        <p class="x-eyebrow">Our team</p>
+        <h2 class="x-title">The people who<br><span class="x-grad">make it happen.</span></h2>
+      </div>
+      <div class="x-people x-people-3 reveal" data-controller="reveal">
+        <%= render "pages/person_card", name: "Pratibha Yadav", role: "Company owner & Director · Business plan, project management, marketing and client relations", photo: "team-pratibha-yadav.jpg" %>
+        <%= render "pages/person_card", name: "Ranjeet Singh Yadav", role: "Area manager, manufacturing unit, Imaliya", photo: "investor-ranjeet-singh-yadav.jpg" %>
+        <%= render "pages/person_card", name: "Aniket Doyre", role: "Manufacturing area manager, Imaliya", photo: "team-aniket-doyre.jpg" %>
+        <%= render "pages/person_card", name: "Chandni Dhakariya", role: "Manufacturing supervisor", photo: "team-chandni-dhakariya.jpg" %>
+        <%= render "pages/person_card", name: "Jay Prajapati", role: "Team member", photo: "team-jay-prajapati.jpg" %>
+        <%= render "pages/person_card", name: "Akhil Yadav", role: "Website & technology", photo: "team-akhil-yadav.jpg" %>
       </div>
     </div>
   </section>

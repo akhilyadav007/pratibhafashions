@@ -1,0 +1,14 @@
+<%# One person: photo (or initials when there's no photo), name and role.
+    locals: name, role, photo (optional), wide (optional, for a two-person photo) %>
+<% photo = local_assigns[:photo] %>
+<figure class="x-person<%= " x-person-wide" if local_assigns[:wide] %><%= " x-person-nophoto" unless photo %>">
+  <% if photo %>
+    <%= image_tag photo, alt: name, loading: "lazy" %>
+  <% else %>
+    <div class="x-initials" aria-hidden="true"><%= name.split.map { |w| w[0] }.first(2).join %></div>
+  <% end %>
+  <figcaption>
+    <h3><%= name %></h3>
+    <p><%= role %></p>
+  </figcaption>
+</figure>

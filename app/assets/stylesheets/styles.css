@@ -393,3 +393,16 @@ footer .foot-grid{border-bottom-color:#d2d2d7}
   .nav nav a{display:block;opacity:1;font-size:18px;font-weight:500;padding:15px 6vw;border-bottom:1px solid rgba(0,0,0,.06)}
   .nav nav a:last-child{border-bottom:0}
 }
+
+/* ---------- class photos (home + course) ---------- */
+.classes-photos{background:#fff;padding:110px 0}
+.classes-head{text-align:center;max-width:760px;margin:0 auto 54px}
+.classes-eyebrow{font-size:17px;font-weight:600;color:var(--pink);margin:0 0 14px}
+.classes-head h2{font-family:'JostV',sans-serif;font-weight:600;font-size:clamp(30px,4vw,52px);line-height:1.08;letter-spacing:-.03em;color:#1d1d1f;margin:0}
+.classes-head p:last-child{font-size:19px;line-height:1.5;color:#6e6e73;margin:20px auto 0;max-width:46ch}
+.classes-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.classes-grid figure{margin:0;border-radius:24px;overflow:hidden;background:#f5f5f7}
+.classes-grid img{display:block;width:100%;height:100%;object-fit:cover}
+.cg-wide{grid-column:1/-1;aspect-ratio:16/9}
+.cg-tall,.cg-room{aspect-ratio:4/3}
+@media(max-width:740px){.classes-photos{padding:80px 0}.classes-grid{grid-template-columns:1fr;gap:12px}.cg-wide{grid-column:auto;aspect-ratio:4/3}}
