@@ -220,6 +220,99 @@ a.x-card:hover{transform:scale(1.015)}
 @media(max-width:1060px){.x-people-3{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:740px){.x-people-3{grid-template-columns:minmax(0,420px);justify-content:center}.x-person-wide{grid-column:auto}.x-person-wide img{height:auto;aspect-ratio:4/3;min-height:0}}
 
+/* =====================================================================
+   MOTION LAYER: 3D on hover, scroll-linked reveals, counters, marquee.
+   Nothing moves on its own in the background. Everything switches off
+   under prefers-reduced-motion.
+   ===================================================================== */
+
+/* headline: words rise in, one after another */
+.x-words .w{display:inline-block;animation:x-word 1s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.15s + var(--i) * 70ms)}
+@keyframes x-word{from{opacity:0;transform:translateY(.45em);filter:blur(10px)}to{opacity:1;transform:none;filter:none}}
+.x-words .x-grad{padding-right:.04em}
+
+/* gradient text slowly catches the light */
+.x-grad{background-size:200% 100%;animation:x-sheen 7s ease-in-out infinite alternate}
+.x-words .w.x-grad{animation:x-word 1s cubic-bezier(.2,.8,.2,1) both,x-sheen 7s ease-in-out 1.2s infinite alternate;animation-delay:calc(.15s + var(--i) * 70ms),1.2s}
+@keyframes x-sheen{from{background-position:0% 50%}to{background-position:100% 50%}}
+
+/* hero: the portrait is a 3D card with glass badges floating in front */
+.x-hero-stage{position:relative;width:min(560px,86vw);margin:64px auto 0;transform-style:preserve-3d;will-change:transform}
+.x-hero-stage .x-hero-figure{margin:0;width:100%}
+.x-badge{position:absolute;z-index:3;display:flex;align-items:center;gap:12px;padding:14px 20px 14px 16px;border-radius:20px;
+  background:rgba(255,255,255,.72);backdrop-filter:saturate(1.8) blur(18px);-webkit-backdrop-filter:saturate(1.8) blur(18px);
+  box-shadow:0 20px 50px -18px rgba(29,29,31,.35),inset 0 0 0 1px rgba(255,255,255,.7);
+  transform:translateZ(70px);animation:x-badge-in .9s cubic-bezier(.2,.8,.2,1) both}
+.x-badge b{font-size:30px;font-weight:600;letter-spacing:-.03em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.x-badge span{font-size:13px;line-height:1.25;color:var(--ink);font-weight:500}
+.x-badge-1{left:-120px;top:16%;animation-delay:.9s}
+.x-badge-2{right:-130px;top:38%;animation-delay:1.05s;transform:translateZ(110px)}
+.x-badge-3{left:-90px;top:62%;animation-delay:1.2s;transform:translateZ(50px)}
+@keyframes x-badge-in{from{opacity:0;scale:.85}to{opacity:1;scale:1}}
+@media(max-width:900px){
+  .x-badge{padding:10px 14px 10px 12px;border-radius:16px;gap:8px}
+  .x-badge b{font-size:22px}.x-badge span{font-size:11px}
+  .x-badge-1{left:-10px;top:8%}.x-badge-2{right:-10px;top:30%}.x-badge-3{left:-10px;top:56%}
+}
+
+/* glare that follows the pointer on tilting cards */
+.x-tile.is-tiltable::before,.x-person.is-tiltable::before,.x-hero-stage.is-tiltable::before{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;border-radius:inherit;
+  background:radial-gradient(600px circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.22),transparent 45%);opacity:var(--glare,0);transition:opacity .4s}
+.x-person{position:relative}
+.x-tile:hover,.x-duo-card:hover,a.x-card:hover{scale:1.012}
+.x-tile,.x-duo-card{transition:scale .5s cubic-bezier(.2,.8,.2,1),box-shadow .5s}
+
+/* numbers that count up */
+[data-count]{font-variant-numeric:tabular-nums}
+
+/* dark tenders section: a soft spotlight follows the pointer */
+.x-spot{position:relative;overflow:hidden}
+.x-spot::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(700px circle at var(--sx,50%) var(--sy,30%),rgba(232,25,124,.16),transparent 55%)}
+.x-spot>.wrap{position:relative}
+
+/* gallery: a tilted 3D strip of photos gliding past */
+.x-gallery{overflow:hidden}
+.x-gallery .x-head{margin-bottom:30px}
+.x-marquee{perspective:1600px;padding:40px 0 70px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.x-marquee-tilt{transform:rotateX(16deg) rotateZ(-4deg);transform-style:preserve-3d}
+.x-marquee-track{display:flex;gap:22px;width:max-content;animation:x-marquee 70s linear infinite}
+.x-marquee:hover .x-marquee-track{animation-play-state:paused}
+.x-marquee figure{margin:0;width:300px;flex:none;position:relative;border-radius:22px;overflow:hidden;box-shadow:0 30px 60px -30px rgba(29,29,31,.45);
+  transition:translate .5s cubic-bezier(.2,.8,.2,1),scale .5s cubic-bezier(.2,.8,.2,1)}
+.x-marquee figure:hover{translate:0 -14px;scale:1.04}
+.x-marquee img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
+.x-marquee figcaption{position:absolute;left:12px;bottom:12px;padding:7px 12px;border-radius:980px;font-size:13px;font-weight:500;
+  background:rgba(255,255,255,.8);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:var(--ink)}
+@keyframes x-marquee{to{transform:translateX(-50%)}}
+@media(max-width:740px){.x-marquee figure{width:220px}.x-marquee{padding:20px 0 50px}}
+
+/* footer credit */
+.site-credit{margin:18px 0 0;font-size:12.5px;color:#86868b}
+.site-credit a{color:var(--pink);text-decoration:none;font-weight:500}
+
+/* scroll-linked 3D: content rises and settles as it scrolls into view */
+@supports (animation-timeline: view()){
+  .x-hero-figure img{animation:x-settle linear both;animation-timeline:scroll(root);animation-range:0 90vh}
+  @keyframes x-settle{to{scale:.9;border-radius:32px;filter:saturate(1.1)}}
+  .x-bento,.x-people,.x-steps,.x-cards-3,.x-why-grid,.x-bio-cards,.x-duo-grid,.classes-grid{perspective:1400px}
+  .x-tile,.x-person,.x-steps li,.x-card,.x-why-grid>div,.x-duo-card,.classes-grid figure,.x-bio-stats>div,.x-numbers-grid>div{
+    animation:x-rise3d linear both;animation-timeline:view();animation-range:entry 0% entry 85%}
+  @keyframes x-rise3d{from{opacity:0;translate:0 90px;rotate:x 22deg;scale:.9}to{opacity:1;translate:0 0;rotate:x 0deg;scale:1}}
+  .x-title{animation:x-title-in linear both;animation-timeline:view();animation-range:entry 0% entry 70%}
+  @keyframes x-title-in{from{opacity:0;translate:0 40px;filter:blur(8px)}to{opacity:1;translate:0 0;filter:none}}
+  /* the scroll timeline replaces the older fade-in on these */
+  .x-bento .x-tile.reveal,.x-why-grid.reveal,.x-people.reveal,.x-steps.reveal,.x-duo-grid .reveal,.x-bio-stats.reveal,.x-numbers-grid.reveal,.classes-grid.reveal{opacity:1;transform:none}
+}
+
+@media (prefers-reduced-motion: reduce){
+  .x-words .w,.x-badge,.x-grad,.x-words .w.x-grad{animation:none}
+  .x-marquee-track{animation:none}
+  .x-marquee{overflow-x:auto;-webkit-mask-image:none;mask-image:none}
+  .x-marquee-tilt{transform:none}
+  .x-hero-figure img,.x-tile,.x-person,.x-steps li,.x-card,.x-why-grid>div,.x-duo-card,.classes-grid figure,.x-bio-stats>div,.x-numbers-grid>div,.x-title{animation:none !important}
+}
+
 /* reveal: a calm fade-up */
 .home .reveal{transition:opacity 1s cubic-bezier(.2,.8,.2,1),transform 1s cubic-bezier(.2,.8,.2,1)}
 

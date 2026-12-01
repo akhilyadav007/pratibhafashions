@@ -95,6 +95,16 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "every page credits the website developer, and stats keep their real numbers in the HTML" do
+    [ root_path, course_path, investors_path ].each do |path|
+      get path
+      assert_select "footer .site-credit a[href=?]", "http://akhilyadav.in/"
+    end
+    get root_path
+    assert_select ".x-numbers-grid b[data-count='20']", "20"
+    assert_select "h1.x-words .w", minimum: 5
+  end
+
   test "work with us introduces the technology partner" do
     get work_with_us_path
     assert_select "#technology-partner h2", "Akhil Yadav."
