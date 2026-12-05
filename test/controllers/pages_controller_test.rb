@@ -115,6 +115,18 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     assert_select "#our-investors img[alt='Priya Tiwari'][src*=investor-priya-tiwari]"
   end
 
+  test "a floating WhatsApp button is on every public page with a fitting message" do
+    get root_path
+    assert_select "a.wa-float[href^=?]", "https://wa.me/918839164902?text=", count: 1
+    assert_match "I%20have%20an%20enquiry", css_select("a.wa-float").first["href"]
+    get course_path
+    assert_match "fashion%20designing%20course", css_select("a.wa-float").first["href"]
+    [ careers_path, investors_path, work_with_us_path ].each do |path|
+      get path
+      assert_select "a.wa-float[aria-label]", count: 1
+    end
+  end
+
   test "every page's footer shows the accepted online payment methods" do
     [ root_path, course_path, careers_path, investors_path ].each do |path|
       get path

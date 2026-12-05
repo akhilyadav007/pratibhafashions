@@ -39,6 +39,20 @@ module ApplicationHelper
     { "@type" => "GeoCoordinates", "latitude" => STUDIO[:lat], "longitude" => STUDIO[:lng] }
   end
 
+  # Studio WhatsApp (the number people already message; not the API number).
+  WHATSAPP_NUMBER = "918839164902".freeze
+
+  # Link that opens a WhatsApp chat with a starter message for this page.
+  def whatsapp_url
+    course_page = request.path.start_with?("/course", "/pay-balance", "/my-receipts")
+    text = if course_page
+      "Namaste Pratibha Fashions, I'd like to know more about the fashion designing course."
+    else
+      "Namaste Pratibha Fashions, I have an enquiry."
+    end
+    "https://wa.me/#{WHATSAPP_NUMBER}?text=#{ERB::Util.url_encode(text)}"
+  end
+
   # Google Tag Manager container for traffic analytics.
   GTM_ID = "GTM-W4LFDR4Q".freeze
 
