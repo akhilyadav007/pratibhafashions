@@ -39,6 +39,16 @@ module ApplicationHelper
     { "@type" => "GeoCoordinates", "latitude" => STUDIO[:lat], "longitude" => STUDIO[:lng] }
   end
 
+  # Google Tag Manager container for traffic analytics.
+  GTM_ID = "GTM-W4LFDR4Q".freeze
+
+  # Analytics run on the live site only, so local testing and ngrok
+  # previews don't pollute the traffic numbers. ANALYTICS=1 forces it on
+  # (e.g. to check the tag locally).
+  def analytics_enabled?
+    Rails.env.production? || ENV["ANALYTICS"] == "1"
+  end
+
   DEFAULT_TITLE = "Pratibha Fashions — Manufacturing & Fashion Designing Classes".freeze
   DEFAULT_DESCRIPTION = "Pratibha Fashions, Bhopal: garment manufacturing for school uniform and government tenders, " \
                         "costume and designer wear, and fashion designing classes by award-winning designer Pratibha Yadav.".freeze
