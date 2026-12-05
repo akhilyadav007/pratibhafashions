@@ -21,6 +21,22 @@ class SeoTest < ActionDispatch::IntegrationTest
     assert_select "footer", /MP Nagar, Bhopal 462011/
   end
 
+  test "the Google tag is first in <head> on the live site, and absent elsewhere" do
+    get root_path
+    assert_select "script[src*=googletagmanager]", count: 0 # not in dev/test
+
+    ENV["ANALYTICS"] = "1"
+    begin
+      [ root_path, course_path, investors_path ].each do |path|
+        get path
+        assert_select "script[src=?]", "https://www.googletagmanager.com/gtm.js?id=GTM-W4LFDR4Q", count: 1
+        assert_match(/<head>\s*(<%#.*?%>\s*)?<script async src="https:\/\/www.googletagmanager.com/m, response.body)
+      end
+    ensure
+      ENV.delete("ANALYTICS")
+    end
+  end
+
   test "favicons point at the Pratibha logo, not the old red dot" do
     get root_path
     assert_select "link[rel=icon][href='/favicon.ico']"
