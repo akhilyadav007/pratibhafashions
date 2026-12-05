@@ -424,3 +424,17 @@ footer .foot-grid{border-bottom-color:#d2d2d7}
 .pay-chip[title="UPI"] b{color:#5f6368}
 .pay-chip[title="RuPay"] b{color:#1b3d8f;font-style:normal}.pay-chip[title="RuPay"] i{color:#f47920;font-weight:800;font-style:normal}
 @media(max-width:740px){.pay-strip{justify-content:flex-start}.pay-chip{height:30px;min-width:46px;padding:0 9px}}
+
+/* ---------- floating WhatsApp button (every public page) ---------- */
+.wa-float{position:fixed;z-index:90;right:max(20px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));
+  display:flex;align-items:center;gap:10px;height:56px;padding:0 20px 0 16px;border-radius:999px;background:#25D366;color:#fff;
+  text-decoration:none;font:600 15px/1 'JostV',system-ui,sans-serif;box-shadow:0 12px 30px -8px rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.12);
+  transition:transform .25s ease,box-shadow .25s ease,background .25s ease}
+.wa-float svg{width:28px;height:28px;flex:none}
+.wa-float:hover{background:#1ebe5b;transform:translateY(-2px);box-shadow:0 16px 36px -8px rgba(0,0,0,.4),0 2px 6px rgba(0,0,0,.12)}
+.wa-float:focus-visible{outline:3px solid #128C7E;outline-offset:3px}
+@media(max-width:740px){.wa-float{width:56px;padding:0;justify-content:center}.wa-label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+@media print{.wa-float{display:none}}
+@media (prefers-reduced-motion: reduce){.wa-float{transition:none}.wa-float:hover{transform:none}}
+/* room under the footer so the WhatsApp button never covers its last line */
+footer{padding-bottom:96px !important}
