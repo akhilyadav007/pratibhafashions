@@ -134,6 +134,17 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     assert_select "#our-investors img[alt='Priya Tiwari'][src*=investor-priya-tiwari]"
   end
 
+  test "every page's footer shows the accepted online payment methods" do
+    [ root_path, course_path, careers_path, investors_path ].each do |path|
+      get path
+      assert_select "footer .pay-strip", /Secure online payments accepted/
+      assert_select "footer .pay-logos svg[aria-label=?]", "Visa"
+      assert_select "footer .pay-logos svg[aria-label=?]", "Mastercard"
+      assert_select "footer .pay-logos li[title=UPI]"
+      assert_select "footer .pay-by", /Razorpay/
+    end
+  end
+
   test "the nav links to work with us and investors on every page" do
     [ root_path, course_path, careers_path ].each do |path|
       get path

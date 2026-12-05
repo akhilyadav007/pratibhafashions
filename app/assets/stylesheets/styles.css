@@ -406,3 +406,21 @@ footer .foot-grid{border-bottom-color:#d2d2d7}
 .cg-wide{grid-column:1/-1;aspect-ratio:16/9}
 .cg-tall,.cg-room{aspect-ratio:4/3}
 @media(max-width:740px){.classes-photos{padding:80px 0}.classes-grid{grid-template-columns:1fr;gap:12px}.cg-wide{grid-column:auto;aspect-ratio:4/3}}
+
+/* ---------- footer: accepted payment methods ---------- */
+.pay-strip{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px 28px;padding:24px 0;border-bottom:1px solid #d2d2d7}
+.pay-title{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0;font-size:14px;font-weight:500;color:#1d1d1f}
+.pay-lock{width:16px;height:16px;color:#1a7f37}
+.pay-by{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:400;color:#6e6e73;padding-left:10px;border-left:1px solid #d2d2d7}
+.pay-by b{font-weight:600;color:#0C2451}
+.pay-razor{width:15px;height:15px}
+.pay-logos{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}
+.pay-chip{display:flex;align-items:center;justify-content:center;height:34px;min-width:52px;padding:0 12px;background:#fff;border:1px solid #e3e3e8;border-radius:8px;line-height:1}
+.pay-logo{height:22px;width:auto;max-width:44px}
+.pay-chip[title="Visa"] .pay-logo,.pay-chip[title="Paytm"] .pay-logo{height:28px;max-width:52px}
+.pay-chip[title="Google Pay"] .pay-logo{height:32px;max-width:58px}
+.pay-word{font-size:13px;font-weight:600;color:#3a3a3c;white-space:nowrap}
+.pay-word b{font-style:italic;font-weight:800;letter-spacing:.02em;color:#097939}
+.pay-chip[title="UPI"] b{color:#5f6368}
+.pay-chip[title="RuPay"] b{color:#1b3d8f;font-style:normal}.pay-chip[title="RuPay"] i{color:#f47920;font-weight:800;font-style:normal}
+@media(max-width:740px){.pay-strip{justify-content:flex-start}.pay-chip{height:30px;min-width:46px;padding:0 9px}}
