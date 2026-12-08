@@ -16,7 +16,11 @@ class RazorpayPaymentVerification
         razorpay_signature: signature
       )
     rescue SecurityError
-      payable.update!(status: "failed") unless payable.paid?
+      if payable.respond_to?(:mark_payment_failed!)
+        payable.mark_payment_failed!
+      else
+        payable.update!(status: "failed") unless payable.paid?
+      end
       raise Failed, "signature mismatch"
     end
 

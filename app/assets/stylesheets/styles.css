@@ -438,3 +438,9 @@ footer .foot-grid{border-bottom-color:#d2d2d7}
 @media (prefers-reduced-motion: reduce){.wa-float{transition:none}.wa-float:hover{transform:none}}
 /* room under the footer so the WhatsApp button never covers its last line */
 footer{padding-bottom:96px !important}
+
+/* ---------- staff registration fee ---------- */
+.fee-note{margin:4px 0 16px;padding:14px 16px;border-radius:10px;background:var(--pink-soft);font-size:14px;line-height:1.55;color:var(--ink)}
+.fee-note b{display:block;font-size:16px;margin-bottom:2px}
+.fee-pay h2{margin-top:6px}
+.fee-pay .summary p b{text-align:right}

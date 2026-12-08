@@ -12,6 +12,14 @@
     <dt>Email</dt><dd><%= @staff_application.email.presence || "—" %></dd>
     <dt>City</dt><dd><%= @staff_application.city.presence || "—" %></dd>
     <dt>Role</dt><dd><%= @staff_application.role %></dd>
+    <dt>Registration fee</dt>
+    <dd>
+      <%= render "admin/staff_applications/fee_badge", application: @staff_application %>
+      <% if @staff_application.receipt.present? %><br>Application no. <%= @staff_application.receipt %><% end %>
+      <% if @staff_application.payment_paid? %>
+        <br>Paid <%= @staff_application.paid_at&.strftime("%d %b %Y, %I:%M %p") %> · Razorpay <%= @staff_application.razorpay_payment_id %>
+      <% end %>
+    </dd>
     <dt>Experience</dt><dd><%= @staff_application.years_experience.presence || "—" %> years</dd>
     <dt>Current work</dt><dd><%= @staff_application.current_work.presence || "—" %></dd>
     <dt>Expected salary</dt><dd><%= @staff_application.expected_salary.presence || "—" %></dd>

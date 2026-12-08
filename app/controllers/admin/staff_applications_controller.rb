@@ -8,6 +8,7 @@ class Admin::StaffApplicationsController < Admin::BaseController
     scope = scope.where("name ILIKE :q OR phone ILIKE :q", q: "%#{params[:q]}%") if params[:q].present?
     scope = scope.where(role: params[:role]) if params[:role].present?
     scope = scope.where(status: params[:status]) if params[:status].present?
+    scope = scope.where(payment_status: params[:payment]) if params[:payment].present?
     scope = scope.order(created_at: :desc)
 
     @page = [ params[:page].to_i, 1 ].max
@@ -39,10 +40,12 @@ class Admin::StaffApplicationsController < Admin::BaseController
     apps = StaffApplication.order(created_at: :desc)
     csv = CSV.generate do |rows|
       rows << [ "Name", "Phone", "Email", "City", "Role", "Years exp", "Current work",
-                "Expected salary", "Portfolio", "Status", "Applied at" ]
+                "Expected salary", "Portfolio", "Status", "Fee (Rs)", "Fee payment", "Application no.",
+                "Razorpay payment", "Paid at", "Applied at" ]
       apps.each do |a|
         rows << [ a.name, a.phone, a.email, a.city, a.role, a.years_experience, a.current_work,
-                  a.expected_salary, a.portfolio_url, a.status, a.created_at ]
+                  a.expected_salary, a.portfolio_url, a.status, a.fee_rupees, a.payment_status, a.receipt,
+                  a.razorpay_payment_id, a.paid_at, a.created_at ]
       end
     end
     send_data csv, filename: "staff-applications-#{Date.current}.csv"

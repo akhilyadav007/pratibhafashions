@@ -36,6 +36,28 @@ class PaymentCallbacksController < ActionController::Base
     redirect_to course_path(payment_failed: 1, anchor: "register")
   end
 
+  def staff_application
+    application = StaffApplication.find(params[:id])
+    if params[:razorpay_payment_id].present?
+      RazorpayPaymentVerification.call(
+        application,
+        payment_link_id: params[:razorpay_payment_link_id],
+        reference_id: params[:razorpay_payment_link_reference_id],
+        status: params[:razorpay_payment_link_status],
+        payment_id: params[:razorpay_payment_id],
+        signature: params[:razorpay_signature]
+      )
+      redirect_to careers_thanks_path(receipt: application.receipt)
+    else
+      redirect_to careers_pay_path(application.receipt, payment_failed: 1)
+    end
+  rescue ActiveRecord::RecordNotFound
+    redirect_to careers_path
+  rescue RazorpayPaymentVerification::Failed, Razorpay::Error => e
+    Rails.logger.error("[Razorpay] staff fee callback failed: #{e.class} #{e.message}")
+    redirect_to careers_pay_path(application.receipt, payment_failed: 1)
+  end
+
   def balance
     payment = BalancePayment.find(params[:id])
     if params[:razorpay_payment_id].present?

@@ -5,6 +5,9 @@
   <tr><td><b>Email</b></td><td><%= @staff_application.email %></td></tr>
   <tr><td><b>City</b></td><td><%= @staff_application.city %></td></tr>
   <tr><td><b>Role</b></td><td><%= @staff_application.role %></td></tr>
+  <% if @staff_application.payment_paid? %>
+    <tr><td><b>Registration fee</b></td><td>₹<%= @staff_application.fee_rupees %> paid online · <%= @staff_application.receipt %> · Razorpay <%= @staff_application.razorpay_payment_id %></td></tr>
+  <% end %>
   <tr><td><b>Experience</b></td><td><%= @staff_application.years_experience %> years</td></tr>
   <tr><td><b>Current work</b></td><td><%= @staff_application.current_work %></td></tr>
   <tr><td><b>Expected salary</b></td><td><%= @staff_application.expected_salary %></td></tr>

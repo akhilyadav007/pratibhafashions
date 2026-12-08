@@ -5,7 +5,8 @@ Phone: <%= @staff_application.phone %>
 Email: <%= @staff_application.email %>
 City: <%= @staff_application.city %>
 Role: <%= @staff_application.role %>
-Experience: <%= @staff_application.years_experience %> years
+<% if @staff_application.payment_paid? %>Registration fee: Rs <%= @staff_application.fee_rupees %> paid online (<%= @staff_application.receipt %>, Razorpay <%= @staff_application.razorpay_payment_id %>)
+<% end %>Experience: <%= @staff_application.years_experience %> years
 Current work: <%= @staff_application.current_work %>
 Expected salary: <%= @staff_application.expected_salary %>
 Portfolio: <%= @staff_application.portfolio_url %>

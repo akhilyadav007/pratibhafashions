@@ -85,7 +85,15 @@
             <input type="text" name="nickname" id="nickname" autocomplete="off" tabindex="-1">
           </div>
 
-          <%= f.submit "Apply karein", class: "btn submit" %>
+          <% if @fee_rupees.to_i.positive? %>
+            <div class="fee-note">
+              <b>Registration fee: ₹<%= number_with_delimiter(@fee_rupees) %></b>
+              Form submit karne ke baad aap Razorpay par secure online payment karenge: UPI, card, net banking ya wallet.
+            </div>
+            <%= f.submit "Submit & pay ₹#{number_with_delimiter(@fee_rupees)}", class: "btn submit" %>
+          <% else %>
+            <%= f.submit "Apply karein", class: "btn submit" %>
+          <% end %>
         <% end %>
       </div>
 
