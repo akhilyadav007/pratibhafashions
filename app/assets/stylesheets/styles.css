@@ -444,3 +444,8 @@ footer{padding-bottom:96px !important}
 .fee-note b{display:block;font-size:16px;margin-bottom:2px}
 .fee-pay h2{margin-top:6px}
 .fee-pay .summary p b{text-align:right}
+
+/* ---------- course form: batch picker ---------- */
+.batch-pick{margin:18px 0 22px;padding:16px 16px 6px;border-radius:10px;background:var(--pink-soft)}
+.batch-pick label{color:var(--ink);font-weight:600}
+.batch-pick select{font-weight:500}

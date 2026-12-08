@@ -45,12 +45,14 @@ class Admin::BatchesController < Admin::BaseController
 
   def activate
     @batch.activate!
-    redirect_to admin_batches_path, notice: "#{@batch.name} is now open for registration; other batches are closed."
+    redirect_to admin_batches_path, notice: "#{@batch.name} is now open for registration. Other open batches stay open."
   end
 
   def deactivate
-    @batch.update!(active: false)
-    redirect_to admin_batches_path, notice: "#{@batch.name} closed. Registration is off until a batch is made active."
+    @batch.deactivate!
+    remaining = Batch.active.count
+    message = remaining.zero? ? "#{@batch.name} closed. No batch is open now, so registration is off." : "#{@batch.name} closed. #{remaining} #{"batch".pluralize(remaining)} still open."
+    redirect_to admin_batches_path, notice: message
   end
 
   # One row per student (phone number), so totals add up: the same

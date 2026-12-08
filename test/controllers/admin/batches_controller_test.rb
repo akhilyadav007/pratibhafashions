@@ -53,15 +53,42 @@ class Admin::BatchesControllerTest < ActionDispatch::IntegrationTest
     assert_equal 500_000, batches(:archived).reload.fees_paise
   end
 
-  test "making a batch active closes the others" do
+  test "opening a batch keeps the other open batches open" do
     sign_in_as admin_users(:pratibha)
     other = batches(:archived)
 
     post activate_admin_batch_path(other)
 
     assert other.reload.active?
+    assert @batch.reload.active?, "several batches can take registrations at once"
+    assert_equal 2, Batch.open_for_registration.count
+    follow_redirect!
+    assert_select ".flash", /stay open/
+  end
+
+  test "closing one of several open batches leaves the rest open" do
+    sign_in_as admin_users(:pratibha)
+    batches(:archived).activate!
+
+    post deactivate_admin_batch_path(@batch)
+
     assert_not @batch.reload.active?
-    assert_equal other, Batch.active.first
+    assert_equal [ batches(:archived) ], Batch.open_for_registration.to_a
+  end
+
+  test "the dashboard shows seats for every open batch" do
+    sign_in_as admin_users(:pratibha)
+    batches(:archived).activate!
+    get admin_root_path
+    assert_select ".stat-tile", text: /November 2026/
+    assert_select ".stat-tile", text: /Old Batch/
+  end
+
+  test "the roster can be printed for any batch" do
+    sign_in_as admin_users(:pratibha)
+    get roster_admin_registrations_path(batch_id: batches(:archived).id)
+    assert_response :success
+    assert_select ".print-letterhead", /Old Batch/
   end
 
   test "closing a batch turns registration off" do

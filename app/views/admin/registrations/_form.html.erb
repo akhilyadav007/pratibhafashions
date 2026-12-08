@@ -9,7 +9,7 @@
     <div class="field">
       <%= f.label :batch_id, "Batch" %>
       <%= f.select :batch_id, Batch.order(starts_on: :desc).map { |b| [ "#{b.name}#{" (open)" if b.active?}", b.id ] },
-                   selected: (@registration.batch_id || Batch.active.first&.id) %>
+                   selected: (@registration.batch_id || Batch.featured&.id) %>
     </div>
   <% end %>
   <div class="field">
@@ -48,7 +48,7 @@
   </div>
   <div class="field">
     <%= f.label :amount_rupees, "Amount received (₹)" %>
-    <%= f.text_field :amount_rupees, value: (@registration.amount_paise ? @registration.amount_paise / 100.0 : Batch.active.first&.booking_paise.to_i / 100.0) %>
+    <%= f.text_field :amount_rupees, value: (@registration.amount_paise ? @registration.amount_paise / 100.0 : Batch.featured&.booking_paise.to_i / 100.0) %>
   </div>
   <div class="field">
     <%= f.label :notes %>

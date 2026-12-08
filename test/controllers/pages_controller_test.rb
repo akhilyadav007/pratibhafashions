@@ -159,9 +159,35 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     get course_path
 
     assert_response :success
-    assert_match "₹15,000", response.body
-    assert_match "₹4,000", response.body
-    assert_match "₹11,000", response.body # balance
+    text = css_select("body").text.squish
+    assert_includes text, "₹15,000"
+    assert_includes text, "₹4,000"
+    assert_includes text, "₹11,000" # balance
+  end
+
+  test "with several batches open, the course form lets visitors choose, and full ones can't be picked" do
+    future = Batch.create!(name: "February 2027", starts_on: Date.new(2027, 2, 1), seat_limit: 30,
+                           fees_paise: 1_200_000, booking_paise: 300_000, duration_months: 3, active: true)
+    full = Batch.create!(name: "Weekend 2027", starts_on: Date.new(2027, 1, 10), seat_limit: 1,
+                         fees_paise: 900_000, booking_paise: 100_000, duration_months: 3, active: true)
+    full.registrations.create!(name: "Paid Person", phone: "9000000077", amount_paise: 100_000,
+                               receipt: Registration.generate_receipt, status: "paid")
+
+    get course_path
+    assert_select "select[data-registration-target=batchField] option", count: 3
+    assert_select "option[value=?][data-booking=?]", future.id.to_s, "3,000"
+    assert_select "option[value=?][disabled]", full.id.to_s
+    assert_select "option[selected][value=?]", future.id.to_s # the next upcoming batch with seats
+    assert_select ".eyebrow", /3 batches open/
+    assert_select "footer", /3 batches open/
+  end
+
+  test "with no open batch, the course form says registration is closed" do
+    Batch.update_all(active: false)
+    get course_path
+    assert_response :success
+    assert_select ".err.show", /koi batch registration ke liye khula nahi/
+    assert_select "button[data-action='registration#toPay']", count: 0
   end
 
   test "the pay-balance page renders" do

@@ -2,15 +2,15 @@
 <h1>Dashboard</h1>
 
 <div class="stat-grid">
-  <div class="stat-tile">
-    <span class="n"><%= @seats_sold %> / <%= @seat_limit %></span>
-    <span class="label">Seats sold<%= " — #{@batch.name}" if @batch %></span>
-    <% if @seat_limit > 0 %>
-      <div class="seat-bar <%= "full" if @batch&.full? %>">
-        <div style="width:<%= [(@seats_sold * 100.0 / @seat_limit).round, 100].min %>%"></div>
+  <% @open_batches.each do |batch| %>
+    <div class="stat-tile">
+      <span class="n"><%= batch.paid_seats_count %> / <%= batch.seat_limit %></span>
+      <span class="label">Seats sold — <%= link_to batch.name, admin_batch_path(batch) %><br><small>starts <%= batch.starts_on.strftime("%-d %b %Y") %></small></span>
+      <div class="seat-bar <%= "full" if batch.full? %>">
+        <div style="width:<%= [(batch.paid_seats_count * 100.0 / batch.seat_limit).round, 100].min %>%"></div>
       </div>
-    <% end %>
-  </div>
+    </div>
+  <% end %>
   <div class="stat-tile">
     <span class="n">₹<%= number_with_delimiter(@money_collected_paise / 100) %></span>
     <span class="label">Money collected</span>
@@ -37,6 +37,6 @@
   <%= link_to "Staff registration fee", admin_staff_fee_path, class: "btn-a ghost" %>
 </p>
 
-<% unless @batch %>
-  <p class="flash alert">No active batch — the public registration form and API will refuse new signups until one exists.</p>
+<% if @open_batches.empty? %>
+  <p class="flash alert">No batch is open — the website will refuse new registrations until you open one under Batches.</p>
 <% end %>

@@ -13,7 +13,8 @@ class PagesController < ApplicationController
 
   # The fashion-designing course landing page with registration.
   def course
-    @batch = Batch.active.first
+    @batches = Batch.open_for_registration.to_a
+    @batch = Batch.featured(@batches)
     # Falls back to the standard fee/booking split if there's ever no
     # active batch, so the landing page's price text still renders
     # something sane instead of crashing.

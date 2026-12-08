@@ -10,8 +10,23 @@
 
         <!-- step 1 -->
         <div class="step show" data-registration-target="step1">
-          <h2>Register for <%= @batch_name %></h2>
-          <p class="note">Apni details bhariye, phir ₹<%= number_with_delimiter(@booking_rupees) %> registration amount pay kijiye. Seat usi ke baad confirm hoti hai — <%= @seat_limit %> seats bharte hi registration band.</p>
+          <h2>Register for <%= batch_text("name", @batch_name) %></h2>
+          <p class="note">Apni details bhariye, phir ₹<%= batch_text("booking", number_with_delimiter(@booking_rupees)) %> registration amount pay kijiye. Seat usi ke baad confirm hoti hai — <%= batch_text("seats", @seat_limit) %> seats bharte hi registration band.</p>
+          <% if @batches.size > 1 %>
+            <div class="field batch-pick">
+              <label for="b">Choose your batch</label>
+              <select id="b" data-registration-target="batchField" data-action="registration#chooseBatch">
+                <% @batches.each do |b| %>
+                  <option value="<%= b.id %>" <%= "disabled" if b.full? %> <%= "selected" if b == @batch %>
+                    data-name="<%= b.name %>" data-booking="<%= number_with_delimiter(b.booking_paise / 100) %>" data-booking-raw="<%= b.booking_paise / 100 %>"
+                    data-fees="<%= number_with_delimiter(b.fees_paise / 100) %>" data-balance="<%= number_with_delimiter((b.fees_paise - b.booking_paise) / 100) %>"
+                    data-seats="<%= b.seat_limit %>"><%= b.option_label %></option>
+                <% end %>
+              </select>
+            </div>
+          <% elsif @batch %>
+            <input type="hidden" value="<%= @batch.id %>" data-registration-target="batchField">
+          <% end %>
           <div class="field">
             <label for="n">Full name</label>
             <input id="n" type="text" placeholder="Aapka poora naam" data-registration-target="nameField">
@@ -49,26 +64,30 @@
             </div>
           </div>
           <p class="err" data-registration-target="err1">Naam aur 10 digit ka mobile number likhiye.</p>
-          <button type="button" class="btn submit" data-action="registration#toPay">Continue to payment</button>
-          <p class="fineprint">Registration amount ₹<%= number_with_delimiter(@booking_rupees) %>. Baaki ₹<%= number_with_delimiter(@balance_rupees) %> pehli class par.</p>
+          <% if @batches.any? { |b| !b.full? } %>
+            <button type="button" class="btn submit" data-action="registration#toPay">Continue to payment</button>
+          <% else %>
+            <p class="err show">Abhi koi batch registration ke liye khula nahi hai<%= " (sab batch full hain)" if @batches.any? %>. Agle batch ki jaankari ke liye 88391 64902 par call ya WhatsApp kijiye.</p>
+          <% end %>
+          <p class="fineprint">Registration amount ₹<%= batch_text("booking", number_with_delimiter(@booking_rupees)) %>. Baaki ₹<%= batch_text("balance", number_with_delimiter(@balance_rupees)) %> pehli class par.</p>
           <p class="fineprint">Pehle se pay kar chuke hain? <%= link_to "Download my payment receipts", my_receipts_path %></p>
         </div>
 
         <!-- step 2 -->
         <div class="step" data-registration-target="step2">
-          <h2>Pay ₹<%= number_with_delimiter(@booking_rupees) %> to hold your seat</h2>
+          <h2>Pay ₹<%= batch_text("booking", number_with_delimiter(@booking_rupees)) %> to hold your seat</h2>
           <p class="note">Secure payment through Razorpay — UPI, card, net banking ya wallet, koi bhi chaliye. Payment confirm hote hi seat pakki.</p>
 
           <div class="summary">
-            <p class="pay-now"><span>Pay now to book your seat</span><span>₹<%= number_with_delimiter(@booking_rupees) %></span></p>
-            <p><span>Course fees (total)</span><span>₹<%= number_with_delimiter(@fees_rupees) %></span></p>
-            <p><span>Balance — due on first class</span><span>₹<%= number_with_delimiter(@balance_rupees) %></span></p>
+            <p class="pay-now"><span>Pay now to book your seat</span><span>₹<%= batch_text("booking", number_with_delimiter(@booking_rupees)) %></span></p>
+            <p><span>Course fees (total)</span><span>₹<%= batch_text("fees", number_with_delimiter(@fees_rupees)) %></span></p>
+            <p><span>Balance — due on first class</span><span>₹<%= batch_text("balance", number_with_delimiter(@balance_rupees)) %></span></p>
           </div>
 
           <div class="paybox">
             <div class="payicon">₹</div>
             <div>
-              <p class="amount">₹<%= number_with_delimiter(@booking_rupees) %><small>Registration amount</small></p>
+              <p class="amount">₹<%= batch_text("booking", number_with_delimiter(@booking_rupees)) %><small>Registration amount</small></p>
               <p class="paynote" data-registration-target="payfor"></p>
               <p class="methods">UPI · Credit &amp; debit card · Net banking · Wallet</p>
             </div>
@@ -87,7 +106,7 @@
             <p>Payment verify ho gaya. Hum 88391 64902 se call karke batch details bhej denge, aur payment receipt aapke WhatsApp ya email par aa jayegi.</p>
             <p class="regid" data-registration-target="regid"></p>
             <a class="btn" href="#" download data-registration-target="receiptLink" style="margin-top:8px" hidden>Download receipt (PDF)</a>
-            <p style="margin-top:14px">Balance ₹<%= number_with_delimiter(@balance_rupees) %> pehli class par. Notebook, scissors aur measuring tape saath laayiye.</p>
+            <p style="margin-top:14px">Balance ₹<%= batch_text("balance", number_with_delimiter(@balance_rupees)) %> pehli class par. Notebook, scissors aur measuring tape saath laayiye.</p>
             <p style="margin-top:14px">Receipt baad me kabhi bhi chahiye? Website ke <%= link_to "Download my payment receipts", my_receipts_path %> page par apna mobile number daaliye.</p>
           </div>
         </div>
@@ -98,9 +117,9 @@
           <h3>Good to know</h3>
           <dl>
             <dt>Fees</dt>
-            <dd>₹<%= number_with_delimiter(@fees_rupees) %> total. ₹<%= number_with_delimiter(@booking_rupees) %> online abhi seat hold karne ke liye, baaki ₹<%= number_with_delimiter(@balance_rupees) %> pehli class par.</dd>
+            <dd>₹<%= batch_text("fees", number_with_delimiter(@fees_rupees)) %> total. ₹<%= batch_text("booking", number_with_delimiter(@booking_rupees)) %> online abhi seat hold karne ke liye, baaki ₹<%= batch_text("balance", number_with_delimiter(@balance_rupees)) %> pehli class par.</dd>
             <dt>Refund policy</dt>
-            <dd>₹<%= number_with_delimiter(@booking_rupees) %> registration amount refundable nahi hai — batch join karein ya na karein, kisi bhi wajah se. Please pakka karke hi register karein.</dd>
+            <dd>₹<%= batch_text("booking", number_with_delimiter(@booking_rupees)) %> registration amount refundable nahi hai — batch join karein ya na karein, kisi bhi wajah se. Please pakka karke hi register karein.</dd>
             <dt>Studio address</dt>
             <dd><%= safe_join(studio_address_lines, ", ") %>. <a href="<%= ApplicationHelper::STUDIO_DIRECTIONS_URL %>" target="_blank" rel="noopener" style="color:inherit">Get directions</a></dd>
             <dt>Timing</dt>

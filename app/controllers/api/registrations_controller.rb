@@ -16,7 +16,8 @@ class Api::RegistrationsController < Api::BaseController
   # happen before rzp.open() - since there's no popup or iframe left to
   # fail in the first place.
   def create
-    batch = Batch.active.first
+    batch = chosen_batch
+    return render json: { error: "please choose a batch" }, status: :unprocessable_entity if batch == :ambiguous
     return render json: { error: "registration is not open right now" }, status: :unprocessable_entity unless batch
     return render json: { error: "batch full" }, status: :gone if batch.full?
 
@@ -30,7 +31,7 @@ class Api::RegistrationsController < Api::BaseController
 
     link = RazorpayPaymentLink.create(
       amount: registration.amount_paise,
-      description: "Course registration amount",
+      description: "Course registration amount: #{batch.name}",
       reference_id: registration.receipt,
       callback_url: registration_payment_callback_url(registration),
       name: registration.name,
@@ -46,7 +47,18 @@ class Api::RegistrationsController < Api::BaseController
 
   private
 
+  # The batch the visitor picked, which must be open. Several batches can
+  # be open at once; a request without batch_id (a page loaded before this
+  # change) still works when exactly one batch is open.
+  def chosen_batch
+    open = Batch.open_for_registration
+    return open.find_by(id: params[:batch_id]) if params[:batch_id].present?
+
+    open.one? ? open.first : (open.exists? ? :ambiguous : nil)
+  end
+
   def registration_params
     params.permit(:name, :phone, :city, :email, :experience_level, :preferred_slot)
+    # batch_id is read separately (chosen_batch), never mass-assigned.
   end
 end

@@ -6,8 +6,12 @@
       <div><b><%= @duration_months %> <%= "Month".pluralize(@duration_months) %></b><span>Duration</span></div>
       <div><b>₹<%= number_with_delimiter(@fees_rupees) %></b><span>Total fees</span></div>
       <div><b>Mon to Thu</b><span>Class days</span></div>
-      <div><b><%= @batch_start_label %></b><span>Batch starts</span></div>
-      <div><b><%= @seat_limit %></b><span>Seats available</span></div>
+      <div><b><%= @batch_start_label %></b><span><%= @batches.size > 1 ? "Next batch starts" : "Batch starts" %></span></div>
+      <% if @batches.size > 1 %>
+        <div><b><%= @batches.size %></b><span>Batches open</span></div>
+      <% else %>
+        <div><b><%= @seat_limit %></b><span>Seats available</span></div>
+      <% end %>
     </div>
   </div>
 </div>

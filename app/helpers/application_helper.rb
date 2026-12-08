@@ -53,6 +53,12 @@ module ApplicationHelper
     "https://wa.me/#{WHATSAPP_NUMBER}?text=#{ERB::Util.url_encode(text)}"
   end
 
+  # Text on the course page that changes when the visitor picks a
+  # different batch (registration_controller.js swaps it in place).
+  def batch_text(key, value)
+    tag.span(value, data: { batch_text: key })
+  end
+
   # Google Tag Manager container for traffic analytics.
   GTM_ID = "GTM-W4LFDR4Q".freeze
 

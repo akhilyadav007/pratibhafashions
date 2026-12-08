@@ -49,4 +49,38 @@ class Api::RegistrationsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
   end
+
+  test "with several batches open, the chosen batch decides the batch and the amount" do
+    future = Batch.create!(name: "February 2027", starts_on: Date.new(2027, 2, 1), seat_limit: 30,
+                           fees_paise: 1_200_000, booking_paise: 300_000, duration_months: 3, active: true)
+    created = nil
+    RazorpayPaymentLink.stub :create, ->(**args) { created = args; { "id" => "plink_feb", "short_url" => "https://rzp.io/feb" } } do
+      post api_registrations_path, params: { name: "Future Student", phone: "9876500020", batch_id: future.id }, as: :json
+    end
+    assert_response :success
+    registration = Registration.find(JSON.parse(response.body)["id"])
+    assert_equal future, registration.batch
+    assert_equal 300_000, registration.amount_paise
+    assert_equal 300_000, created[:amount]
+  end
+
+  test "with several batches open, a request that doesn't say which one is refused" do
+    batches(:archived).activate!
+    post api_registrations_path, params: { name: "Unsure Student", phone: "9876500021" }, as: :json
+    assert_response :unprocessable_entity
+    assert_match "choose a batch", response.body
+  end
+
+  test "a closed batch can't be chosen, even by id" do
+    post api_registrations_path, params: { name: "Sneaky Student", phone: "9876500022", batch_id: batches(:archived).id }, as: :json
+    assert_response :unprocessable_entity
+    assert_equal 0, batches(:archived).registrations.where(phone: "9876500022").count
+  end
+
+  test "a full batch is refused even when others are open" do
+    batches(:archived).activate!
+    @batch.update!(seat_limit: 1)
+    post api_registrations_path, params: { name: "Late Comer", phone: "9876500023", batch_id: @batch.id }, as: :json
+    assert_response :gone
+  end
 end
