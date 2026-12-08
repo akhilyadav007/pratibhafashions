@@ -35,4 +35,17 @@ class BatchTest < ActiveSupport::TestCase
     assert_includes Batch.active, batches(:november)
     assert_not_includes Batch.active, batches(:archived)
   end
+
+  test "several batches can be open at once, soonest first, and the next upcoming one with seats is featured" do
+    later = Batch.create!(name: "March 2027", starts_on: Date.current + 90, seat_limit: 20,
+                          fees_paise: 1_000_000, booking_paise: 200_000, duration_months: 3, active: true)
+    sooner = Batch.create!(name: "January 2027", starts_on: Date.current + 30, seat_limit: 20,
+                           fees_paise: 1_000_000, booking_paise: 200_000, duration_months: 3, active: true)
+    batches(:archived).activate!
+
+    assert batches(:november).reload.active?, "opening one batch doesn't close another"
+    assert_equal [ batches(:archived), batches(:november), sooner, later ], Batch.open_for_registration.to_a
+    assert_equal sooner, Batch.featured
+    assert_match(/January 2027 · starts .* · 20 seats left/, sooner.option_label)
+  end
 end

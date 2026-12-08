@@ -1,7 +1,7 @@
 <div class="hero">
   <div class="wrap">
     <div class="hero-copy" data-controller="reveal">
-      <p class="eyebrow"><%= @batch_name %> · Bhopal · <%= @seat_limit %> seats</p>
+      <p class="eyebrow"><% if @batches.size > 1 %><%= @batches.size %> batches open · Bhopal · next starts <%= @batch_start_label %><% else %><%= @batch_name %> · Bhopal · <%= @seat_limit %> seats<% end %></p>
       <h1 class="logotype">Master fashion<br>designing in<br><%= number_words(@duration_months) %> <%= "month".pluralize(@duration_months) %>.</h1>
       <p class="subbrand">Taught by Pratibha Yadav</p>
       <p class="lede">Apna khud ka designer outfit banana seekhiye, ya fashion designing me apna career shuru kijiye. Hands-on training from a designer with <b>10+ years and 20 awards</b> — pattern making se lekar professional finishing tak.</p>

@@ -38,7 +38,11 @@
     <%= render "pages/payment_methods" %>
     <div class="copy">
       <span>© 2026 Pratibha Fashions · pratibhafashions.in</span>
-      <span><%= current_batch ? "#{current_batch.name} · #{current_batch.seat_limit} seats · Registration open" : "Registration opening soon" %></span>
+      <span><%= case open_batches.size
+      when 0 then "Registration opening soon"
+      when 1 then "#{open_batches.first.name} · #{open_batches.first.seat_limit} seats · Registration open"
+      else "#{open_batches.size} batches open · Registration open"
+      end %></span>
     </div>
     <p class="site-credit">Website designed &amp; developed by <a href="http://akhilyadav.in/" target="_blank" rel="noopener">Akhil Yadav</a> · <a href="http://akhilyadav.in/" target="_blank" rel="noopener">akhilyadav.in</a></p>
   </div>

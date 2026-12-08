@@ -31,7 +31,7 @@ class Admin::RegistrationsController < Admin::BaseController
   # counts toward the same seat_limit check as an online payment, since
   # Batch#full? just counts status: "paid" regardless of how it got there.
   def create
-    batch = Batch.find_by(id: params.dig(:registration, :batch_id)) || Batch.active.first
+    batch = Batch.find_by(id: params.dig(:registration, :batch_id)) || Batch.featured
     unless batch
       return redirect_to new_admin_registration_path, alert: "No batch to add this to — create one first."
     end
@@ -92,7 +92,8 @@ class Admin::RegistrationsController < Admin::BaseController
   # The physical class list — paid seats only, grouped for a printed
   # sheet rather than sorted by signup date.
   def roster
-    @batch = Batch.active.first
+    @batches = Batch.order(starts_on: :desc).to_a
+    @batch = Batch.find_by(id: params[:batch_id]) || Batch.featured || @batches.first
     @registrations = @batch ? @batch.registrations.paid.order(:preferred_slot, :name).to_a.uniq(&:phone) : []
   end
 

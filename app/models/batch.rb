@@ -10,6 +10,19 @@ class Batch < ApplicationRecord
 
   scope :active, -> { where(active: true) }
 
+  # Every batch taking registrations, soonest first. Several can be open
+  # at once, so people can book a future batch while one is running.
+  scope :open_for_registration, -> { active.order(:starts_on, :id) }
+
+  # The batch the course page leads with: the next one that hasn't
+  # started yet and still has seats, else any open batch with seats,
+  # else the first open batch (shown as full).
+  def self.featured(batches = open_for_registration.to_a)
+    batches.find { |b| !b.full? && b.starts_on >= Date.current } ||
+      batches.find { |b| !b.full? } ||
+      batches.first
+  end
+
   # Derived, so editing the start date or duration keeps them in step.
   def ends_on
     starts_on + duration_months.months
@@ -25,13 +38,24 @@ class Batch < ApplicationRecord
     Registration.total_balance_due_paise(registrations.paid.includes(:batch))
   end
 
-  # Only one batch takes registrations at a time: the public form and
-  # payment API both use Batch.active.first.
+  # Opens this batch for registration. Other open batches stay open:
+  # visitors pick their batch from a list on the course page.
   def activate!
-    transaction do
-      Batch.where.not(id: id).update_all(active: false)
-      update!(active: true)
-    end
+    update!(active: true)
+  end
+
+  def deactivate!
+    update!(active: false)
+  end
+
+  def open_for_registration?
+    active? && !full?
+  end
+
+  # e.g. "November 2026 · starts 2 Nov · 12 seats left" for the dropdown.
+  def option_label
+    seats = full? ? "Full" : "#{seats_left} #{"seat".pluralize(seats_left)} left"
+    "#{name} · starts #{starts_on.strftime("%-d %b %Y")} · #{seats}"
   end
 
   # One seat per student (phone number), however many payments they made.

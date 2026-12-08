@@ -4,8 +4,9 @@
 <p class="no-print"><%= link_to "New batch", new_admin_batch_path, class: "btn-a" %></p>
 
 <p>
-  Only the <b>open</b> batch takes registrations on the website. Each batch has its own fee, so
-  you can start Batch 2 at a different price without touching Batch 1.
+  Every <b>open</b> batch takes registrations on the website: visitors choose their batch from a list on the
+  course page, so you can open future batches while one is running. Each batch has its own fee, so
+  Batch 2 can have a different price without touching Batch 1. A full batch stays listed but can't be chosen.
 </p>
 
 <div class="table-scroll">
@@ -31,7 +32,7 @@
             <% if b.active? %>
               <%= button_to "Close", deactivate_admin_batch_path(b), method: :post, class: "btn-a ghost", form: { style: "display:inline" } %>
             <% else %>
-              <%= button_to "Make active", activate_admin_batch_path(b), method: :post, class: "btn-a ghost", form: { style: "display:inline", data: { turbo_confirm: "Open #{b.name} for registration and close the others?" } } %>
+              <%= button_to "Open for registration", activate_admin_batch_path(b), method: :post, class: "btn-a ghost", form: { style: "display:inline", data: { turbo_confirm: "Open #{b.name} for registration? Other open batches stay open." } } %>
             <% end %>
           </td>
         </tr>

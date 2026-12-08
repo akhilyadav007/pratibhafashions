@@ -1,8 +1,20 @@
 <% content_for :title, "Class roster — Print" %>
 
+<%= form_with url: roster_admin_registrations_path, method: :get, class: "filter-bar no-print" do %>
+  <div class="field">
+    <label for="batch_id">Batch</label>
+    <select name="batch_id" id="batch_id" onchange="this.form.requestSubmit()">
+      <% @batches.each do |b| %>
+        <option value="<%= b.id %>" <%= "selected" if b == @batch %>><%= b.name %><%= " (open)" if b.active? %></option>
+      <% end %>
+    </select>
+  </div>
+  <div class="field"><button class="btn-a" type="submit">Show</button></div>
+<% end %>
+
 <div class="print-letterhead">
   <h1>Pratibha Fashions</h1>
-  <div class="meta"><%= @batch&.name || "No active batch" %><br>Class roster</div>
+  <div class="meta"><%= @batch&.name || "No batch" %><br>Class roster</div>
 </div>
 
 <table class="print-table">

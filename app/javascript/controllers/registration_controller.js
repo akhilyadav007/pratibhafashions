@@ -9,7 +9,7 @@ export default class extends Controller {
   static targets = [
     "step1", "step2", "step3",
     "stepIndicator1", "stepIndicator2", "stepIndicator3",
-    "nameField", "phoneField", "cityField", "emailField", "levelField", "slotField",
+    "nameField", "phoneField", "cityField", "emailField", "levelField", "slotField", "batchField",
     "err1", "err2",
     "payfor", "payButton", "regid", "receiptLink"
   ]
@@ -18,7 +18,30 @@ export default class extends Controller {
 
   connect() {
     this.booking = {}
+    this.chooseBatch()
     this.handleRedirectReturn()
+  }
+
+  /* Several batches can be open, each with its own fees. Picking one
+     updates every amount on the form (the [data-batch-text] spans). The
+     server still decides what is charged, from the batch id. */
+  chooseBatch() {
+    if (!this.hasBatchFieldTarget || this.batchFieldTarget.tagName !== "SELECT") return
+    const option = this.batchFieldTarget.selectedOptions[0]
+    if (!option) return
+    const values = { name: option.dataset.name, booking: option.dataset.booking, fees: option.dataset.fees,
+                     balance: option.dataset.balance, seats: option.dataset.seats }
+    this.element.querySelectorAll("[data-batch-text]").forEach((el) => {
+      const v = values[el.dataset.batchText]
+      if (v !== undefined) el.textContent = v
+    })
+    this.bookingRupeesValue = Number(option.dataset.bookingRaw)
+    if (this.hasPayButtonTarget && !this.payButtonTarget.disabled) this.payButtonTarget.textContent = this.payButtonLabel()
+  }
+
+  selectedBatchName() {
+    if (!this.hasBatchFieldTarget || this.batchFieldTarget.tagName !== "SELECT") return ""
+    return this.batchFieldTarget.selectedOptions[0]?.dataset.name || ""
   }
 
   /* A completed payment comes back as a fresh page load with a query
@@ -68,9 +91,11 @@ export default class extends Controller {
       city: this.cityFieldTarget.value.trim(),
       email: this.emailFieldTarget.value.trim(),
       experience_level: this.levelFieldTarget.value,
-      preferred_slot: this.slotFieldTarget.value
+      preferred_slot: this.slotFieldTarget.value,
+      batch_id: this.hasBatchFieldTarget ? this.batchFieldTarget.value : undefined
     }
-    this.payforTarget.textContent = `${this.booking.name} · ${this.booking.preferred_slot} batch`
+    const batchName = this.selectedBatchName()
+    this.payforTarget.textContent = [this.booking.name, batchName, this.booking.preferred_slot].filter(Boolean).join(" · ")
     this.showStep(2)
   }
 
