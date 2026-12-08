@@ -27,12 +27,10 @@ class WebhooksController < ActionController::Base
     if event["event"] == "payment_link.paid"
       payment_link_id = event.dig("payload", "payment_link", "entity", "id")
       payment = event.dig("payload", "payment", "entity")
-      registration = Registration.find_by(razorpay_payment_link_id: payment_link_id)
-      if registration
-        registration.mark_paid!(payment["id"])
-      else
-        BalancePayment.find_by(razorpay_payment_link_id: payment_link_id)&.mark_paid!(payment["id"])
-      end
+      payable = Registration.find_by(razorpay_payment_link_id: payment_link_id) ||
+                BalancePayment.find_by(razorpay_payment_link_id: payment_link_id) ||
+                StaffApplication.find_by(razorpay_payment_link_id: payment_link_id)
+      payable&.mark_paid!(payment["id"])
     end
 
     head :ok # always 200, or Razorpay keeps retrying

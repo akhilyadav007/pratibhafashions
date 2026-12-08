@@ -1,0 +1,22 @@
+<% content_for :title, "Staff registration fee — Admin" %>
+<h1>Staff registration fee</h1>
+
+<p>
+  People applying on the <%= link_to "Careers page", careers_path, target: "_blank" %> pay this fee online
+  (Razorpay: UPI, cards, net banking, wallets) right after submitting the form.
+  Set it to <b>0</b> to turn the fee off. The application then goes through without any payment.
+  A change applies to new applications only.
+</p>
+
+<p class="flash notice">
+  Current fee: <b><%= @setting.staff_fee_paise.to_i.positive? ? "₹#{number_with_delimiter(@setting.staff_fee_rupees)}" : "No fee (off)" %></b>
+</p>
+
+<%= form_with url: admin_staff_fee_path, method: :patch, class: "admin-form" do |f| %>
+  <div class="field">
+    <label for="staff_fee_rupees">Fee in rupees</label>
+    <input type="number" name="staff_fee_rupees" id="staff_fee_rupees" min="0" max="10000" step="1" inputmode="numeric"
+           value="<%= params[:staff_fee_rupees] || @setting.staff_fee_rupees %>" required>
+  </div>
+  <%= f.submit "Save fee", class: "btn-a" %>
+<% end %>

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_09_20_191335) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_090000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -89,6 +89,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_20_191335) do
     t.datetime "created_at", null: false
     t.boolean "hosting_expired", default: false, null: false
     t.boolean "maintenance_mode", default: false, null: false
+    t.integer "staff_fee_paise", default: 10000, null: false
     t.datetime "updated_at", null: false
   end
 
@@ -99,14 +100,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_09_20_191335) do
     t.string "current_work"
     t.string "email"
     t.string "expected_salary"
+    t.integer "fee_paise", default: 0, null: false
     t.string "name", null: false
+    t.datetime "paid_at"
+    t.string "payment_status", default: "not_required", null: false
     t.string "phone", null: false
     t.string "portfolio_url"
+    t.string "razorpay_payment_id"
+    t.string "razorpay_payment_link_id"
+    t.string "razorpay_payment_link_url"
+    t.string "receipt"
     t.string "role", null: false
     t.text "skills"
     t.string "status", default: "received", null: false
     t.datetime "updated_at", null: false
     t.integer "years_experience"
+    t.index ["payment_status"], name: "index_staff_applications_on_payment_status"
+    t.index ["razorpay_payment_link_id"], name: "index_staff_applications_on_razorpay_payment_link_id", unique: true
+    t.index ["receipt"], name: "index_staff_applications_on_receipt", unique: true
     t.index ["role"], name: "index_staff_applications_on_role"
     t.index ["status"], name: "index_staff_applications_on_status"
   end

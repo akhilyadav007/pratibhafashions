@@ -13,6 +13,9 @@ Rails.application.routes.draw do
   get "/careers", to: "staff_applications#new", as: :careers
   post "/careers", to: "staff_applications#create"
   get "/careers/thanks", to: "staff_applications#thanks", as: :careers_thanks
+  # Registration fee: a page to (re)try paying, and the button that opens Razorpay.
+  get "/careers/pay/:receipt", to: "staff_applications#pay", as: :careers_pay, constraints: { receipt: /PFS-[A-Z0-9]+/ }
+  post "/careers/pay/:receipt", to: "staff_applications#start_payment", constraints: { receipt: /PFS-[A-Z0-9]+/ }
   get "/work-with-us", to: "pages#work_with_us", as: :work_with_us
   get "/investors", to: "pages#investors", as: :investors
 
@@ -26,6 +29,7 @@ Rails.application.routes.draw do
   get "/pay-balance", to: "pay_balance#show", as: :pay_balance
   get "/payment-callback/registration/:id", to: "payment_callbacks#registration", as: :registration_payment_callback
   get "/payment-callback/balance/:id", to: "payment_callbacks#balance", as: :balance_payment_callback
+  get "/payment-callback/staff/:id", to: "payment_callbacks#staff_application", as: :staff_payment_callback
   get "/my-receipts", to: "my_receipts#show", as: :my_receipts
   post "/webhooks/razorpay", to: "webhooks#razorpay"
 
@@ -42,6 +46,8 @@ Rails.application.routes.draw do
     resources :class_slots, only: [ :index, :create, :update, :destroy ]
 
     get "/maintenance", to: "site_settings#edit_maintenance", as: :maintenance
+    get "/staff-fee", to: "site_settings#edit_staff_fee", as: :staff_fee
+    patch "/staff-fee", to: "site_settings#update_staff_fee"
     patch "/maintenance", to: "site_settings#update_maintenance"
 
     # Deliberately not linked from anywhere in the admin UI - reachable

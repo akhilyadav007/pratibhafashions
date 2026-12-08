@@ -1,0 +1,6 @@
+<% case application.payment_status %>
+<% when "paid" %><span class="badge paid">₹<%= application.fee_rupees %> paid</span>
+<% when "pending" %><span class="badge pending">₹<%= application.fee_rupees %> not paid yet</span>
+<% when "failed" %><span class="badge failed">Payment failed</span>
+<% else %><span class="badge">No fee</span>
+<% end %>
